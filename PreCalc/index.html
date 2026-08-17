@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preparatorio Parcial de Precálculo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for Math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .katex-display { margin: 0.5em 0; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Guía y Simulador de Parcial — Precálculo 🧮</h1>
+                <p class="text-indigo-200 text-sm mt-1">Repaso intensivo: Álgebra, Exponentes, Radicales, Polinomios y Factorización</p>
+            </div>
+            <div class="flex gap-2">
+                <span class="bg-indigo-800 px-3 py-1 rounded-full text-xs font-semibold text-indigo-100 border border-indigo-500">Parcial 1</span>
+                <span class="bg-emerald-600 px-3 py-1 rounded-full text-xs font-semibold text-white">Nivel Universitario</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex space-x-4 sm:space-x-8 overflow-x-auto py-3" id="tab-nav">
+                <button onclick="switchTab('formularios')" id="tab-btn-formularios" class="tab-btn text-indigo-600 border-indigo-600 border-b-2 font-medium text-sm px-3 py-1 whitespace-nowrap transition-colors">
+                    📚 Formulario & Teoría
+                </button>
+                <button onclick="switchTab('practica')" id="tab-btn-practica" class="tab-btn text-slate-500 hover:text-indigo-600 border-b-2 border-transparent font-medium text-sm px-3 py-1 whitespace-nowrap transition-colors">
+                    ✏️ Ejercicios Guiados por Tema
+                </button>
+                <button onclick="switchTab('simulacro')" id="tab-btn-simulacro" class="tab-btn text-slate-500 hover:text-indigo-600 border-b-2 border-transparent font-medium text-sm px-3 py-1 whitespace-nowrap transition-colors">
+                    ⏱️ Simulacro de Examen
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+        <!-- ================= SECTION 1: FORMULARIO Y TEORIA ================= -->
+        <section id="sec-formularios" class="space-y-6">
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg shadow-sm">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 text-amber-500 text-xl font-bold mr-3">💡</div>
+                    <p class="text-xs sm:text-sm text-amber-800">
+                        <strong>Recomendación clave para el examen:</strong> Memoriza los patrones de productos notables y práctica reconocer "estructuras" en la factorización (p. ej., sustitución de variables en trinomios complicados y exponentes fraccionarios).
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1: Exponentes -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition">
+                    <h3 class="text-lg font-semibold text-indigo-900 border-b pb-2 mb-3 flex items-center gap-2">
+                        <span>⚡</span> Leyes de Exponentes
+                    </h3>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="bg-slate-50 p-2 rounded">$a^m \cdot a^n = a^{m+n}$</li>
+                        <li class="bg-slate-50 p-2 rounded">$\frac{a^m}{a^n} = a^{m-n}$</li>
+                        <li class="bg-slate-50 p-2 rounded">$(a^m)^n = a^{m \cdot n}$</li>
+                        <li class="bg-slate-50 p-2 rounded">$(ab)^n = a^n b^n \quad \text{y} \quad \left(\frac{a}{b}\right)^n = \frac{a^n}{b^n}$</li>
+                        <li class="bg-slate-50 p-2 rounded">$a^{-n} = \frac{1}{a^n} \quad \text{y} \quad \left(\frac{a}{b}\right)^{-n} = \left(\frac{b}{a}\right)^n$</li>
+                    </ul>
+                </div>
+
+                <!-- Card 2: Productos Notables -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition">
+                    <h3 class="text-lg font-semibold text-indigo-900 border-b pb-2 mb-3 flex items-center gap-2">
+                        <span>📐</span> Productos Notables
+                    </h3>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="bg-slate-50 p-2 rounded">$(A+B)(A-B) = A^2 - B^2$</li>
+                        <li class="bg-slate-50 p-2 rounded">$(A+B)^2 = A^2 + 2AB + B^2$</li>
+                        <li class="bg-slate-50 p-2 rounded">$(A-B)^2 = A^2 - 2AB + B^2$</li>
+                        <li class="bg-slate-50 p-2 rounded">$(A+B)^3 = A^3 + 3A^2B + 3AB^2 + B^3$</li>
+                        <li class="bg-slate-50 p-2 rounded">$(A-B)^3 = A^3 - 3A^2B + 3AB^2 - B^3$</li>
+                    </ul>
+                </div>
+
+                <!-- Card 3: Métodos de Factorización -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition">
+                    <h3 class="text-lg font-semibold text-indigo-900 border-b pb-2 mb-3 flex items-center gap-2">
+                        <span>🔍</span> Casos de Factorización
+                    </h3>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="bg-slate-50 p-2 rounded"><strong>Factor Común:</strong> Extrae el MCD de coeficientes y menor exponente.</li>
+                        <li class="bg-slate-50 p-2 rounded"><strong>Diferencia de Cuadrados:</strong> $A^2 - B^2 = (A-B)(A+B)$</li>
+                        <li class="bg-slate-50 p-2 rounded"><strong>Suma/Dif. de Cubos:</strong> $A^3 \pm B^3 = (A \pm B)(A^2 \mp AB + B^2)$</li>
+                        <li class="bg-slate-50 p-2 rounded"><strong>Trinomio $ax^2+bx+c$:</strong> Buscar números que multipliquen $a \cdot c$ y sumen $b$.</li>
+                        <li class="bg-slate-50 p-2 rounded"><strong>Agrupación:</strong> Para 4 términos, agrupa en pares con factor común.</li>
+                    </ul>
+                </div>
+
+                <!-- Card 4: Radicales y Racionalización -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition">
+                    <h3 class="text-lg font-semibold text-indigo-900 border-b pb-2 mb-3 flex items-center gap-2">
+                        <span>🌱</span> Radicales y Fraccionarios
+                    </h3>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="bg-slate-50 p-2 rounded">$a^{m/n} = \sqrt[n]{a^m} = (\sqrt[n]{a})^m$</li>
+                        <li class="bg-slate-50 p-2 rounded">$\sqrt[n]{ab} = \sqrt[n]{a} \cdot \sqrt[n]{b}$</li>
+                        <li class="bg-slate-50 p-2 rounded">Racionalizar $\frac{1}{\sqrt[n]{a^m}}$: Multiplicar por $\frac{\sqrt[n]{a^{n-m}}}{\sqrt[n]{a^{n-m}}}$</li>
+                        <li class="bg-slate-50 p-2 rounded">Racionalizar $\frac{1}{\sqrt{a}+\sqrt{b}}$: Multiplicar por conjugado $\frac{\sqrt{a}-\sqrt{b}}{\sqrt{a}-\sqrt{b}}$</li>
+                    </ul>
+                </div>
+
+                <!-- Card 5: Desigualdades y Reales -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition">
+                    <h3 class="text-lg font-semibold text-indigo-900 border-b pb-2 mb-3 flex items-center gap-2">
+                        <span>⚖️</span> Números Reales & Orden
+                    </h3>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="bg-slate-50 p-2 rounded">Propiedad Distributiva: $a(b+c) = ab + ac$</li>
+                        <li class="bg-slate-50 p-2 rounded">Negativo de una suma: $-(a+b) = -a - b$</li>
+                        <li class="bg-slate-50 p-2 rounded">En la recta real: $a < b$ si $a$ está a la izquierda de $b$.</li>
+                        <li class="bg-slate-50 p-2 rounded">Valor Absoluto: $|a| = a$ si $a \ge 0$, o $-a$ si $a < 0$.</li>
+                    </ul>
+                </div>
+
+                <!-- Card 6: Tipos de Polinomios -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition">
+                    <h3 class="text-lg font-semibold text-indigo-900 border-b pb-2 mb-3 flex items-center gap-2">
+                        <span>📊</span> Clasificación de Polinomios
+                    </h3>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="bg-slate-50 p-2 rounded"><strong>Monomio:</strong> 1 término (ej. $9x^5$, grado 5)</li>
+                        <li class="bg-slate-50 p-2 rounded"><strong>Binomio:</strong> 2 términos (ej. $x^8 + 5x$, grado 8)</li>
+                        <li class="bg-slate-50 p-2 rounded"><strong>Trinomio:</strong> 3 términos (ej. $2x^2 - 3x + 4$, grado 2)</li>
+                        <li class="bg-slate-50 p-2 rounded"><strong>Grado:</strong> Exponente más alto de la variable.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 2: EJERCICIOS PRACTICOS ================= -->
+        <section id="sec-practica" class="hidden space-y-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Banco de Ejercicios Guiados</h2>
+                    <p class="text-sm text-slate-500">Practica resolviendo los ejercicios tipo parcial. Haz clic en "Ver solución paso a paso" para comprobar tus respuestas.</p>
+                </div>
+                <div class="flex flex-wrap gap-2" id="topic-filters">
+                    <button onclick="filterPractice('all')" class="filter-btn bg-indigo-600 text-white text-xs px-3 py-1.5 rounded-lg font-medium">Todos</button>
+                    <button onclick="filterPractice('exponentes')" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium">Exponentes & Radicales</button>
+                    <button onclick="filterPractice('polinomios')" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium">Polinomios & Productos</button>
+                    <button onclick="filterPractice('factorizacion')" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium">Factorización</button>
+                </div>
+            </div>
+
+            <div id="practice-list" class="grid grid-cols-1 gap-6">
+                <!-- Exercises will be rendered dynamically by JavaScript -->
+            </div>
+        </section>
+
+        <!-- ================= SECTION 3: SIMULACRO DE EXAMEN ================= -->
+        <section id="sec-simulacro" class="hidden space-y-6">
+            <div id="quiz-intro" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center max-w-2xl mx-auto space-y-4">
+                <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-3xl mx-auto">
+                    📝
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Simulacro de Examen Parcial</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    Este examen simula la estructura y dificultad real de tu prueba de Precálculo. Contiene <strong>10 preguntas de selección múltiple</strong> evaluando todas las secciones de tu guía de estudio.
+                </p>
+                <div class="grid grid-cols-3 gap-2 text-xs bg-slate-50 p-3 rounded-lg border text-slate-600">
+                    <div><strong>Preguntas:</strong> 10</div>
+                    <div><strong>Tiempo recomendado:</strong> 30 min</div>
+                    <div><strong>Nota de aprobación:</strong> 70%</div>
+                </div>
+                <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md transition transform active:scale-95">
+                    Comenzar Simulacro
+                </button>
+            </div>
+
+            <!-- Active Quiz Area -->
+            <div id="quiz-active" class="hidden max-w-3xl mx-auto space-y-6">
+                <!-- Progress & Timer Header -->
+                <div class="bg-white p-4 rounded-xl border flex justify-between items-center shadow-sm">
+                    <div>
+                        <span id="quiz-progress-text" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Pregunta 1 de 10</span>
+                        <div class="w-48 bg-slate-200 h-2 rounded-full mt-1 overflow-hidden">
+                            <div id="quiz-progress-bar" class="bg-indigo-600 h-full w-10 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block">Tiempo transcurrido</span>
+                        <span id="quiz-timer" class="font-mono text-lg font-bold text-slate-700">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-md p-6 space-y-6">
+                    <div id="quiz-question-text" class="text-lg font-medium text-slate-900 border-b pb-4">
+                        <!-- LaTeX question rendered here -->
+                    </div>
+
+                    <div id="quiz-options-container" class="space-y-3">
+                        <!-- Dynamic options here -->
+                    </div>
+
+                    <!-- Hint / Explanation Toggle during test if answered -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-lg text-sm border"></div>
+
+                    <div class="flex justify-between items-center pt-4 border-t">
+                        <button id="quiz-prev-btn" onclick="prevQuestion()" class="px-4 py-2 border text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-50 disabled:opacity-50">Anterior</button>
+                        <button id="quiz-next-btn" onclick="nextQuestion()" class="px-6 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700">Siguiente</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Results Area -->
+            <div id="quiz-results" class="hidden max-w-2xl mx-auto bg-white rounded-2xl border shadow-lg p-8 text-center space-y-6">
+                <div id="quiz-score-badge" class="w-24 h-24 rounded-full flex items-center justify-center text-3xl font-extrabold mx-auto">
+                    <!-- Score icon/number -->
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900" id="quiz-result-title">¡Examen Completado!</h2>
+                    <p class="text-slate-600 text-sm mt-1" id="quiz-result-desc"></p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border text-left space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Punteo obtenido:</span>
+                        <span id="quiz-score-text" class="font-bold text-slate-900"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Respuestas correctas:</span>
+                        <span id="quiz-correct-count" class="font-semibold text-emerald-600"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Tiempo total:</span>
+                        <span id="quiz-total-time" class="font-mono text-slate-700"></span>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 justify-center">
+                    <button onclick="startQuiz()" class="px-6 py-2.5 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 shadow">
+                        Reintentar Simulacro
+                    </button>
+                    <button onclick="switchTab('practica')" class="px-6 py-2.5 border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50">
+                        Repasar Ejercicios
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>Guía de Preparación e Interactiva de Precálculo — Basada en el contenido de tu curso</p>
+        </div>
+    </footer>
+
+    <!-- Scripting Logic -->
+    <script>
+        // Data for Guided Practice Exercises (Matches and expands PDF topics)
+        const practiceExercises = [
+            {
+                id: 1,
+                category: "exponentes",
+                title: "Simplificación con Exponentes Negativos y Fraccionarios",
+                problem: "Simplifique la siguiente expresión y elimine exponentes negativos:\n$$\\left( \\frac{2a^3 b^{-2}}{3a^{-1} b^4} \\right)^{-2}$$",
+                hint: "Primero simplifica el interior del paréntesis restando los exponentes de bases iguales. Luego aplica el exponente negativo exterior invirtiendo o elevando.",
+                solution: `<strong>Paso 1:</strong> Simplificar dentro del paréntesis utilizando $\\frac{x^m}{x^n} = x^{m-n}$:\n
+$$\\frac{2a^3 b^{-2}}{3a^{-1} b^4} = \\frac{2}{3} \\cdot a^{3 - (-1)} \\cdot b^{-2 - 4} = \\frac{2}{3} a^4 b^{-6} = \\frac{2a^4}{3b^6}$$
+\n<strong>Paso 2:</strong> Elevar a la potencia $-2$ (invertimos la fracción y elevamos al cuadrado):\n
+$$\\left( \\frac{2a^4}{3b^6} \\right)^{-2} = \\left( \\frac{3b^6}{2a^4} \\right)^2 = \\frac{3^2 (b^6)^2}{2^2 (a^4)^2} = \\frac{9b^{12}}{4a^8}$$`
+            },
+            {
+                id: 2,
+                category: "exponentes",
+                title: "Suma y Combinación de Radicales",
+                problem: "Simplifique la combinación de radicales:\n$$\\sqrt{75b} - \\sqrt{27b} + \\sqrt{3b^3}$$ (asuma $b \\ge 0$)",
+                hint: "Factoriza los cuadrados perfectos dentro de cada radical ($75 = 25 \\cdot 3$, $27 = 9 \\cdot 3$, $b^3 = b^2 \\cdot b$).",
+                solution: `<strong>Paso 1:</strong> Descomponer cada radical extrayendo cuadrados perfectos:\n
+- $\\sqrt{75b} = \\sqrt{25 \\cdot 3b} = 5\\sqrt{3b}$\n
+- $\\sqrt{27b} = \\sqrt{9 \\cdot 3b} = 3\\sqrt{3b}$\n
+- $\\sqrt{3b^3} = \\sqrt{b^2 \\cdot 3b} = b\\sqrt{3b}$\n\n
+<strong>Paso 2:</strong> Combinar términos semejantes factorizando $\\sqrt{3b}$:\n
+$$5\\sqrt{3b} - 3\\sqrt{3b} + b\\sqrt{3b} = (5 - 3 + b)\\sqrt{3b} = (2 + b)\\sqrt{3b}$$`
+            },
+            {
+                id: 3,
+                category: "exponentes",
+                title: "Racionalización con Radicando Compuesto",
+                problem: "Racionalice el denominador de la expresión:\n$$\\frac{1}{\\sqrt[5]{x^3}}$$",
+                hint: "Para eliminar $\\sqrt[n]{a^m}$, multiplica numerador y denominador por $\\sqrt[n]{a^{n-m}}$.",
+                solution: `<strong>Paso 1:</strong> Identificar el factor racionalizante. Queremos alcanzar $x^5$ bajo la raíz quinta, así que falta $5 - 3 = 2$.\n
+Multiplicamos por $\\frac{\\sqrt[5]{x^2}}{\\sqrt[5]{x^2}}$:\n\n
+$$\\frac{1}{\\sqrt[5]{x^3}} \\cdot \\frac{\\sqrt[5]{x^2}}{\\sqrt[5]{x^2}} = \\frac{\\sqrt[5]{x^2}}{\\sqrt[5]{x^3 \\cdot x^2}} = \\frac{\\sqrt[5]{x^2}}{\\sqrt[5]{x^5}} = \\frac{\\sqrt[5]{x^2}}{x}$$`
+            },
+            {
+                id: 4,
+                category: "polinomios",
+                title: "Operaciones con Polinomios y Producto Notable Binomial",
+                problem: "Desarrolle y simplifique completamente:\n$$2(2 - 5t) - t^2(1 - t) - (3 + t)^2$$",
+                hint: "Aplica propiedad distributiva en los primeros términos y el producto notable $(A+B)^2 = A^2 + 2AB + B^2$ cuidando el signo negativo frontal.",
+                solution: `<strong>Paso 1:</strong> Distribuir las multiplicaciones:\n
+- $2(2 - 5t) = 4 - 10t$\n
+- $-t^2(1 - t) = -t^2 + t^3$\n
+- $-(3 + t)^2 = -(9 + 6t + t^2) = -9 - 6t - t^2$\n\n
+<strong>Paso 2:</strong> Juntar todos los términos:\n
+$$t^3 - t^2 - t^2 - 10t - 6t + 4 - 9$$\n\n
+<strong>Paso 3:</strong> Reducir términos semejantes:\n
+$$t^3 - 2t^2 - 16t - 5$$`
+            },
+            {
+                id: 5,
+                category: "polinomios",
+                title: "Producto de un Binomio por un Trinomio",
+                problem: "Encuentre el producto expandido de:\n$$(2x + 3)(x^2 - 5x + 4)$$",
+                hint: "Usa la propiedad distributiva multiplicando $2x$ por todo el trinomio, luego $3$ por todo el trinomio, y suma los términos.",
+                solution: `<strong>Paso 1:</strong> Multiplicar cada término del primer factor por el trinomio:\n
+$$2x(x^2 - 5x + 4) = 2x^3 - 10x^2 + 8x$$\n
+$$3(x^2 - 5x + 4) = 3x^2 - 15x + 12$$\n\n
+<strong>Paso 2:</strong> Sumar ambos resultados parciales:\n
+$$(2x^3 - 10x^2 + 8x) + (3x^2 - 15x + 12) = 2x^3 + (-10x^2 + 3x^2) + (8x - 15x) + 12$$\n\n
+<strong>Resultado:</strong> $2x^3 - 7x^2 - 7x + 12$`
+            },
+            {
+                id: 6,
+                category: "factorizacion",
+                title: "Factorización por Factor Común Compuesto",
+                problem: "Factorice completamente:\n$$-7x^4 y^2 + 14x y^3 + 21x y^4$$",
+                hint: "Busca el MCD numérico de $(-7, 14, 21)$ que es $-7$ o $7$, y las variables con sus menores exponentes.",
+                solution: `<strong>Paso 1:</strong> Identificar el factor común. El MCD de coeficientes es $7$ (tomamos $-7$ para dejar el primer término positivo adentro). Para las variables, $x$ tiene menor exponente $1$, e $y$ tiene menor exponente $2$.\n
+Factor común: $-7xy^2$\n\n
+<strong>Paso 2:</strong> Dividir cada término entre $-7xy^2$:\n
+- $\\frac{-7x^4y^2}{-7xy^2} = x^3$\n
+- $\\frac{14xy^3}{-7xy^2} = -2y$\n
+- $\\frac{21xy^4}{-7xy^2} = -3y^2$\n\n
+<strong>Resultado:</strong> $$-7xy^2(x^3 - 2y - 3y^2)$$`
+            },
+            {
+                id: 7,
+                category: "factorizacion",
+                title: "Factorización por Cambio de Variable (Sustitución)",
+                problem: "Factorice completamente el trinomio cuadrático estructural:\n$$(3x + 2)^2 + 8(3x + 2) + 12$$",
+                hint: "Haz una sustitución temporal $u = (3x + 2)$. Factoriza el trinomio simple en $u$ y luego regresa a la variable $x$.",
+                solution: `<strong>Paso 1:</strong> Definir $u = (3x + 2)$. La expresión se transforma en:\n
+$$u^2 + 8u + 12$$\n\n
+<strong>Paso 2:</strong> Buscar dos números que multiplicados den $12$ y sumados den $8$ ($6$ y $2$):\n
+$$(u + 6)(u + 2)$$\n\n
+<strong>Paso 3:</strong> Sustituir $u$ nuevamente por $(3x + 2)$:\n
+$$[(3x + 2) + 6] \\cdot [(3x + 2) + 2] = (3x + 8)(3x + 4)$$`
+            },
+            {
+                id: 8,
+                category: "factorizacion",
+                title: "Factorización con Exponentes Racionales (Fraccionarios)",
+                problem: "Factorice sacando la menor potencia de $x$:\n$$x^{3/2} + 2x^{-1/2} + 3x^{1/2}$$",
+                hint: "El menor exponente de $x$ es $-1/2$. Extrae $x^{-1/2}$ como factor común dividiendo/restando exponentes.",
+                solution: `<strong>Paso 1:</strong> Reordenar de mayor a menor potencia: $x^{3/2} + 3x^{1/2} + 2x^{-1/2}$.\n
+Extraemos $x^{-1/2}$ de cada término (recordando que restar $-1/2$ equivale a sumar $1/2$):\n
+- $\\frac{x^{3/2}}{x^{-1/2}} = x^{3/2 - (-1/2)} = x^{4/2} = x^2$\n
+- $\\frac{3x^{1/2}}{x^{-1/2}} = 3x^{1/2 - (-1/2)} = 3x^{2/2} = 3x^1 = 3x$\n
+- $\\frac{2x^{-1/2}}{x^{-1/2}} = 2$\n\n
+<strong>Paso 2:</strong> Queda: $x^{-1/2} (x^2 + 3x + 2)$\n\n
+<strong>Paso 3:</strong> Factorizar el trinomio interior $(x+2)(x+1)$:\n
+$$x^{-1/2} (x + 2)(x + 1) = \\frac{(x+2)(x+1)}{\\sqrt{x}}$$`
+            }
+        ];
+
+        // Data for Quiz / Mock Exam (10 Multiple choice questions)
+        const quizQuestions = [
+            {
+                q: "Al simplificar la expresión $(3x + 4)^2 - (3x - 4)^2$, el resultado final es:",
+                options: ["$0$", "$18x^2 + 32$", "$48x$", "$24x$"],
+                correct: 2,
+                explanation: "Usando diferencia de cuadrados $A^2 - B^2 = (A-B)(A+B)$ con $A=(3x+4)$ y $B=(3x-4)$: $[(3x+4)-(3x-4)][(3x+4)+(3x-4)] = [8][6x] = 48x$."
+            },
+            {
+                q: "Al simplificar completamente la expresión con exponentes $\\frac{(2a^3b^2)^3}{4ab^5}$, se obtiene:",
+                options: ["$2a^8b$", "$2a^8b^{-1}$", "$2a^8 / b$", "$2a^5b$"],
+                correct: 2,
+                explanation: "Numerador: $2^3 a^9 b^6 = 8a^9b^6$. Dividiendo por $4ab^5$: $\\frac{8}{4} a^{9-1} b^{6-5} = 2a^8b$. O en términos de fracción $\\frac{2a^8}{b^{-1}}$."
+            },
+            {
+                q: "El valor simplificado de la suma de radicales $\\sqrt{32} + \\sqrt{200}$ es igual a:",
+                options: ["$\\sqrt{232}$", "$14\\sqrt{2}$", "$24\\sqrt{2}$", "$6\\sqrt{2}$"],
+                correct: 1,
+                explanation: "$\\sqrt{32} = \\sqrt{16 \\cdot 2} = 4\\sqrt{2}$. $\\sqrt{200} = \\sqrt{100 \\cdot 2} = 10\\sqrt{2}$. Sumando: $4\\sqrt{2} + 10\\sqrt{2} = 14\\sqrt{2}$."
+            },
+            {
+                q: "Al racionalizar el denominador de la fracción $\\frac{5}{\\sqrt{3}}$, se obtiene:",
+                options: ["$\\frac{5\\sqrt{3}}{3}$", "$\\frac{15}{\\sqrt{3}}$", "$\\frac{5}{3}$", "$\\sqrt{15}$"],
+                correct: 0,
+                explanation: "Multiplicando por $\\frac{\\sqrt{3}}{\\sqrt{3}}$: $\\frac{5 \\cdot \\sqrt{3}}{\\sqrt{3} \\cdot \\sqrt{3}} = \\frac{5\\sqrt{3}}{3}$."
+            },
+            {
+                q: "Factorizar por completo la expresión $5x^2 - 7x - 6$ da como resultado:",
+                options: ["$(5x + 3)(x - 2)$", "$(5x - 3)(x + 2)$", "$(5x + 2)(x - 3)$", "$(x - 6)(5x + 1)$"],
+                correct: 0,
+                explanation: "Buscamos números que multipliquen $a \\cdot c = 5(-6) = -30$ y sumen $-7$ (estos son $-10$ y $+3$). Descomponemos: $5x^2 - 10x + 3x - 6 = 5x(x-2) + 3(x-2) = (5x+3)(x-2)$."
+            },
+            {
+                q: "La factorización por agrupación de $-9x^3 - 3x^2 + 3x + 1$ es:",
+                options: ["$(3x + 1)(1 - 3x^2)$", "$(3x - 1)(3x^2 + 1)$", "$-(3x + 1)^3$", "$(3x + 1)(3x - 1)(x + 1)$"],
+                correct: 0,
+                explanation: "Agrupando primeros dos y últimos dos: $-3x^2(3x + 1) + 1(3x + 1) = (3x + 1)(-3x^2 + 1) = (3x + 1)(1 - 3x^2)$."
+            },
+            {
+                q: "¿Cuál de las siguientes afirmaciones sobre desigualdades de números reales es CORRECTA?",
+                options: ["$-6 < -10$", "$\\frac{10}{11} < \\frac{12}{13}$", "$\\sqrt{2} < 1.41$", "$-5 > -2$"],
+                correct: 1,
+                explanation: "$\\frac{10}{11} \\approx 0.9090$, mientras que $\\frac{12}{13} \\approx 0.9230$, por lo que $0.9090 < 0.9230$ es verdadedo."
+            },
+            {
+                q: "Al desarrollar el cubo del binomio $(3 + 2y)^3$, el término numérico constante es:",
+                options: ["$9$", "$27$", "$8$", "$18$"],
+                correct: 1,
+                explanation: "Usando $(A+B)^3 = A^3 + 3A^2B + 3AB^2 + B^3$ con $A=3$ y $B=2y$. El término independiente de $y$ es $A^3 = 3^3 = 27$."
+            },
+            {
+                q: "Al simplificar la expresión con potencia negativa y fraccionaria $\\left(\\frac{y^3 z^3}{9}\\right)^{-1/2}$, obtenemos:",
+                options: ["$\\frac{3}{(yz)^{3/2}}$", "$\\frac{(yz)^{3/2}}{3}$", "$\\frac{9}{y^3 z^3}$", "$\\frac{-3}{y^3 z^3}$"],
+                correct: 0,
+                explanation: "Invertimos por el exponente negativo: $\\left(\\frac{9}{y^3 z^3}\\right)^{1/2} = \\frac{\\sqrt{9}}{\\sqrt{y^3 z^3}} = \\frac{3}{(y^3 z^3)^{1/2}} = \\frac{3}{(yz)^{3/2}}$."
+            },
+            {
+                q: "Factorizar por completo la diferencia de cuadrados $16z^2 - 24z + 9$ nos da:",
+                options: ["$(4z - 3)(4z + 3)$", "$(4z - 3)^2$", "$(16z - 9)(z - 1)$", "$(4z + 3)^2$"],
+                correct: 1,
+                explanation: "Es un Trinomio Cuadrado Perfecto ya que $\\sqrt{16z^2} = 4z$, $\\sqrt{9} = 3$, y el término medio es $2(4z)(3) = 24z$. Por tanto, es $(4z - 3)^2$."
+            }
+        ];
+
+        // State Management
+        let currentTab = 'formularios';
+        let quizIndex = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+        let quizTimerInterval = null;
+        let quizSeconds = 0;
+
+        // Initialize KaTeX rendering
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+            renderPracticeExercises(practiceExercises);
+        });
+
+        // Tab Navigation
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-indigo-600', 'border-indigo-600');
+                btn.classList.add('text-slate-500', 'border-transparent');
+            });
+            
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('text-indigo-600', 'border-indigo-600');
+                activeBtn.classList.remove('text-slate-500', 'border-transparent');
+            }
+
+            document.getElementById('sec-formularios').classList.add('hidden');
+            document.getElementById('sec-practica').classList.add('hidden');
+            document.getElementById('sec-simulacro').classList.add('hidden');
+
+            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+
+            // Re-render MathJax/KaTeX when switching tabs
+            setTimeout(() => {
+                renderMathInElement(document.getElementById(`sec-${tabId}`), {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false}
+                    ]
+                });
+            }, 50);
+        }
+
+        // Render Guided Practice List
+        function renderPracticeExercises(items) {
+            const container = document.getElementById('practice-list');
+            container.innerHTML = '';
+
+            items.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4 hover:border-indigo-200 transition";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start gap-4">
+                        <h3 class="text-base font-bold text-slate-900">${item.title}</h3>
+                        <span class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-2.5 py-1 rounded-md uppercase tracking-wider">${item.category}</span>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-lg border text-sm text-slate-800 font-mono overflow-x-auto">
+                        ${item.problem.replace(/\n/g, '<br>')}
+                    </div>
+                    <div class="flex flex-wrap gap-3 items-center pt-2">
+                        <button onclick="toggleSolution(${item.id})" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition">
+                            Ver Solución Paso a Paso
+                        </button>
+                        <button onclick="toggleHint(${item.id})" class="px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg transition">
+                            💡 Pista
+                        </button>
+                    </div>
+                    <div id="hint-${item.id}" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs p-3 rounded-lg">
+                        <strong>Pista:</strong> ${item.hint}
+                    </div>
+                    <div id="solution-${item.id}" class="hidden bg-indigo-50/60 border border-indigo-100 text-slate-800 text-sm p-4 rounded-lg space-y-2 leading-relaxed">
+                        ${item.solution.replace(/\n/g, '<br>')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            renderMathInElement(container, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+        }
+
+        function filterPractice(category) {
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('bg-indigo-600', 'text-white');
+                b.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            event.target.classList.remove('bg-slate-100', 'text-slate-700');
+            event.target.classList.add('bg-indigo-600', 'text-white');
+
+            if (category === 'all') {
+                renderPracticeExercises(practiceExercises);
+            } else {
+                const filtered = practiceExercises.filter(e => e.category === category);
+                renderPracticeExercises(filtered);
+            }
+        }
+
+        function toggleSolution(id) {
+            const sol = document.getElementById(`solution-${id}`);
+            sol.classList.toggle('hidden');
+        }
+
+        function toggleHint(id) {
+            const hint = document.getElementById(`hint-${id}`);
+            hint.classList.toggle('hidden');
+        }
+
+        // Quiz Logic
+        function startQuiz() {
+            quizIndex = 0;
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            quizSeconds = 0;
+
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-active').classList.remove('hidden');
+
+            if (quizTimerInterval) clearInterval(quizTimerInterval);
+            quizTimerInterval = setInterval(() => {
+                quizSeconds++;
+                const mins = String(Math.floor(quizSeconds / 60)).padStart(2, '0');
+                const secs = String(quizSeconds % 60).padStart(2, '0');
+                document.getElementById('quiz-timer').innerText = `${mins}:${secs}`;
+            }, 1000);
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const q = quizQuestions[quizIndex];
+            document.getElementById('quiz-progress-text').innerText = `Pregunta ${quizIndex + 1} de ${quizQuestions.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / quizQuestions.length) * 100}%`;
+
+            const qText = document.getElementById('quiz-question-text');
+            qText.innerHTML = q.q;
+
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const isSelected = userAnswers[quizIndex] === idx;
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-xl border text-sm transition flex items-center justify-between ${
+                    isSelected 
+                        ? 'border-indigo-600 bg-indigo-50/80 font-semibold text-indigo-900 shadow-sm' 
+                        : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                }`;
+                btn.onclick = () => selectAnswer(idx);
+                btn.innerHTML = `
+                    <span>${opt}</span>
+                    <span class="w-5 h-5 rounded-full border flex items-center justify-center text-xs ${
+                        isSelected ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'
+                    }">${isSelected ? '✓' : ''}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Update prev/next button labels
+            document.getElementById('quiz-prev-btn').disabled = quizIndex === 0;
+            document.getElementById('quiz-next-btn').innerText = quizIndex === quizQuestions.length - 1 ? 'Finalizar y Calificar' : 'Siguiente';
+
+            renderMathInElement(document.getElementById('quiz-active'), {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "$", right: "$", display: false}
+                ]
+            });
+        }
+
+        function selectAnswer(optionIndex) {
+            userAnswers[quizIndex] = optionIndex;
+            renderQuizQuestion();
+        }
+
+        function prevQuestion() {
+            if (quizIndex > 0) {
+                quizIndex--;
+                renderQuizQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (quizIndex < quizQuestions.length - 1) {
+                quizIndex++;
+                renderQuizQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(quizTimerInterval);
+            let correctCount = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === quizQuestions[idx].correct) {
+                    correctCount++;
+                }
+            });
+
+            const scorePercent = Math.round((correctCount / quizQuestions.length) * 100);
+
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+
+            const scoreBadge = document.getElementById('quiz-score-badge');
+            const scoreText = document.getElementById('quiz-score-text');
+            const correctText = document.getElementById('quiz-correct-count');
+            const timeText = document.getElementById('quiz-total-time');
+            const title = document.getElementById('quiz-result-title');
+            const desc = document.getElementById('quiz-result-desc');
+
+            scoreText.innerText = `${scorePercent}%`;
+            correctText.innerText = `${correctCount} / ${quizQuestions.length}`;
+            
+            const mins = String(Math.floor(quizSeconds / 60)).padStart(2, '0');
+            const secs = String(quizSeconds % 60).padStart(2, '0');
+            timeText.innerText = `${mins}:${secs}`;
+
+            if (scorePercent >= 70) {
+                scoreBadge.className = "w-24 h-24 rounded-full flex items-center justify-center text-3xl font-extrabold mx-auto bg-emerald-100 text-emerald-700 border-4 border-emerald-500 shadow-lg";
+                scoreBadge.innerText = `${scorePercent}%`;
+                title.innerText = "¡Excelente Trabajo! 🎉";
+                desc.innerText = "Demuestras un dominio sólido de los temas clave de Precálculo. ¡Estás listo para tu examen parcial!";
+            } else {
+                scoreBadge.className = "w-24 h-24 rounded-full flex items-center justify-center text-3xl font-extrabold mx-auto bg-amber-100 text-amber-700 border-4 border-amber-500 shadow-lg";
+                scoreBadge.innerText = `${scorePercent}%`;
+                title.innerText = "¡Buen Intento! 📚";
+                desc.innerText = "Te recomendamos revisar los temas de factorización y exponentes en la sección de ejercicios guiados antes del parcial.";
+            }
+        }
+    </script>
+</body>
+</html>
+```eof
+
+He creado una **Guía y Simulador Interactivo de Precálculo** en un archivo HTML autocontenido para ayudarte a preparar tu examen parcial.
+
+### Contenido incluido:
+1. **Formulario y Resumen Teórico:**
+   - Leyes de exponentes positivos, negativos y fraccionarios.
+   - Fórmulas completas de productos notables.
+   - Casos clave de factorización (Factor común, trinomios por sustitución, diferencia de cuadrados, agrupación, exponentes racionales).
+   - Propiedades de radicales, racionalización de denominadores y operaciones con polinomios.
+
+2. **Banco de Ejercicios Guiados:**
+   - Ejercicios prácticos paso a paso que replican la estructura y dificultad de la hoja preparatoria enviada.
+   - Incluye botón para ver la **solución explicada paso a paso** y **pistas** para guiar el pensamiento.
+
+3. **Simulador de Parcial (Modo Examen):**
+   - 10 preguntas de selección múltiple con temporizador y cálculo de punteo final.
+   - Renderizado matemático claro ($LaTeX$) con soluciones detalladas.
+
+Puedes abrir este archivo `.html` directamente en cualquier navegador web. ¡Mucho éxito en tu parcial!
