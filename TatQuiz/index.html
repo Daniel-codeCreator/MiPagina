@@ -1,98 +1,146 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEONQUIZ · Trivia Arcade</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEONQUIZ · Trivia Arcade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="../site.css?v=1" />
+  </head>
+  <body>
+    <a class="site-home" href="../">Inicio</a>
 
-<div class="cabinet">
+    <div class="cabinet">
+      <!-- ============ SETUP ============ -->
+      <section id="screen-setup" class="screen active">
+        <div class="brand">PLAY<span class="bolt">QUIZ</span></div>
+        <div class="tagline">Trivia Arcade</div>
 
-  <!-- ============ SETUP ============ -->
-  <section id="screen-setup" class="screen active">
-    <div class="brand">PLAY<span class="bolt">QUIZ</span></div>
-    <div class="tagline">Trivia Arcade</div>
+        <div class="field-label">¿Cuántos juegan?</div>
+        <div class="stepper">
+          <button type="button" id="playersMinus" aria-label="Menos jugadores">
+            −
+          </button>
+          <div class="count" id="playersCount">1</div>
+          <button type="button" id="playersPlus" aria-label="Más jugadores">
+            +
+          </button>
+        </div>
 
-    <div class="field-label">¿Cuántos juegan?</div>
-    <div class="stepper">
-      <button type="button" id="playersMinus" aria-label="Menos jugadores">−</button>
-      <div class="count" id="playersCount">1</div>
-      <button type="button" id="playersPlus" aria-label="Más jugadores">+</button>
+        <div class="field-label">Nombres</div>
+        <div class="name-list" id="nameList"></div>
+
+        <div class="cat-preview" id="catPreview"></div>
+
+        <button class="btn-primary" id="btnStart" style="margin-top: 22px">
+          Comenzar partida
+        </button>
+      </section>
+
+      <!-- ============ TRANSITION ============ -->
+      <section id="screen-transition" class="screen">
+        <div class="pass-label">Pasa el dispositivo</div>
+        <div class="turn-name" id="turnName">Jugador 1</div>
+        <div class="turn-sub" id="turnSub">
+          10 preguntas · categoría aleatoria
+        </div>
+        <button
+          class="btn-primary"
+          id="btnReady"
+          style="max-width: 220px; margin: 16px auto 0"
+        >
+          Estoy listo
+        </button>
+      </section>
+
+      <!-- ============ QUIZ ============ -->
+      <section id="screen-quiz" class="screen">
+        <div class="quiz-top">
+          <div class="quiz-player" id="quizPlayer">—</div>
+          <div class="quiz-score">Puntos: <b id="quizScore">0</b></div>
+        </div>
+
+        <div class="dots" id="dots"></div>
+
+        <div class="cat-diff-row">
+          <div class="cat-badge" id="catBadge">
+            <span class="emoji">⚽</span><span id="catLabel">Deportes</span>
+          </div>
+          <div class="diff-badge" id="diffBadge">Fácil · +10</div>
+        </div>
+
+        <div class="timer-wrap">
+          <svg class="timer-ring" viewBox="0 0 64 64">
+            <circle class="timer-bg" cx="32" cy="32" r="27"></circle>
+            <circle
+              class="timer-fg"
+              id="timerFg"
+              cx="32"
+              cy="32"
+              r="27"
+            ></circle>
+          </svg>
+
+          <!-- segundos dados -->
+          <div class="timer-num" id="timerNum">10</div>
+        </div>
+
+        <div class="question-box" id="questionBox">
+          <span id="questionText"></span>
+        </div>
+
+        <div class="answers" id="answers">
+          <button class="answer-btn" data-i="0">
+            <span class="answer-letter">A</span
+            ><span class="answer-text"></span>
+          </button>
+          <button class="answer-btn" data-i="1">
+            <span class="answer-letter">B</span
+            ><span class="answer-text"></span>
+          </button>
+          <button class="answer-btn" data-i="2">
+            <span class="answer-letter">C</span
+            ><span class="answer-text"></span>
+          </button>
+          <button class="answer-btn" data-i="3">
+            <span class="answer-letter">D</span
+            ><span class="answer-text"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ RESULT (per player) ============ -->
+      <section id="screen-result" class="screen">
+        <div class="result-title">Ronda completa</div>
+        <div class="result-name" id="resultName">Jugador 1</div>
+        <div class="result-score" id="resultScore">0</div>
+        <div class="tagline" style="margin: 0">puntos</div>
+        <button
+          class="btn-primary"
+          id="btnContinue"
+          style="max-width: 220px; margin-top: 24px"
+        >
+          Continuar
+        </button>
+      </section>
+
+      <!-- ============ FINAL ============ -->
+      <section id="screen-final" class="screen">
+        <div class="brand" style="font-size: 24px">RESULTADOS</div>
+        <div class="leaderboard" id="leaderboard"></div>
+        <button class="btn-primary" id="btnReplay">Jugar de nuevo</button>
+      </section>
+
+      <div class="footer-hint">
+        10 segundos por pregunta · la dificultad sube cada 3 preguntas
+      </div>
     </div>
 
-    <div class="field-label">Nombres</div>
-    <div class="name-list" id="nameList"></div>
-
-    <div class="cat-preview" id="catPreview"></div>
-
-    <button class="btn-primary" id="btnStart" style="margin-top:22px;">Comenzar partida</button>
-  </section>
-
-  <!-- ============ TRANSITION ============ -->
-  <section id="screen-transition" class="screen">
-    <div class="pass-label">Pasa el dispositivo</div>
-    <div class="turn-name" id="turnName">Jugador 1</div>
-    <div class="turn-sub" id="turnSub">10 preguntas · categoría aleatoria</div>
-    <button class="btn-primary" id="btnReady" style="max-width:220px; margin:16px auto 0;">Estoy listo</button>
-  </section>
-
-  <!-- ============ QUIZ ============ -->
-  <section id="screen-quiz" class="screen">
-    <div class="quiz-top">
-      <div class="quiz-player" id="quizPlayer">—</div>
-      <div class="quiz-score">Puntos: <b id="quizScore">0</b></div>
-    </div>
-
-    <div class="dots" id="dots"></div>
-
-    <div class="cat-diff-row">
-      <div class="cat-badge" id="catBadge"><span class="emoji">⚽</span><span id="catLabel">Deportes</span></div>
-      <div class="diff-badge" id="diffBadge">Fácil · +10</div>
-    </div>
-
-    <div class="timer-wrap">
-      <svg class="timer-ring" viewBox="0 0 64 64">
-        <circle class="timer-bg" cx="32" cy="32" r="27"></circle>
-        <circle class="timer-fg" id="timerFg" cx="32" cy="32" r="27"></circle>
-      </svg>
-
-      <!-- segundos dados -->
-      <div class="timer-num" id="timerNum">10</div>
-    </div>
-
-    <div class="question-box" id="questionBox"><span id="questionText"></span></div>
-
-    <div class="answers" id="answers">
-      <button class="answer-btn" data-i="0"><span class="answer-letter">A</span><span class="answer-text"></span></button>
-      <button class="answer-btn" data-i="1"><span class="answer-letter">B</span><span class="answer-text"></span></button>
-      <button class="answer-btn" data-i="2"><span class="answer-letter">C</span><span class="answer-text"></span></button>
-      <button class="answer-btn" data-i="3"><span class="answer-letter">D</span><span class="answer-text"></span></button>
-    </div>
-  </section>
-
-  <!-- ============ RESULT (per player) ============ -->
-  <section id="screen-result" class="screen">
-    <div class="result-title">Ronda completa</div>
-    <div class="result-name" id="resultName">Jugador 1</div>
-    <div class="result-score" id="resultScore">0</div>
-    <div class="tagline" style="margin:0;">puntos</div>
-    <button class="btn-primary" id="btnContinue" style="max-width:220px; margin-top:24px;">Continuar</button>
-  </section>
-
-  <!-- ============ FINAL ============ -->
-  <section id="screen-final" class="screen">
-    <div class="brand" style="font-size:24px;">RESULTADOS</div>
-    <div class="leaderboard" id="leaderboard"></div>
-    <button class="btn-primary" id="btnReplay">Jugar de nuevo</button>
-  </section>
-
-  <div class="footer-hint">10 segundos por pregunta · la dificultad sube cada 3 preguntas</div>
-</div>
-
-<script src="LogicaTatQuiz/jsTatQuiz.js"></script>
-</body>
+    <script src="LogicaTatQuiz/jsTatQuiz.js"></script>
+  </body>
 </html>

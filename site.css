@@ -1,0 +1,422 @@
+:root {
+  --portal-navy: #07142c;
+  --portal-blue: #1d4da1;
+  --portal-gold: #f5ca52;
+  --portal-paper: #f1f3f8;
+  --portal-ink: #101c35;
+  --portal-muted: #62708b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.portal-page {
+  min-width: 320px;
+  margin: 0;
+  color: var(--portal-ink);
+  background: var(--portal-paper);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.portal-hero {
+  position: relative;
+  min-height: 550px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 80% 32%, #2d65c4 0, transparent 21%),
+    linear-gradient(135deg, #030b1e, #0c2f6f);
+}
+
+.portal-nav,
+.portal-hero-content,
+.portal-main,
+.portal-footer {
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.portal-nav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px 0;
+}
+
+.portal-nav a {
+  color: #e6edff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.portal-brand {
+  font-size: 1.3rem !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.07em;
+}
+
+.portal-brand span {
+  color: var(--portal-gold);
+}
+
+.portal-hero-content {
+  position: relative;
+  z-index: 1;
+  padding: 76px 0 110px;
+}
+
+.portal-eyebrow {
+  margin: 0 0 12px;
+  color: var(--portal-gold);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.portal-hero h1,
+.section-heading h2,
+.game-card h3 {
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+}
+
+.portal-hero h1 {
+  max-width: 920px;
+  margin: 0;
+  font-size: clamp(4.2rem, 8vw, 7.2rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.portal-hero h1 em {
+  color: var(--portal-gold);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.portal-lead {
+  max-width: 460px;
+  margin: 28px 0;
+  color: #d7e2ff;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.portal-cta {
+  display: inline-flex;
+  gap: 32px;
+  align-items: center;
+  padding: 13px 17px;
+  color: var(--portal-navy);
+  background: var(--portal-gold);
+  border-radius: 5px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.portal-cta span {
+  font-size: 1.2rem;
+}
+
+.portal-orbit {
+  position: absolute;
+  border: 1px solid #ffffff20;
+  border-radius: 50%;
+}
+
+.portal-orbit-one {
+  right: -120px;
+  bottom: -340px;
+  width: 730px;
+  height: 730px;
+}
+
+.portal-orbit-two {
+  right: 105px;
+  bottom: -115px;
+  width: 280px;
+  height: 280px;
+}
+
+.portal-main {
+  padding: 76px 0 60px;
+}
+
+.portal-section + .portal-section {
+  margin-top: 78px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 25px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.3rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.section-heading > p {
+  max-width: 265px;
+  margin: 0;
+  color: var(--portal-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.game-card {
+  position: relative;
+  display: flex;
+  min-height: 260px;
+  padding: 22px;
+  overflow: hidden;
+  color: #fff;
+  border-radius: 12px;
+  text-decoration: none;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+a.game-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 35px #09163038;
+}
+
+.game-card::after {
+  position: absolute;
+  right: -34px;
+  bottom: -66px;
+  width: 180px;
+  height: 180px;
+  border: 1px solid #ffffff2b;
+  border-radius: 50%;
+  content: "";
+}
+
+.game-number,
+.game-status {
+  position: absolute;
+  z-index: 1;
+  top: 21px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.game-number {
+  left: 22px;
+  color: #ffffff9c;
+}
+
+.game-status {
+  right: 22px;
+  color: #dbe6ff;
+}
+
+.status-live {
+  color: var(--portal-gold);
+}
+
+.status-locked {
+  color: #8995a9;
+}
+
+.game-card-copy {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+}
+
+.game-card-copy p {
+  margin: 0 0 8px;
+  color: var(--portal-gold);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.game-card h3 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.3rem);
+  line-height: 0.82;
+  text-transform: uppercase;
+}
+
+.game-card-copy span {
+  display: block;
+  margin-top: 16px;
+  color: #edf2ff;
+  font-size: 0.82rem;
+}
+
+.game-card-copy b {
+  margin-left: 5px;
+  color: var(--portal-gold);
+  font-size: 1.1rem;
+}
+
+.game-card-champions {
+  background: linear-gradient(145deg, #07142c, #1e53af);
+}
+
+.game-card-world {
+  background: linear-gradient(145deg, #105d45, #0b302b);
+}
+
+.game-card-locked {
+  cursor: not-allowed;
+  background: linear-gradient(145deg, #313846, #171d29);
+}
+
+.game-card-locked .game-card-copy p,
+.game-card-locked .game-card-copy span {
+  color: #b1b9c7;
+}
+
+.game-card-player {
+  background: linear-gradient(145deg, #7c2b66, #301737);
+}
+
+.game-card-eleven {
+  background: linear-gradient(145deg, #b44224, #612214);
+}
+
+.game-card-quiz {
+  background: linear-gradient(145deg, #302575, #191249);
+}
+
+.portal-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 24px 0 34px;
+  color: var(--portal-muted);
+  border-top: 1px solid #d8deea;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.site-home {
+  position: fixed;
+  z-index: 500;
+  top: 14px;
+  left: 14px;
+  padding: 8px 11px;
+  color: #fff;
+  background: #07142ce8;
+  border: 1px solid #ffffff4d;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px #0003;
+  font:
+    700 0.75rem Arial,
+    sans-serif;
+  text-decoration: none;
+}
+
+.site-home:hover,
+.site-home:focus-visible {
+  color: #07142c;
+  background: #f5ca52;
+}
+
+.site-locked {
+  position: fixed;
+  z-index: 450;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #fff;
+  text-align: center;
+  background: #07142cf5;
+}
+
+.site-locked > div {
+  max-width: 470px;
+  padding: 34px;
+  border: 1px solid #f5ca5261;
+  border-radius: 14px;
+  background: #102957;
+}
+
+.site-locked p {
+  margin: 0 0 10px;
+  color: #f5ca52;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.site-locked h1 {
+  margin: 0;
+  font:
+    400 clamp(2.5rem, 8vw, 4rem) / 0.85 Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+
+.site-locked span {
+  display: block;
+  margin-top: 15px;
+  color: #dbe6ff;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .portal-hero {
+    min-height: 480px;
+  }
+
+  .portal-hero-content {
+    padding: 66px 0 86px;
+  }
+
+  .portal-hero h1 {
+    font-size: clamp(3.5rem, 17vw, 5.2rem);
+    line-height: 0.88;
+  }
+
+  .portal-hero h1 em {
+    white-space: normal;
+  }
+
+  .section-heading {
+    display: block;
+  }
+
+  .section-heading > p {
+    margin-top: 15px;
+  }
+
+  .game-grid,
+  .game-grid-featured {
+    grid-template-columns: 1fr;
+  }
+
+  .game-card {
+    min-height: 220px;
+  }
+
+  .portal-footer {
+    gap: 10px;
+    flex-direction: column;
+  }
+}

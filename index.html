@@ -1,107 +1,136 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calendario Mundial - Menú Futbolero</title>
-    <style>
-        /* Estilos generales con temática de cancha de fútbol */
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: radial-gradient(circle, #1e5128 0%, #0f3014 100%);
-            color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            text-align: center;
-        }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Juegos y Más Fútbol | Simuladores y quizzes</title>
+    <meta
+      name="description"
+      content="Predicciones, quinielas, simuladores y juegos de fútbol para jugar desde cualquier dispositivo."
+    />
+    <meta property="og:title" content="Juegos y Más Fútbol" />
+    <meta
+      property="og:description"
+      content="Predicciones, quinielas, simuladores y quizzes de fútbol."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://daniel-codecreator.github.io/MiPagina/"
+    />
+    <meta name="theme-color" content="#07142c" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307142c'/%3E%3Cpath d='M32 9a23 23 0 1 0 0 46 23 23 0 0 0 0-46Zm0 6 6 5-2 8h-8l-2-8 6-5Zm-12 8 6 2 3 7-5 6-7-2-1-8 4-5Zm4 23 5-6h6l5 6-3 7h-10l-3-7Zm16-8-5-6 3-7 6-2 4 5-1 8-7 2Z' fill='%23f5ca52'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="site.css?v=1" />
+  </head>
+  <body class="portal-page">
+    <header class="portal-hero">
+      <nav class="portal-nav" aria-label="Navegación principal">
+        <a class="portal-brand" href="./">JMF<span>26</span></a>
+        <a href="#juegos">Explorar juegos</a>
+      </nav>
+      <div class="portal-hero-content">
+        <p class="portal-eyebrow">PREDICCIONES · QUIZZES · SIMULADORES</p>
+        <h1>Juegos y<br /><em>más fútbol.</em></h1>
+        <p class="portal-lead">
+          Elige un reto, arma tu predicción y vive el fútbol desde otra
+          perspectiva.
+        </p>
+        <a class="portal-cta" href="#juegos">Ver experiencias <span>↓</span></a>
+      </div>
+      <div class="portal-orbit portal-orbit-one" aria-hidden="true"></div>
+      <div class="portal-orbit portal-orbit-two" aria-hidden="true"></div>
+    </header>
 
-        /* Contenedor principal (El Estadio) */
-        .menu-container {
-            background: rgba(0, 0, 0, 0.6);
-            padding: 40px;
-            border-radius: 15px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            border: 2px solid #4e9f3d;
-            max-width: 500px;
-            width: 90%;
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            color: #d8f3dc;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-
-        p {
-            font-size: 1.1rem;
-            color: #b7e4c7;
-            margin-bottom: 30px;
-        }
-
-        /* Contenedor de los botones */
-        .button-list {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        /* Botones estilo pase de gol */
-        .btn-futbol {
-            display: block;
-            padding: 15px 20px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #ffffff;
-            text-decoration: none;
-            background-color: #198754;
-            border: 2px solid #198754;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-        }
-
-        /* Efecto al pasar el mouse (¡GOL!) */
-        .btn-futbol:hover {
-            background-color: #d8f3dc;
-            color: #1e5128;
-            border-color: #4e9f3d;
-            transform: translateY(-3px);
-            box-shadow: 0 6px 12px rgba(78, 159, 61, 0.4);
-        }
-
-        /* Footer sutil */
-        .footer-text {
-            margin-top: 35px;
-            font-size: 0.85rem;
-            color: #74c69d;
-            letter-spacing: 1px;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="menu-container">
-        <h1>⚽ ¡Bienvenidos a la Página de Fútbol! ⚽</h1>
-        <p>Selecciona una opción del menú táctico para empezar a jugar:</p>
-        
-        <div class="button-list">
-            <a href="./AdivinaJugador/" class="btn-futbol">🧠 Adivina el Jugador</a>
-            <a href="./Futbol11/" class="btn-futbol">📋 Armar Fútbol 11</a>
-            <a href="./MundialPredict/" class="btn-futbol">🏆 Mundial Predict</a>
-            <a href="./Quiniela/" class="btn-futbol">🎯 Quiniela Mundial</a>
-            <a href="./ChampionsLeague/" class="btn-futbol">⭐ Mini Quiniela Champions League</a>
-            <a href="./TatQuiz/" class="btn-futbol">💭 Tat Quiz</a>
+    <main id="juegos" class="portal-main">
+      <section class="portal-section" aria-labelledby="simuladoresTitle">
+        <div class="section-heading">
+          <div>
+            <p class="portal-eyebrow">01 · SIMULADORES</p>
+            <h2 id="simuladoresTitle">Crea tu torneo</h2>
+          </div>
+          <p>
+            Proyecta resultados, completa cuadros y comparte tus escenarios.
+          </p>
         </div>
-
-        <div class="footer-text">
-            JUEGOS Y MAS FUTBOL © 2026
+        <div class="game-grid game-grid-featured">
+          <a class="game-card game-card-champions" href="./ChampionsLeague/">
+            <span class="game-number">01</span>
+            <span class="game-status status-live">TEMPORADA 2026/27</span>
+            <div class="game-card-copy">
+              <p>UEFA CHAMPIONS LEAGUE</p>
+              <h3>Mini Quiniela<br />Champions</h3>
+              <span
+                >Resultados, tabla, eliminatorias y simulación IA <b>→</b></span
+              >
+            </div>
+          </a>
+          <a class="game-card game-card-world" href="./Quiniela/">
+            <span class="game-number">02</span>
+            <span class="game-status">MUNDIAL 2026</span>
+            <div class="game-card-copy">
+              <p>COMPITE CON AMIGOS</p>
+              <h3>Quiniela<br />Mundial</h3>
+              <span>Marcadores, rondas y desempates <b>→</b></span>
+            </div>
+          </a>
+          <article
+            class="game-card game-card-locked"
+            aria-labelledby="mundialPredictTitle"
+          >
+            <span class="game-number">03</span>
+            <span class="game-status status-locked">DISPONIBLE EN 2030</span>
+            <div class="game-card-copy">
+              <p>PRÓXIMA EDICIÓN</p>
+              <h3 id="mundialPredictTitle">Mundial<br />Predict</h3>
+              <span>El predictor regresará para el Mundial 2030.</span>
+            </div>
+          </article>
         </div>
-    </div>
+      </section>
 
-</body>
+      <section class="portal-section" aria-labelledby="juegosTitle">
+        <div class="section-heading">
+          <div>
+            <p class="portal-eyebrow">02 · JUEGOS</p>
+            <h2 id="juegosTitle">Pon a prueba tu memoria</h2>
+          </div>
+          <p>Partidas rápidas para jugar solo o con amigos.</p>
+        </div>
+        <div class="game-grid">
+          <a class="game-card game-card-player" href="./AdivinaJugador/">
+            <span class="game-number">04</span>
+            <div class="game-card-copy">
+              <p>8 INTENTOS</p>
+              <h3>Adivina el<br />jugador</h3>
+              <span>Descubre al futbolista del día <b>→</b></span>
+            </div>
+          </a>
+          <a class="game-card game-card-eleven" href="./Futbol11/">
+            <span class="game-number">05</span>
+            <div class="game-card-copy">
+              <p>FORMACIONES</p>
+              <h3>Armar<br />Fútbol 11</h3>
+              <span>Completa el once titular <b>→</b></span>
+            </div>
+          </a>
+          <a class="game-card game-card-quiz" href="./TatQuiz/">
+            <span class="game-number">06</span>
+            <div class="game-card-copy">
+              <p>TRIVIA ARCADE</p>
+              <h3>Tat<br />Quiz</h3>
+              <span>Reta a tus amigos en pantalla <b>→</b></span>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      <span>JUEGOS Y MÁS FÚTBOL</span>
+      <span>HECHO PARA JUGAR · 2026</span>
+    </footer>
+  </body>
 </html>
