@@ -1,0 +1,635 @@
+.table-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.table-legend span {
+  padding: 5px 9px;
+  border-radius: 999px;
+}
+.legend-direct {
+  background: #e3edff;
+  color: #0d4ca3;
+}
+.legend-playoff {
+  background: #fff0d9;
+  color: #a65200;
+}
+.legend-out {
+  background: #ffe3e3;
+  color: #a31e1e;
+}
+#standingsBody tr.direct td:first-child {
+  border-left: 5px solid #2675e8;
+}
+#standingsBody tr.playoff td:first-child {
+  border-left: 5px solid #f08a24;
+}
+#standingsBody tr.out td:first-child {
+  border-left: 5px solid #dd4b4b;
+}
+#standingsBody tr.direct {
+  background: #f5f9ff;
+}
+#standingsBody tr.playoff {
+  background: #fffaf3;
+}
+#standingsBody tr.out {
+  background: #fff8f8;
+}
+.leg-scores {
+  display: grid;
+  grid-template-columns: auto 36px 10px 36px;
+  gap: 5px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 0.72rem;
+}
+.leg-scores input {
+  width: 36px;
+  padding: 5px 2px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-align: center;
+}
+.penalty-score {
+  margin-top: 8px;
+  color: #9b4c00;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.player-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.stat-heading {
+  font: 800 1.3rem "Barlow Condensed";
+  margin: 8px 0 10px;
+}
+.player-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.player-rank {
+  font: 800 1rem "Barlow Condensed";
+  color: var(--blue);
+}
+.player-name {
+  font-weight: 700;
+}
+.player-club {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.player-club .crest {
+  width: 17px;
+  height: 17px;
+}
+.player-total {
+  min-width: 36px;
+  text-align: center;
+  padding: 5px;
+  background: var(--navy);
+  color: var(--gold);
+  border-radius: 5px;
+  font: 800 1rem "Barlow Condensed";
+}
+@media (max-width: 650px) {
+  .player-stat-grid {
+    grid-template-columns: 1fr;
+  }
+  .leg-scores {
+    grid-template-columns: auto 33px 8px 33px;
+  }
+  .table-legend {
+    gap: 6px;
+  }
+}
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 20px;
+}
+.mode-tab {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 12px;
+  background: #fff;
+  color: var(--muted);
+  font: 700 1rem "Barlow Condensed";
+  cursor: pointer;
+}
+.mode-tab.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.mode-note {
+  margin-top: 10px;
+  padding: 11px 14px;
+  background: #eef3ff;
+  border-left: 4px solid var(--blue);
+  border-radius: 5px;
+  font-size: 0.82rem;
+  color: #243a68;
+}
+.mode-note strong {
+  color: var(--navy);
+}
+@media (max-width: 650px) {
+  .mode-tabs {
+    grid-template-columns: 1fr;
+  }
+  .mode-tab {
+    padding: 9px;
+  }
+}
+.loading-screen {
+  padding: 16px;
+  background: var(--navy);
+  color: #fff;
+  text-align: center;
+  border-radius: 8px;
+  margin-top: 18px;
+}
+.loading-screen.done {
+  display: none;
+}
+.match-controls,
+.share-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.match-controls label {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.match-controls select,
+.match-controls input {
+  margin-left: 5px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.dark-button {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.extra-stats {
+  margin-top: 24px;
+}
+.history-list {
+  margin-top: 22px;
+}
+.history-item {
+  padding: 9px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+.bracket {
+  overflow-x: auto;
+}
+.tab:focus-visible,
+.mode-tab:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  #bracket {
+    overflow-x: auto;
+  }
+  .ties {
+    min-width: 640px;
+  }
+}
+.champions-mark {
+  width: 118px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  text-align: center;
+  background: #1239d9;
+  border-radius: 2px;
+  color: #fff;
+  line-height: 0.9;
+}
+.champions-mark span {
+  display: block;
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+}
+.champions-mark b {
+  font: 800 0.95rem "Barlow Condensed";
+  letter-spacing: 0.05em;
+}
+.jornada-nav {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-width: 280px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.jornada-nav button {
+  border: 0;
+  background: transparent;
+  color: #99a1b7;
+  font-size: 2rem;
+  cursor: pointer;
+}
+.jornada-nav strong {
+  text-align: center;
+  color: var(--navy);
+  font-size: 0.9rem;
+}
+.jornada-nav button:hover {
+  background: #f1f4fa;
+  color: var(--blue);
+}
+.lock-tie {
+  margin-top: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  padding: 7px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lock-tie:disabled {
+  background: #5f896f;
+  cursor: default;
+}
+.champion-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #031027d9;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.champion-modal[hidden] {
+  display: none;
+}
+.champion-card {
+  position: relative;
+  overflow: hidden;
+  width: min(430px, 100%);
+  padding: 36px 24px;
+  text-align: center;
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  background: radial-gradient(circle at top, #284f9d, #07142c 65%);
+  color: white;
+  box-shadow: 0 18px 65px #000;
+}
+.champion-card p {
+  color: var(--gold);
+  font: 800 0.9rem "Barlow Condensed";
+  letter-spacing: 0.18em;
+}
+.champion-card h2 {
+  font: 800 3rem "Barlow Condensed";
+  margin: 8px 0;
+}
+.champion-card strong {
+  display: block;
+  margin: 12px 0 22px;
+  font-size: 1rem;
+}
+.champion-crest {
+  width: 118px;
+  height: 118px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px #000);
+}
+.confetti {
+  position: absolute;
+  top: -15px;
+  width: 8px;
+  height: 14px;
+  animation: fall 2.7s linear forwards;
+}
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), 390px) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.intro-overlay {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 24px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 50% 30%, #234a9e 0, transparent 30%),
+    linear-gradient(145deg, #020817, #0b2252 58%, #030a1b);
+}
+
+.intro-overlay::before,
+.intro-overlay::after {
+  position: absolute;
+  width: 72vw;
+  height: 72vw;
+  border: 1px solid #f5ca5238;
+  border-radius: 50%;
+  content: "";
+  animation: intro-ring 4s ease-out infinite;
+}
+
+.intro-overlay::after {
+  animation-delay: 1.2s;
+}
+
+.intro-overlay.is-leaving {
+  animation: intro-fade 2.8s ease forwards;
+}
+
+.intro-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  max-width: 550px;
+  text-align: center;
+}
+
+.intro-lights {
+  position: absolute;
+  inset: -25%;
+  background: conic-gradient(
+    from 20deg,
+    transparent,
+    #ffffff0d,
+    transparent 12%,
+    #5b9dff22,
+    transparent 25%
+  );
+  animation: intro-spin 18s linear infinite;
+}
+
+.intro-stars {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.intro-stars i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 13px var(--gold);
+  animation: intro-twinkle 1.4s ease-in-out infinite alternate;
+}
+
+.intro-stars i:nth-child(2n) {
+  animation-delay: 0.35s;
+}
+
+.intro-cup {
+  position: relative;
+  width: 78px;
+  height: 94px;
+  margin-bottom: 18px;
+  border: 3px solid #f5ca52;
+  border-radius: 8px 8px 28px 28px;
+  box-shadow: 0 0 30px #f5ca5266;
+}
+
+.intro-cup::before,
+.intro-cup::after {
+  position: absolute;
+  top: 12px;
+  width: 22px;
+  height: 35px;
+  border: 3px solid #f5ca52;
+  content: "";
+}
+
+.intro-cup::before {
+  right: 100%;
+  border-right: 0;
+  border-radius: 18px 0 0 18px;
+}
+
+.intro-cup::after {
+  left: 100%;
+  border-left: 0;
+  border-radius: 0 18px 18px 0;
+}
+
+.intro-cup i {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: 50px;
+  height: 9px;
+  transform: translateX(-50%);
+  border: 2px solid #f5ca52;
+  border-radius: 50%;
+}
+
+.intro-eyebrow {
+  margin: 0;
+  color: var(--gold);
+  font: 700 0.85rem "Barlow Condensed";
+  letter-spacing: 0.3em;
+}
+
+.intro-content h1 {
+  margin: 8px 0;
+  font: 800 clamp(3rem, 10vw, 6rem) / 0.85 "Barlow Condensed";
+  letter-spacing: 0.04em;
+}
+
+.intro-copy {
+  margin: 8px 0 22px;
+  color: #d6def6;
+}
+
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+@keyframes intro-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes intro-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes intro-twinkle {
+  to {
+    opacity: 0.35;
+    transform: scale(0.65);
+  }
+}
+
+@keyframes intro-fade {
+  65% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 650px) {
+  .intro-actions {
+    width: 100%;
+  }
+
+  .intro-actions button {
+    flex: 1;
+  }
+}
+
+.video-intro {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+}
+
+.video-intro[hidden] {
+  display: none;
+  pointer-events: none;
+}
+
+.audio-gate {
+  position: fixed;
+  z-index: 210;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(145deg, #020817, #0b2252 58%, #030a1b);
+}
+
+.audio-gate[hidden] {
+  display: none;
+}
+
+.audio-gate-card {
+  width: min(450px, 100%);
+  padding: 34px;
+  text-align: center;
+  color: #fff;
+  border: 1px solid #f5ca5270;
+  border-radius: 16px;
+  background: #07142ceb;
+  box-shadow: 0 20px 70px #0008;
+}
+
+.audio-gate-card p {
+  margin: 0;
+  color: var(--gold);
+  font: 700 0.85rem "Barlow Condensed";
+  letter-spacing: 0.22em;
+}
+
+.audio-gate-card h1 {
+  margin: 8px 0;
+  font: 800 clamp(2.3rem, 8vw, 3.4rem) / 0.9 "Barlow Condensed";
+}
+
+.audio-gate-card span {
+  color: #d6def6;
+}
+
+.audio-gate-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.video-intro-actions {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
+  gap: 9px;
+}
+
+.video-intro.is-leaving {
+  animation: video-intro-fade 0.35s ease forwards;
+}
+
+@keyframes video-intro-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 650px) {
+  .audio-gate-card {
+    padding: 28px 20px;
+  }
+
+  .audio-gate-actions {
+    flex-direction: column;
+  }
+
+  .video-intro-actions {
+    right: 14px;
+    bottom: 16px;
+    left: 14px;
+  }
+
+  .video-intro-actions button {
+    flex: 1;
+  }
+}

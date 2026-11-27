@@ -1,59 +1,237 @@
 <!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Champions League 2026/27 | Mini Quiniela</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="hero">
-    <div>
-      <p class="kicker">UEFA CHAMPIONS LEAGUE 2026/27</p>
-      <h1>MINI QUINIELA</h1>
-      <p class="intro">Pronostiquen los partidos de la fase liga y armen su camino al titulo.</p>
-    </div>
-    <div class="header-actions">
-      <button id="simulateAI" class="ai-button">Simular con IA</button>
-      <button id="reset" class="ghost">Reiniciar datos</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="rules">
-      <strong>Formato oficial:</strong> 1-8 pasan a octavos, 9-24 juegan playoff a doble partido, y 25-36 quedan eliminados. Desde octavos, todas las rondas son ida y vuelta; la final es a un partido.
-    </section>
-
-    <nav class="tabs" aria-label="Secciones">
-      <button class="tab active" data-tab="matches">1. Partidos</button>
-      <button class="tab" data-tab="standings">2. Clasificacion</button>
-      <button class="tab" data-tab="knockout">3. Eliminatorias</button>
-    </nav>
-    <section id="matches" class="tab-panel active panel">
-      <div class="section-title"><span>01</span><h2>Partidos y resultados</h2></div>
-      <p class="muted">Los resultados confirmados estan bloqueados. En los proximos partidos escribe el marcador y usa Guardar y bloquear: despues no se podra modificar.</p>
-      <div id="aiProgress" aria-live="polite"></div>
-      <div id="matchdays"></div>
-    </section>
-    <section id="standings" class="tab-panel panel">
-      <div class="section-title"><span>02</span><h2>Tabla de clasificacion</h2></div>
-      <p class="muted">La tabla se actualiza con cada resultado bloqueado. Orden: PTS, DF, GF y nombre.</p>
-      <div class="table-wrap"><table><thead><tr><th>#</th><th>Equipo</th><th>PTS</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DF</th></tr></thead><tbody id="standingsBody"></tbody></table></div>
-    </section>
-    <section id="knockout" class="tab-panel panel">
-      <div class="section-title"><span>03</span><h2>Camino a la final</h2></div>
-      <p class="muted">Completen los clasificados cuando termine la fase liga. Los puestos son editables para simular la tabla; el cuadro aplica las reglas de playoff y eliminatorias.</p>
-      <div class="qualifiers">
-        <div><h3>Directos a octavos</h3><div id="directSlots" class="slots"></div></div>
-        <div><h3>Playoff (puestos 9-24)</h3><div id="playoffSlots" class="slots"></div></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Champions League 2026/27 | Mini Quiniela</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="enhancements.css?v=6" />
+  </head>
+  <body>
+    <section id="audioGate" class="audio-gate" aria-labelledby="audioGateTitle">
+      <div class="audio-gate-card">
+        <p>MINI QUINIELA</p>
+        <h1 id="audioGateTitle">Como quieres entrar?</h1>
+        <span>La intro incluye video y sonido.</span>
+        <div class="audio-gate-actions">
+          <button id="entrarPaginaConSonido" class="ai-button">
+            Con sonido
+          </button>
+          <button id="entrarPaginaSinSonido" class="ghost">Sin sonido</button>
+        </div>
       </div>
-      <div id="bracket"></div>
     </section>
-  </main>
-  <footer>Datos iniciales: UEFA Champions League 2026/27, resultados y calendario contrastados el 27 nov 2026. Se guardan solo en este navegador.</footer>
-  <script src="uefa-data.js?v=6"></script>
-  <script src="app.js?v=6"></script>
-</body>
+    <section
+      id="intro"
+      class="video-intro"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Video de introduccion"
+    >
+      <video id="introVideo" class="intro-video" playsinline preload="auto">
+        <source src="recourse/INTRO.mp4" type="video/mp4" />
+      </video>
+      <div class="video-intro-actions">
+        <button id="saltarIntro" class="ghost">Saltar intro</button>
+      </div>
+    </section>
+    <header class="hero">
+      <div>
+        <div class="champions-mark">
+          <span>UEFA</span><b>CHAMPIONS<br />LEAGUE</b>
+        </div>
+        <p class="kicker">UEFA CHAMPIONS LEAGUE 2026/27</p>
+        <h1>MINI QUINIELA</h1>
+        <p class="intro">
+          Pronostiquen los partidos de la fase liga y armen su camino al titulo.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="reiniciar" class="ghost">Reiniciar datos</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="cargando" class="loading-screen" role="status">
+        Cargando datos de Champions League...
+      </div>
+      <section class="rules">
+        <strong>Formato oficial:</strong> 1-8 pasan a octavos, 9-24 juegan
+        playoff a doble partido, y 25-36 quedan eliminados. Desde octavos, todas
+        las rondas son ida y vuelta; la final es a un partido.
+      </section>
+
+      <nav class="mode-tabs" aria-label="Tipo de simulacion">
+        <button class="mode-tab active" data-mode="real">
+          Resultados reales
+        </button>
+        <button class="mode-tab" data-mode="propia">Prediccion propia</button>
+        <button class="mode-tab" data-mode="ia">Prediccion IA</button>
+      </nav>
+      <div id="modoNota" class="mode-note"></div>
+
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab active" data-tab="matches">1. Partidos</button>
+        <button class="tab" data-tab="standings">2. Clasificacion</button>
+        <button class="tab" data-tab="knockout">3. Eliminatorias</button>
+        <button class="tab" data-tab="stats">4. Estadisticas</button>
+      </nav>
+      <section id="matches" class="tab-panel active panel">
+        <div class="section-title">
+          <span>01</span>
+          <h2>Partidos y resultados</h2>
+        </div>
+        <p class="muted">
+          Los resultados confirmados estan bloqueados. En los proximos partidos
+          escribe el marcador y usa Guardar y bloquear: despues no se podra
+          modificar.
+        </p>
+        <div class="match-controls">
+          <div class="jornada-nav">
+            <button id="jornadaAnterior" aria-label="Jornada anterior">‹</button
+            ><strong id="nombreJornada">Jornada 5</strong
+            ><button id="jornadaSiguiente" aria-label="Jornada siguiente">
+              ›
+            </button>
+          </div>
+          <label
+            >Estado
+            <select id="filtroEstado">
+              <option value="todos">Todos</option>
+              <option value="jugados">Jugados</option>
+              <option value="pendientes">Pendientes</option>
+            </select></label
+          ><input
+            id="buscarEquipo"
+            type="search"
+            placeholder="Buscar equipo"
+            aria-label="Buscar equipo"
+          />
+        </div>
+        <div id="aiProgress" aria-live="polite"></div>
+        <div id="matchdays"></div>
+      </section>
+      <section id="standings" class="tab-panel panel">
+        <div class="section-title">
+          <span>02</span>
+          <h2>Tabla de clasificacion</h2>
+        </div>
+        <p class="muted">
+          La tabla se actualiza con cada resultado bloqueado. Orden: PTS, DF, GF
+          y nombre.
+        </p>
+        <p class="muted">
+          Desempate aplicado: puntos, diferencia de goles, goles a favor y
+          victorias.
+        </p>
+        <div class="table-legend">
+          <span class="legend-direct">1-8 Octavos de final</span
+          ><span class="legend-playoff">9-24 Playoff</span
+          ><span class="legend-out">25-36 Eliminados</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Equipo</th>
+                <th>PTS</th>
+                <th>PJ</th>
+                <th>PG</th>
+                <th>PE</th>
+                <th>PP</th>
+                <th>GF</th>
+                <th>GC</th>
+                <th>DF</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="knockout" class="tab-panel panel">
+        <div class="section-title">
+          <span>03</span>
+          <h2>Camino a la final</h2>
+        </div>
+        <p class="muted">
+          Completen los clasificados cuando termine la fase liga. Los puestos
+          son editables para simular la tabla; el cuadro aplica las reglas de
+          playoff y eliminatorias.
+        </p>
+        <div class="qualifiers">
+          <div>
+            <h3>Directos a octavos</h3>
+            <div id="directSlots" class="slots"></div>
+          </div>
+          <div>
+            <h3>Playoff (puestos 9-24)</h3>
+            <div id="playoffSlots" class="slots"></div>
+          </div>
+        </div>
+        <div id="bracket"></div>
+        <div class="share-actions">
+          <button id="guardarEscenario" class="ai-button">
+            Guardar escenario</button
+          ><button id="compartirEscenario" class="ghost dark-button">
+            Copiar resumen
+          </button>
+        </div>
+      </section>
+      <section id="stats" class="tab-panel panel">
+        <div class="section-title">
+          <span>04</span>
+          <h2>Estadisticas de jugadores</h2>
+        </div>
+        <p class="muted">
+          Lideres actuales de la UEFA Champions League 2026/27.
+        </p>
+        <div class="player-stat-grid">
+          <div>
+            <h3 class="stat-heading">Maximos goleadores</h3>
+            <div id="scorers"></div>
+          </div>
+          <div>
+            <h3 class="stat-heading">Maximos asistentes</h3>
+            <div id="assisters"></div>
+          </div>
+        </div>
+        <div class="player-stat-grid extra-stats">
+          <div>
+            <h3 class="stat-heading">Equipos mas goleadores</h3>
+            <div id="equiposGoleadores"></div>
+          </div>
+          <div>
+            <h3 class="stat-heading">Porterias a cero</h3>
+            <div id="porteriasCero"></div>
+          </div>
+        </div>
+        <div id="historialEscenarios" class="history-list"></div>
+      </section>
+    </main>
+    <div id="modalCampeon" class="champion-modal" hidden>
+      <div class="champion-card">
+        <div id="confeti"></div>
+        <p>CAMPEON DE EUROPA</p>
+        <img id="escudoCampeon" class="champion-crest" alt="" />
+        <h2 id="nombreCampeon"></h2>
+        <strong id="mensajeCampeon"></strong>
+        <button id="cerrarCampeon" class="ai-button">Celebrar</button>
+      </div>
+    </div>
+    <footer>
+      Datos iniciales: UEFA Champions League 2026/27, resultados y calendario
+      contrastados el 27 nov 2026. Se guardan solo en este navegador.
+    </footer>
+    <script src="uefa-data.js?v=13"></script>
+    <script src="Equipos.js?v=1"></script>
+    <script src="logic/LogicaPredictPropia.js?v=2"></script>
+    <script src="logic/LogicaPredictIA.js?v=2"></script>
+    <script src="app.js?v=23"></script>
+  </body>
 </html>
