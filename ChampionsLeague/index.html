@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Champions League 2026/27 | Mini Quiniela</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="kicker">UEFA CHAMPIONS LEAGUE 2026/27</p>
+      <h1>MINI QUINIELA</h1>
+      <p class="intro">Pronostiquen los partidos de la fase liga y armen su camino al titulo.</p>
+    </div>
+    <div class="header-actions">
+      <button id="simulateAI" class="ai-button">Simular con IA</button>
+      <button id="reset" class="ghost">Reiniciar datos</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="rules">
+      <strong>Formato oficial:</strong> 1-8 pasan a octavos, 9-24 juegan playoff a doble partido, y 25-36 quedan eliminados. Desde octavos, todas las rondas son ida y vuelta; la final es a un partido.
+    </section>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-tab="matches">1. Partidos</button>
+      <button class="tab" data-tab="standings">2. Clasificacion</button>
+      <button class="tab" data-tab="knockout">3. Eliminatorias</button>
+    </nav>
+    <section id="matches" class="tab-panel active panel">
+      <div class="section-title"><span>01</span><h2>Partidos y resultados</h2></div>
+      <p class="muted">Los resultados confirmados estan bloqueados. En los proximos partidos escribe el marcador y usa Guardar y bloquear: despues no se podra modificar.</p>
+      <div id="aiProgress" aria-live="polite"></div>
+      <div id="matchdays"></div>
+    </section>
+    <section id="standings" class="tab-panel panel">
+      <div class="section-title"><span>02</span><h2>Tabla de clasificacion</h2></div>
+      <p class="muted">La tabla se actualiza con cada resultado bloqueado. Orden: PTS, DF, GF y nombre.</p>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>Equipo</th><th>PTS</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DF</th></tr></thead><tbody id="standingsBody"></tbody></table></div>
+    </section>
+    <section id="knockout" class="tab-panel panel">
+      <div class="section-title"><span>03</span><h2>Camino a la final</h2></div>
+      <p class="muted">Completen los clasificados cuando termine la fase liga. Los puestos son editables para simular la tabla; el cuadro aplica las reglas de playoff y eliminatorias.</p>
+      <div class="qualifiers">
+        <div><h3>Directos a octavos</h3><div id="directSlots" class="slots"></div></div>
+        <div><h3>Playoff (puestos 9-24)</h3><div id="playoffSlots" class="slots"></div></div>
+      </div>
+      <div id="bracket"></div>
+    </section>
+  </main>
+  <footer>Datos iniciales: UEFA Champions League 2026/27, resultados y calendario contrastados el 27 nov 2026. Se guardan solo en este navegador.</footer>
+  <script src="uefa-data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>
