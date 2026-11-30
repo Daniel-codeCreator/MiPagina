@@ -254,7 +254,7 @@ const championsPrevias = {
   Benfica: 2,
   Porto: 2,
   "Man City": 1,
-  Paris: 1,
+  Paris: 2,
   "B. Dortmund": 1,
   Feyenoord: 1,
   "Aston Villa": 1,
