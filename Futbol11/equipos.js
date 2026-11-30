@@ -1,213 +1,337 @@
+// Plantillas de 25 jugadores por club, actualizadas para la temporada 2026/27.
+// Posiciones: POR, LD, LI, DFC, MCD, MC, MCO, EI, ED y DC.
+const plantilla = (jugadores) =>
+  jugadores.map(([nombre, ...posiciones]) => ({ nombre, posiciones }));
+
 const equipos = [
-
-{
-nombre:"Barcelona",
-jugadores:[
-
-{nombre:"Joan Garcia", posiciones:["POR"]},
-{nombre:"Kounde", posiciones:["DFC","LD"]},
-{nombre:"Araujo", posiciones:["DFC","LD"]},
-{nombre:"Cubarsi", posiciones:["DFC"]},
-{nombre:"Cancelo", posiciones:["LD","LI"]},
-{nombre:"De Jong", posiciones:["MCD","MC"]},
-{nombre:"Pedri", posiciones:["MC","MCO"]},
-{nombre:"Dani Olmo", posiciones:["MCO","DC"]},
-{nombre:"Raphinha", posiciones:["EI","ED","MCO"]},
-{nombre:"Lamine Yamal", posiciones:["ED","EI","MCO"]},
-{nombre:"Fermìn Lopez", posiciones:["MCO"]}
-
-]
-},
-
-
-{
-nombre:"Real Madrid",
-jugadores:[
-
-{nombre:"Courtois", posiciones:["POR"]},
-{nombre:"Rudiger", posiciones:["DFC"]},
-{nombre:"Militao", posiciones:["DFC"]},
-{nombre:"Trent Alexander-Arnold", posiciones:["LD"]},
-{nombre:"Mendy", posiciones:["LI"]},
-{nombre:"Tchouameni", posiciones:["MCD","DFC"]},
-{nombre:"Valverde", posiciones:["MC","MD"]},
-{nombre:"Bellingham", posiciones:["MCO","MC"]},
-{nombre:"Vinicius Jr", posiciones:["EI","ED"]},
-{nombre:"Mbappe", posiciones:["DC","EI","ED"]}
-
-]
-},
-
-
-{
-nombre:"PSG",
-jugadores:[
-
-{nombre:"Lucas Chevalier", posiciones:["POR"]},
-{nombre:"Hakimi", posiciones:["LD","CAD"]},
-{nombre:"Marquinhos", posiciones:["DFC"]},
-{nombre:"Willian Pacho", posiciones:["DFC"]},
-{nombre:"Nuno Mendes", posiciones:["LI"]},
-{nombre:"Vitinha", posiciones:["MC","MCO","MCD"]},
-{nombre:"Joao Neves", posiciones:["MC","MCD"]},
-{nombre:"Désiré Doué", posiciones:["MCO","EI","ED"]},
-{nombre:"Kvaratskhelia", posiciones:["EI","ED"]},
-{nombre:"Dembélé", posiciones:["ED","EI","DC"]}
-
-]
-},
-
-
-{
-nombre:"Manchester City",
-jugadores:[
-
-{nombre:"Donnarumma", posiciones:["POR"]},
-{nombre:"Ruben Dias", posiciones:["DFC"]},
-{nombre:"Gvardiol", posiciones:["DFC","LI"]},
-{nombre:"Rico Lewis", posiciones:["LD","MC"]},
-{nombre:"Rodri", posiciones:["MCD","MC"]},
-{nombre:"Reijnders", posiciones:["MC","MCO"]},
-{nombre:"Omar Marmoush", posiciones:["ED","MCO","EI"]},
-{nombre:"Foden", posiciones:["MCO","EI","ED"]},
-{nombre:"Doku", posiciones:["EI","ED"]},
-{nombre:"Haaland", posiciones:["DC"]}
-
-]
-},
-
-
-{
-nombre:"Bayern Munich",
-jugadores:[
-
-{nombre:"Neuer", posiciones:["POR"]},
-{nombre:"Kimmich", posiciones:["LD","MC","MCD"]},
-{nombre:"Upamecano", posiciones:["DFC"]},
-{nombre:"Kim Min Jae", posiciones:["DFC"]},
-{nombre:"Davies", posiciones:["LI","EI"]},
-{nombre:"Luis Díaz", posiciones:["EI","DC", "MCO"]},
-{nombre:"Musiala", posiciones:["MCO","MC","EI"]},
-{nombre:"Olise", posiciones:["ED","MCO"]},
-{nombre:"Nicolas Jackson", posiciones:["DC"]},
-{nombre:"Harry Kane", posiciones:["DC"]}
-
-]
-},
-
-
-{
-nombre:"Manchester United",
-jugadores:[
-
-{nombre:"Onana", posiciones:["POR"]},
-{nombre:"De Ligt", posiciones:["DFC"]},
-{nombre:"Lisandro Martinez", posiciones:["DFC"]},
-{nombre:"Dalot", posiciones:["LD","LI"]},
-{nombre:"Luke Shaw", posiciones:["LI"]},
-{nombre:"Casemiro", posiciones:["MCD"]},
-{nombre:"Mainoo", posiciones:["MC","MCD"]},
-{nombre:"Bruno Fernandes", posiciones:["MCO","MC"]},
-{nombre:"Mbeumo", posiciones:["DC","ED"]},
-{nombre:"Matheus Cunha", posiciones:["DC", "EI", "MCO"]}
-
-]
-},
-
-
-{
-nombre:"Juventus",
-jugadores:[
-
-{nombre:"Di Gregorio", posiciones:["POR"]},
-{nombre:"Bremer", posiciones:["DFC"]},
-{nombre:"Gatti", posiciones:["DFC"]},
-{nombre:"Kalulu", posiciones:["DFC","LD"]},
-{nombre:"Cambiaso", posiciones:["LI","LD"]},
-{nombre:"Locatelli", posiciones:["MCD","MC"]},
-{nombre:"Thuram", posiciones:["MC","MCD"]},
-{nombre:"Koopmeiners", posiciones:["MC","MCO"]},
-{nombre:"Yildiz", posiciones:["EI","MCO","ED"]},
-{nombre:"Loïs Openda", posiciones:["DC"]}
-
-]
-},
-
-
-{
-nombre:"Liverpool",
-jugadores:[
-
-{nombre:"Alisson", posiciones:["POR"]},
-{nombre:"Van Dijk", posiciones:["DFC"]},
-{nombre:"Konaté", posiciones:["DFC"]},
-{nombre:"Kerkez", posiciones:["LD"]},
-{nombre:"Robertson", posiciones:["LI"]},
-{nombre:"Mac Allister", posiciones:["MC","MCD"]},
-{nombre:"Szoboszlai", posiciones:["MC","MCO"]},
-{nombre:"Wirtz", posiciones:["MCO","EI","ED"]},
-{nombre:"Salah", posiciones:["ED","EI"]},
-{nombre:"Isak", posiciones:["DC"]}
-
-]
-},
-
-
-{
-nombre:"Arsenal",
-jugadores:[
-
-{nombre:"David Raya", posiciones:["POR"]},
-{nombre:"Saliba", posiciones:["DFC"]},
-{nombre:"Gabriel", posiciones:["DFC"]},
-{nombre:"Ben White", posiciones:["LD","DFC"]},
-{nombre:"Calafiori", posiciones:["LI","DFC"]},
-{nombre:"Declan Rice", posiciones:["MCD","MC"]},
-{nombre:"Odegaard", posiciones:["MCO","MC"]},
-{nombre:"Saka", posiciones:["ED"]},
-{nombre:"Martinelli", posiciones:["EI","ED"]},
-{nombre:"Havertz", posiciones:["DC","MCO"]}
-
-]
-},
-
-
-{
-nombre:"Chelsea",
-jugadores:[
-
-{nombre:"Robert Sanchez", posiciones:["POR"]},
-{nombre:"Colwill", posiciones:["DFC"]},
-{nombre:"Fofana", posiciones:["DFC"]},
-{nombre:"Reece James", posiciones:["LD"]},
-{nombre:"Cucurella", posiciones:["LI"]},
-{nombre:"Caicedo", posiciones:["MCD","MC"]},
-{nombre:"Enzo Fernandez", posiciones:["MC","MCO"]},
-{nombre:"Cole Palmer", posiciones:["MCO","ED","EI"]},
-{nombre:"Neto", posiciones:["ED","EI"]},
-{nombre:"Delap", posiciones:["DC"]}
-
-]
-},
-
-
-{
-nombre:"Inter",
-jugadores:[
-
-{nombre:"Sommer", posiciones:["POR"]},
-{nombre:"Bastoni", posiciones:["DFC","LI"]},
-{nombre:"Acerbi", posiciones:["DFC"]},
-{nombre:"Pavard", posiciones:["DFC","LD"]},
-{nombre:"Dimarco", posiciones:["LI"]},
-{nombre:"Calhanoglu", posiciones:["MCD","MC"]},
-{nombre:"Barella", posiciones:["MC"]},
-{nombre:"Mkhitaryan", posiciones:["MC","MCO"]},
-{nombre:"Lautaro Martinez", posiciones:["DC"]},
-{nombre:"Marcus Thuram", posiciones:["DC","EI"]}
-
-]
-
-}
-
+  {
+    nombre: "Barcelona",
+    jugadores: plantilla([
+      ["Joan García", "POR"],
+      ["Wojciech Szczęsny", "POR"],
+      ["Dominik Livaković", "POR"],
+      ["João Cancelo", "LD", "LI"],
+      ["Alejandro Balde", "LI"],
+      ["Pau Cubarsí", "DFC"],
+      ["Xavi Espart", "LD"],
+      ["Andreas Christensen", "DFC"],
+      ["Gerard Martín", "LI", "DFC"],
+      ["Jules Koundé", "LD", "DFC"],
+      ["Eric García", "DFC", "LD"],
+      ["Rodri", "MCD"],
+      ["Marc Bernal", "MCD", "MC"],
+      ["Pedri", "MC", "MCO"],
+      ["Gavi", "MC", "MCO"],
+      ["Frenkie de Jong", "MC", "MCD"],
+      ["Brian Fariñas", "MC"],
+      ["Fermín López", "MCO", "MC"],
+      ["Dani Olmo", "MCO", "EI"],
+      ["Anthony Gordon", "EI"],
+      ["Lamine Yamal", "ED", "EI"],
+      ["Karim Adeyemi", "ED", "EI"],
+      ["Roony Bardghji", "ED"],
+      ["Raphinha", "DC", "EI", "ED"],
+      ["Gabriel Jesus", "DC"],
+    ]),
+  },
+  {
+    nombre: "Real Madrid",
+    jugadores: plantilla([
+      ["Thibaut Courtois", "POR"],
+      ["Andriy Lunin", "POR"],
+      ["Dean Huijsen", "DFC"],
+      ["Ibrahima Konaté", "DFC"],
+      ["Raúl Asencio", "DFC"],
+      ["Éder Militão", "DFC", "LD"],
+      ["Antonio Rüdiger", "DFC"],
+      ["Marc Cucurella", "LI"],
+      ["Álvaro Carreras", "LI"],
+      ["Ferland Mendy", "LI"],
+      ["Trent Alexander-Arnold", "LD"],
+      ["Denzel Dumfries", "LD"],
+      ["Aurélien Tchouaméni", "MCD", "DFC"],
+      ["Federico Valverde", "MC", "ED"],
+      ["Eduardo Camavinga", "MC", "MCD"],
+      ["Jude Bellingham", "MCO", "MC"],
+      ["Arda Güler", "MCO", "ED"],
+      ["Bernardo Silva", "MCO", "MC"],
+      ["Vinicius Junior", "EI"],
+      ["Yan Diomande", "ED"],
+      ["Rodrygo", "ED", "EI"],
+      ["Brahim Díaz", "ED", "MCO"],
+      ["Kylian Mbappé", "DC", "EI"],
+      ["Endrick", "DC"],
+      ["Carlos Espí", "DC"],
+    ]),
+  },
+  {
+    nombre: "PSG",
+    jugadores: plantilla([
+      ["Lucas Chevalier", "POR"],
+      ["Matvey Safonov", "POR"],
+      ["Alessandro Longoni", "POR"],
+      ["Willian Pacho", "DFC"],
+      ["Ilya Zabarnyi", "DFC"],
+      ["Marquinhos", "DFC", "LD"],
+      ["Lucas Beraldo", "DFC", "LI"],
+      ["Nuno Mendes", "LI"],
+      ["Lucas Hernández", "LI", "DFC"],
+      ["Lucas Digne", "LI"],
+      ["Achraf Hakimi", "LD"],
+      ["David Boly", "LD"],
+      ["Vitinha", "MCD", "MC"],
+      ["João Neves", "MC", "MCD"],
+      ["Warren Zaïre-Emery", "MC", "MCD"],
+      ["Senny Mayulu", "MC", "MCO"],
+      ["Fabián Ruiz", "MC"],
+      ["Dro Fernández", "MCO"],
+      ["Khvicha Kvaratskhelia", "EI"],
+      ["Mika Godts", "EI"],
+      ["Quentin Ndjantou", "EI"],
+      ["Désiré Doué", "ED", "MCO"],
+      ["Maghnes Akliouche", "ED", "MCO"],
+      ["Ousmane Dembélé", "DC", "ED"],
+      ["Ferran Torres", "DC"],
+    ]),
+  },
+  {
+    nombre: "Manchester City",
+    jugadores: plantilla([
+      ["Gianluigi Donnarumma", "POR"],
+      ["Gerónimo Rulli", "POR"],
+      ["Marcus Bettinelli", "POR"],
+      ["Marc Guéhi", "DFC"],
+      ["Rúben Dias", "DFC"],
+      ["Abdukodir Khusanov", "DFC"],
+      ["Vitor Reis", "DFC"],
+      ["Joško Gvardiol", "LI", "DFC"],
+      ["Nico O'Reilly", "LI", "MC"],
+      ["Rayan Aït-Nouri", "LI"],
+      ["Matheus Nunes", "LD", "MC"],
+      ["Rico Lewis", "LD", "MC"],
+      ["Elliot Anderson", "MCD", "MC"],
+      ["Ayyoub Bouaddi", "MCD", "MC"],
+      ["Enzo Fernández", "MC"],
+      ["Mateo Kovačić", "MC", "MCD"],
+      ["Rayan Cherki", "MCO", "ED"],
+      ["Phil Foden", "MCO", "EI", "ED"],
+      ["Jérémy Doku", "EI"],
+      ["Iliman Ndiaye", "EI", "MCO"],
+      ["Antoine Semenyo", "ED", "EI"],
+      ["Allan", "ED"],
+      ["Ryan McAidoo", "ED"],
+      ["Savinho", "ED", "EI"],
+      ["Erling Haaland", "DC"],
+    ]),
+  },
+  {
+    nombre: "Bayern Munich",
+    jugadores: plantilla([
+      ["Jonas Urbig", "POR"],
+      ["Manuel Neuer", "POR"],
+      ["Sven Ulreich", "POR"],
+      ["Dayot Upamecano", "DFC"],
+      ["Jonathan Tah", "DFC"],
+      ["Min-jae Kim", "DFC"],
+      ["Hiroki Ito", "DFC", "LI"],
+      ["Nathaniel Brown", "LI"],
+      ["Alphonso Davies", "LI", "EI"],
+      ["Josip Stanišić", "LD", "DFC"],
+      ["Konrad Laimer", "LD", "MC"],
+      ["Sacha Boey", "LD"],
+      ["Aleksandar Pavlović", "MCD", "MC"],
+      ["Joshua Kimmich", "MCD", "MC"],
+      ["David Santos Daiber", "MCD"],
+      ["Tom Bischof", "MC"],
+      ["Bara Sapoko Ndiaye", "MC"],
+      ["Jamal Musiala", "MCO", "EI"],
+      ["Lennart Karl", "MCO", "ED"],
+      ["Ismael Saibari", "MCO", "MC"],
+      ["Luis Díaz", "EI"],
+      ["Michael Olise", "ED", "MCO"],
+      ["Tim Binder", "ED"],
+      ["Raphaël Guerreiro", "LI", "MC"],
+      ["Harry Kane", "DC"],
+    ]),
+  },
+  {
+    nombre: "Manchester United",
+    jugadores: plantilla([
+      ["Senne Lammens", "POR"],
+      ["Karl Darlow", "POR"],
+      ["Tom Heaton", "POR"],
+      ["Lisandro Martínez", "DFC", "LI"],
+      ["Leny Yoro", "DFC"],
+      ["Ayden Heaven", "DFC"],
+      ["Matthijs de Ligt", "DFC"],
+      ["Harry Maguire", "DFC"],
+      ["Luke Shaw", "LI", "DFC"],
+      ["Patrick Dorgu", "LI", "EI"],
+      ["Diogo Dalot", "LD", "LI"],
+      ["Noussair Mazraoui", "LD", "LI"],
+      ["Carlos Baleba", "MCD", "MC"],
+      ["Andrey Santos", "MCD", "MC"],
+      ["Manuel Ugarte", "MCD"],
+      ["Kobbie Mainoo", "MC", "MCO"],
+      ["Youri Tielemans", "MC"],
+      ["Bruno Fernandes", "MCO", "MC"],
+      ["Mason Mount", "MCO", "MC"],
+      ["Marcus Rashford", "EI", "DC"],
+      ["Bryan Mbeumo", "ED", "DC"],
+      ["Amad Diallo", "ED", "MCO"],
+      ["Matheus Cunha", "DC", "MCO"],
+      ["Benjamin Šeško", "DC"],
+      ["Joshua Zirkzee", "DC"],
+    ]),
+  },
+  {
+    nombre: "Juventus",
+    jugadores: plantilla([
+      ["Kamil Grabara", "POR"],
+      ["Guglielmo Vicario", "POR"],
+      ["Mehmet Zeki Çelik", "LD"],
+      ["Gleison Bremer", "DFC"],
+      ["Federico Gatti", "DFC"],
+      ["Lloyd Kelly", "DFC", "LI"],
+      ["Pierre Kalulu", "DFC", "LD"],
+      ["Andrea Cambiaso", "LI", "LD"],
+      ["Daniele Rugani", "DFC"],
+      ["Jhon Lucumí", "DFC"],
+      ["Juan David Cabal", "LI", "DFC"],
+      ["Manuel Locatelli", "MCD", "MC"],
+      ["Teun Koopmeiners", "MC", "MCO"],
+      ["Douglas Luiz", "MC", "MCD"],
+      ["Khéphren Thuram", "MC"],
+      ["Weston McKennie", "MC", "MCO"],
+      ["Pape Matar Sarr", "MC"],
+      ["Kerim Alajbegović", "EI"],
+      ["Nico González", "EI", "ED"],
+      ["Francisco Conceição", "ED"],
+      ["Kenan Yıldız", "EI", "MCO"],
+      ["Edon Zhegrova", "ED"],
+      ["Jérémie Boga", "EI"],
+      ["Randal Kolo Muani", "DC"],
+      ["Nick Woltemade", "DC"],
+    ]),
+  },
+  {
+    nombre: "Liverpool",
+    jugadores: plantilla([
+      ["Giorgi Mamardashvili", "POR"],
+      ["Alisson", "POR"],
+      ["Vítězslav Jaroš", "POR"],
+      ["Jérémy Jacquet", "DFC"],
+      ["Giovanni Leoni", "DFC"],
+      ["Ronald Araújo", "DFC"],
+      ["Virgil van Dijk", "DFC"],
+      ["Joe Gomez", "DFC", "LD"],
+      ["Milos Kerkez", "LI"],
+      ["Konstantinos Tsimikas", "LI"],
+      ["Jeremie Frimpong", "LD", "ED"],
+      ["Conor Bradley", "LD"],
+      ["Ryan Gravenberch", "MCD", "MC"],
+      ["Wataru Endo", "MCD"],
+      ["Dominik Szoboszlai", "MC", "MCO"],
+      ["Alexis Mac Allister", "MC", "MCD"],
+      ["Trey Nyoni", "MC"],
+      ["Florian Wirtz", "MCO", "EI"],
+      ["Bradley Barcola", "EI"],
+      ["Cody Gakpo", "EI", "DC"],
+      ["Rio Ngumoha", "EI"],
+      ["Federico Chiesa", "ED"],
+      ["Alexander Isak", "DC"],
+      ["Hugo Ekitike", "DC"],
+      ["Victor Muñoz", "DC"],
+    ]),
+  },
+  {
+    nombre: "Arsenal",
+    jugadores: plantilla([
+      ["David Raya", "POR"],
+      ["Illan Meslier", "POR"],
+      ["Kepa Arrizabalaga", "POR"],
+      ["William Saliba", "DFC"],
+      ["Gabriel", "DFC"],
+      ["Piero Hincapié", "DFC", "LI"],
+      ["Ezri Konsa", "DFC", "LD"],
+      ["Cristhian Mosquera", "DFC"],
+      ["Riccardo Calafiori", "LI", "DFC"],
+      ["Jurrien Timber", "LD", "DFC"],
+      ["Ben White", "LD", "DFC"],
+      ["Martin Zubimendi", "MCD"],
+      ["Myles Lewis-Skelly", "MCD", "LI"],
+      ["Declan Rice", "MC", "MCD"],
+      ["Bruno Guimarães", "MC"],
+      ["Mikel Merino", "MC", "MCO"],
+      ["Martin Ødegaard", "MCO", "MC"],
+      ["Eberechi Eze", "MCO", "EI"],
+      ["Christos Tzolis", "EI"],
+      ["Bukayo Saka", "ED"],
+      ["Noni Madueke", "ED"],
+      ["Max Dowman", "ED", "MCO"],
+      ["Ethan Nwaneri", "MCO", "ED"],
+      ["Kai Havertz", "DC", "MCO"],
+      ["Viktor Gyökeres", "DC"],
+    ]),
+  },
+  {
+    nombre: "Chelsea",
+    jugadores: plantilla([
+      ["Mike Penders", "POR"],
+      ["Emiliano Martínez", "POR"],
+      ["Maxence Lacroix", "DFC"],
+      ["Levi Colwill", "DFC"],
+      ["Wesley Fofana", "DFC"],
+      ["Josh Acheampong", "DFC", "LD"],
+      ["Aarón Anselmino", "DFC"],
+      ["Jorrel Hato", "LI", "DFC"],
+      ["Pep Chavarría", "LI"],
+      ["Reece James", "LD", "MC"],
+      ["Marco Palestra", "LD"],
+      ["Malo Gusto", "LD"],
+      ["Moisés Caicedo", "MCD", "MC"],
+      ["Roméo Lavia", "MCD"],
+      ["Valentín Barco", "MC", "LI"],
+      ["Jordan Henderson", "MC"],
+      ["Cole Palmer", "MCO", "ED"],
+      ["Morgan Rogers", "EI", "MCO"],
+      ["Jamie Gittens", "EI"],
+      ["Estêvão", "ED"],
+      ["Pedro Neto", "ED", "EI"],
+      ["Geovany Quenda", "ED"],
+      ["João Pedro", "DC"],
+      ["Emmanuel Emegha", "DC"],
+      ["Danny Welbeck", "DC"],
+    ]),
+  },
+  {
+    nombre: "Inter",
+    jugadores: plantilla([
+      ["Josep Martínez", "POR"],
+      ["Raffaele Di Gennaro", "POR"],
+      ["Ivan Provedel", "POR"],
+      ["John Stones", "DFC"],
+      ["Manuel Akanji", "DFC", "LD"],
+      ["Benjamin Pavard", "DFC", "LD"],
+      ["Carlos Augusto", "LI", "DFC"],
+      ["Yann-Aurel Bisseck", "DFC"],
+      ["Federico Dimarco", "LI"],
+      ["Alessandro Bastoni", "DFC"],
+      ["Djed Spence", "LD"],
+      ["Aleksandar Stanković", "MCD", "MC"],
+      ["Piotr Zieliński", "MC", "MCO"],
+      ["Petar Sučić", "MC"],
+      ["Luis Henrique", "ED"],
+      ["Andy Diouf", "MC"],
+      ["Hakan Çalhanoğlu", "MCD", "MC"],
+      ["Curtis Jones", "MC"],
+      ["Henrikh Mkhitaryan", "MC", "MCO"],
+      ["Nicolò Barella", "MC"],
+      ["Marcus Thuram", "DC", "EI"],
+      ["Lautaro Martínez", "DC"],
+      ["Ange-Yoan Bonny", "DC"],
+      ["Pio Esposito", "DC"],
+      ["Leonardo Bovo", "MCD"],
+    ]),
+  },
 ];
