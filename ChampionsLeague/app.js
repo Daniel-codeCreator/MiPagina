@@ -1,4 +1,5 @@
 const KEY = "champions_quiniela_2026_27_uefa_v1";
+const FAVORITE_TEAM_KEY = "champions_favorite_team";
 const matches = UEFA_CHAMPIONS_DATA.matches.map((match, id) => ({
   id,
   ...match,
@@ -11,6 +12,7 @@ let state = {
   winners: {},
   tieScores: {},
   lockedTies: {},
+  playerStats: null,
   ...(savedState || {}),
 };
 let activeSimulationMatchday = null;
@@ -19,6 +21,7 @@ let jornadaSeleccionada = "5";
 const jornadaPorModo = { real: "5", propia: "5", ia: "5" };
 let filtroEstado = "todos";
 let textoBusqueda = "";
+let favoriteTeam = localStorage.getItem(FAVORITE_TEAM_KEY) || "";
 const teamLogos = new Map(
   UEFA_CHAMPIONS_DATA.standings.map((team) => [
     team.name,
@@ -42,6 +45,91 @@ const playerStats = {
   ],
 };
 
+function tieneFavorito(partido) {
+  return (
+    !!favoriteTeam &&
+    (partido.home === favoriteTeam || partido.away === favoriteTeam)
+  );
+}
+
+function priorizarFavorito(partidos) {
+  return partidos
+    .slice()
+    .sort((a, b) => Number(tieneFavorito(b)) - Number(tieneFavorito(a)));
+}
+
+function configurarClubFavorito() {
+  const selector = document.getElementById("favoriteTeam");
+  const equipos = UEFA_CHAMPIONS_DATA.standings
+    .map((equipo) => equipo.name)
+    .sort((a, b) => a.localeCompare(b, "es"));
+  selector.innerHTML = `<option value="">Sin club favorito</option>${equipos
+    .map((equipo) => `<option value="${esc(equipo)}">${esc(equipo)}</option>`)
+    .join("")}`;
+  selector.value = equipos.includes(favoriteTeam) ? favoriteTeam : "";
+  actualizarClubFavorito();
+  selector.addEventListener("change", (evento) => {
+    favoriteTeam = evento.target.value;
+    localStorage.setItem(FAVORITE_TEAM_KEY, favoriteTeam);
+    actualizarClubFavorito();
+    renderMatches();
+    renderKnockout();
+  });
+}
+
+function actualizarClubFavorito() {
+  const display = document.getElementById("favoriteTeamDisplay");
+  display.hidden = !favoriteTeam;
+  if (!favoriteTeam) return;
+  document.getElementById("favoriteTeamCrest").src =
+    teamLogos.get(favoriteTeam) || "";
+  document.getElementById("favoriteTeamCrest").alt =
+    `Escudo de ${favoriteTeam}`;
+  document.getElementById("favoriteTeamName").textContent = favoriteTeam;
+}
+const jugadoresIA = {
+  "Real Madrid": [
+    "Kylian Mbappé",
+    "Vinícius Júnior",
+    "Jude Bellingham",
+    "Rodrygo",
+  ],
+  Paris: ["Ousmane Dembélé", "Khvicha Kvaratskhelia", "Désiré Doué", "Vitinha"],
+  Barcelona: ["Lamine Yamal", "Raphinha", "Pedri", "Dani Olmo"],
+  Liverpool: ["Alexander Isak", "Florian Wirtz", "Mohamed Salah", "Cody Gakpo"],
+  Arsenal: ["Bukayo Saka", "Viktor Gyökeres", "Martin Ødegaard", "Declan Rice"],
+  "Man City": ["Erling Haaland", "Phil Foden", "Jérémy Doku", "Rayan Cherki"],
+  "Bayern München": [
+    "Harry Kane",
+    "Jamal Musiala",
+    "Michael Olise",
+    "Luis Díaz",
+  ],
+  Inter: [
+    "Lautaro Martínez",
+    "Marcus Thuram",
+    "Nicolò Barella",
+    "Hakan Çalhanoğlu",
+  ],
+  "Man Utd": [
+    "Bruno Fernandes",
+    "Benjamin Šeško",
+    "Bryan Mbeumo",
+    "Matheus Cunha",
+  ],
+  "B. Dortmund": ["Serhou Guirassy", "Karim Adeyemi", "Julian Brandt"],
+  Napoli: ["Rasmus Højlund", "Kevin De Bruyne", "Scott McTominay"],
+  Atleti: ["Julián Álvarez", "Álex Baena", "Antoine Griezmann"],
+  Porto: ["Samu Aghehowa", "Pepê", "Rodrigo Mora"],
+};
+
+function jugadorDelEquipo(equipo, indice = 0) {
+  const jugadores = jugadoresIA[equipo];
+  return jugadores?.length
+    ? jugadores[indice % jugadores.length]
+    : "Jugador destacado";
+}
+
 const save = () => {
   const prediccion = {
     resultados: Object.fromEntries(
@@ -53,6 +141,7 @@ const save = () => {
     ganadores: state.winners,
     marcadoresLlaves: state.tieScores,
     bloqueadasLlaves: state.lockedTies,
+    estadisticasJugadores: state.playerStats,
   };
   if (modoActivo === "propia") LogicaPredictPropia.reemplazar(prediccion);
   if (modoActivo === "ia") LogicaPredictIA.reemplazar(prediccion);
@@ -96,6 +185,7 @@ function cambiarModo(modo) {
     winners: origen.ganadores || {},
     tieScores: origen.marcadoresLlaves || {},
     lockedTies: origen.bloqueadasLlaves || {},
+    playerStats: origen.estadisticasJugadores || null,
   };
   if (modo === "ia")
     Object.keys(state.winners).forEach((id) => {
@@ -139,8 +229,9 @@ function renderMatches() {
             `${match.home} ${match.away}`.toLowerCase().includes(textoBusqueda)
           );
         });
+      const partidosOrdenados = priorizarFavorito(games);
       if (!games.length) return "";
-      return `<h3 class="day-title">Jornada ${matchday}</h3><div class="matches">${games
+      return `<h3 class="day-title">Jornada ${matchday}</h3><div class="matches">${partidosOrdenados
         .map((match) => {
           const score = matchScore(match);
           const result = score
@@ -311,10 +402,12 @@ function tie(id, label, home, away) {
   const fields = isFinal
     ? `<div class="leg-scores"><span>Final</span><input ${locked ? "disabled" : ""} data-leg="${id}:h1" value="${scores.h1 ?? ""}" type="number" min="0"><b>-</b><input ${locked ? "disabled" : ""} data-leg="${id}:a1" value="${scores.a1 ?? ""}" type="number" min="0"></div>${tied ? `<div class="penalty-score">Penales: <input ${locked ? "disabled" : ""} data-leg="${id}:ph" value="${scores.ph ?? ""}" type="number" min="0"> - <input ${locked ? "disabled" : ""} data-leg="${id}:pa" value="${scores.pa ?? ""}" type="number" min="0"><label><input ${locked ? "disabled" : ""} type="radio" name="${id}" data-penalty="${id}:local" ${scores.penales === "local" ? "checked" : ""}> Pasa ${esc(home)}</label><label><input ${locked ? "disabled" : ""} type="radio" name="${id}" data-penalty="${id}:visita" ${scores.penales === "visita" ? "checked" : ""}> Pasa ${esc(away)}</label></div>` : ""}`
     : `<div class="leg-scores"><span>Ida</span><input ${locked ? "disabled" : ""} data-leg="${id}:h1" value="${scores.h1 ?? ""}" type="number" min="0"><b>-</b><input ${locked ? "disabled" : ""} data-leg="${id}:a1" value="${scores.a1 ?? ""}" type="number" min="0"></div><div class="leg-scores"><span>Vuelta</span><input ${locked ? "disabled" : ""} data-leg="${id}:h2" value="${scores.h2 ?? ""}" type="number" min="0"><b>-</b><input ${locked ? "disabled" : ""} data-leg="${id}:a2" value="${scores.a2 ?? ""}" type="number" min="0"></div>${tied ? `<div class="penalty-score">Penales: <input ${locked ? "disabled" : ""} data-leg="${id}:ph" value="${scores.ph ?? ""}" type="number" min="0"> - <input ${locked ? "disabled" : ""} data-leg="${id}:pa" value="${scores.pa ?? ""}" type="number" min="0"><label><input ${locked ? "disabled" : ""} type="radio" name="${id}" data-penalty="${id}:local" ${scores.penales === "local" ? "checked" : ""}> Pasa ${esc(home)}</label><label><input ${locked ? "disabled" : ""} type="radio" name="${id}" data-penalty="${id}:visita" ${scores.penales === "visita" ? "checked" : ""}> Pasa ${esc(away)}</label></div>` : ""}`;
-  return `<article class="tie"><label>${label}</label><div>${crest(home)}${esc(home || "Por definir")} vs ${crest(away)}${esc(away || "Por definir")}</div>${fields}<div class="locked">${automaticWinner ? `Avanza: ${esc(automaticWinner)}` : "El ganador se calcula con el marcador."}</div><button class="lock-tie" data-lock-tie="${id}" ${locked ? "disabled" : ""}>${locked ? "Resultado bloqueado" : "Guardar y bloquear resultado"}</button></article>`;
+  return `<article class="tie ${tieneFavorito({ home, away }) ? "favorite-tie" : ""}"><label>${label}</label><div>${crest(home)}${esc(home || "Por definir")} vs ${crest(away)}${esc(away || "Por definir")}</div>${fields}<div class="locked">${automaticWinner ? `Avanza: ${esc(automaticWinner)}` : "El ganador se calcula con el marcador."}</div><button class="lock-tie" data-lock-tie="${id}" ${locked ? "disabled" : ""}>${locked ? "Resultado bloqueado" : "Guardar y bloquear resultado"}</button></article>`;
 }
 
 function renderPlayerStats() {
+  const stats =
+    modoActivo === "ia" && state.playerStats ? state.playerStats : playerStats;
   const renderList = (items, unit) =>
     items
       .map(
@@ -322,12 +415,9 @@ function renderPlayerStats() {
           `<div class="player-row"><span class="player-rank">${index + 1}</span><div><div class="player-name">${esc(item[0])}</div><div class="player-club">${crest(item[1])}${esc(item[1])}</div></div><span class="player-total">${item[2]} ${unit}</span></div>`,
       )
       .join("");
-  document.getElementById("scorers").innerHTML = renderList(
-    playerStats.scorers,
-    "G",
-  );
+  document.getElementById("scorers").innerHTML = renderList(stats.scorers, "G");
   document.getElementById("assisters").innerHTML = renderList(
-    playerStats.assisters,
+    stats.assisters,
     "A",
   );
   const equipos = table()
@@ -353,6 +443,21 @@ function renderPlayerStats() {
     ceros.map((e) => [e.team, e.team, e.ceros]),
     "PC",
   );
+  const campeon = modoActivo === "ia" ? winner("f") : "";
+  const mvpFinalGuardado = stats.mvpFinal;
+  const plantillaFinalista = jugadoresIA[campeon] || [];
+  const mvpFinalValido =
+    mvpFinalGuardado?.[1] === campeon &&
+    (!plantillaFinalista.length ||
+      plantillaFinalista.includes(mvpFinalGuardado[0]));
+  const mvpFinal = mvpFinalValido
+    ? mvpFinalGuardado
+    : campeon
+      ? [jugadorDelEquipo(campeon), campeon]
+      : null;
+  document.getElementById("mvpChampions").innerHTML = stats.mvp
+    ? `<div class="mvp-card"><span>MVP CHAMPIONS</span><b>${esc(stats.mvp[0])}</b><small>${crest(stats.mvp[1])}${esc(stats.mvp[1])} · ${stats.mvp[2]} contribuciones</small></div>${mvpFinal ? `<div class="mvp-card final"><span>MVP FINAL</span><b>${esc(mvpFinal[0])}</b><small>${crest(mvpFinal[1])}${esc(mvpFinal[1])}</small></div>` : ""}`
+    : "";
   const historial = JSON.parse(
     localStorage.getItem("historial_champions") || "[]",
   );
@@ -363,16 +468,6 @@ function renderPlayerStats() {
 function renderKnockout() {
   const standings = table();
   const team = (position) => standings[position - 1]?.team || "";
-  document.getElementById("directSlots").innerHTML = Array.from(
-    { length: 8 },
-    (_, index) =>
-      `<div class="slot">${index + 1}. ${crest(team(index + 1))}${esc(team(index + 1))}</div>`,
-  ).join("");
-  document.getElementById("playoffSlots").innerHTML = Array.from(
-    { length: 16 },
-    (_, index) =>
-      `<div class="slot">${index + 9}. ${crest(team(index + 9))}${esc(team(index + 9))}</div>`,
-  ).join("");
   const playoffPairs = [
     [9, 24],
     [10, 23],
@@ -383,8 +478,17 @@ function renderKnockout() {
     [15, 18],
     [16, 17],
   ];
+  const crearLlave = (id, label, home, away) => ({
+    home,
+    away,
+    html: tie(id, label, home, away),
+  });
+  const renderLlaves = (llaves) =>
+    priorizarFavorito(llaves)
+      .map((llave) => llave.html)
+      .join("");
   const playoff = playoffPairs.map((pair, index) =>
-    tie(
+    crearLlave(
       `po${index}`,
       `PLAYOFF ${index + 1} · IDA/VUELTA`,
       team(pair[0]),
@@ -392,7 +496,7 @@ function renderKnockout() {
     ),
   );
   const round16 = Array.from({ length: 8 }, (_, index) =>
-    tie(
+    crearLlave(
       `r${index}`,
       `OCTAVOS ${index + 1} · IDA/VUELTA`,
       team(index + 1),
@@ -400,7 +504,7 @@ function renderKnockout() {
     ),
   );
   const quarters = Array.from({ length: 4 }, (_, index) =>
-    tie(
+    crearLlave(
       `q${index}`,
       `CUARTOS ${index + 1} · IDA/VUELTA`,
       winner(`r${index * 2}`),
@@ -408,15 +512,17 @@ function renderKnockout() {
     ),
   );
   const semis = Array.from({ length: 2 }, (_, index) =>
-    tie(
+    crearLlave(
       `s${index}`,
       `SEMIFINAL ${index + 1} · IDA/VUELTA`,
       winner(`q${index * 2}`),
       winner(`q${index * 2 + 1}`),
     ),
   );
+  const stage = (id, title, llaves, side = "") =>
+    `<section class="bracket-stage ${side}" ${id ? `id="${id}"` : ""}><h3>${title}</h3><div class="bracket-ties">${renderLlaves(llaves)}</div></section>`;
   document.getElementById("bracket").innerHTML =
-    `<div class="round"><h3>Playoff</h3><div class="ties">${playoff.join("")}</div></div><div class="round"><h3>Octavos</h3><div class="ties">${round16.join("")}</div></div><div class="round"><h3>Cuartos</h3><div class="ties">${quarters.join("")}</div></div><div class="round"><h3>Semifinales</h3><div class="ties">${semis.join("")}</div></div><div class="round"><h3>Final</h3><div class="ties">${tie("f", "FINAL · PARTIDO UNICO", winner("s0"), winner("s1"))}</div></div>${winner("f") ? `<div class="champion">CAMPEON: <b>${esc(winner("f"))}</b></div>` : ""}`;
+    `<div class="bracket-scroll"><div class="bracket-board">${stage("ronda-playoff", "Playoff", playoff.slice(0, 4), "stage-playoff left")} ${stage("ronda-octavos", "Octavos", round16.slice(0, 4), "stage-octavos left")} ${stage("ronda-cuartos", "Cuartos", quarters.slice(0, 2), "stage-cuartos left")} ${stage("ronda-semifinales", "Semifinales", semis.slice(0, 1), "stage-semifinales left")} <section class="bracket-stage stage-final" id="ronda-final"><h3>Final</h3><div class="final-emblem">★<span>CHAMPIONS</span></div><div class="bracket-ties">${tie("f", "FINAL · PARTIDO UNICO", winner("s0"), winner("s1"))}</div></section> ${stage("", "Semifinales", semis.slice(1), "stage-semifinales right")} ${stage("", "Cuartos", quarters.slice(2), "stage-cuartos right")} ${stage("", "Octavos", round16.slice(4), "stage-octavos right")} ${stage("", "Playoff", playoff.slice(4), "stage-playoff right")}</div></div>${winner("f") ? `<div class="champion">CAMPEON: <b>${esc(winner("f"))}</b></div>` : ""}`;
 }
 
 function poisson(mean) {
@@ -464,6 +570,80 @@ function simulateTieScores(id, home, away, advancing) {
       : { h1: 0, a1: 2, h2: 1, a2: 1 };
 }
 
+function generarEstadisticasIA() {
+  const contribuciones = new Map();
+  const registrar = (equipo, esAsistencia = false) => {
+    const candidatos = jugadoresIA[equipo] || [];
+    if (!candidatos.length) return;
+    const jugador = candidatos[Math.floor(Math.random() * candidatos.length)];
+    const clave = `${jugador}|${equipo}`;
+    const dato = contribuciones.get(clave) || {
+      jugador,
+      equipo,
+      goles: 0,
+      asistencias: 0,
+    };
+    dato[esAsistencia ? "asistencias" : "goles"]++;
+    contribuciones.set(clave, dato);
+  };
+
+  Object.entries(state.simulated).forEach(([id, marcador]) => {
+    const partido = matches[Number(id)];
+    for (let gol = 0; gol < marcador.home; gol++) {
+      registrar(partido.home);
+      if (Math.random() < 0.72) registrar(partido.home, true);
+    }
+    for (let gol = 0; gol < marcador.away; gol++) {
+      registrar(partido.away);
+      if (Math.random() < 0.72) registrar(partido.away, true);
+    }
+  });
+  const lista = [...contribuciones.values()];
+  const ordenar = (campo) =>
+    lista
+      .slice()
+      .sort(
+        (a, b) =>
+          b[campo] - a[campo] ||
+          b.goles - a.goles ||
+          a.jugador.localeCompare(b.jugador),
+      );
+  const goleadores = ordenar("goles")
+    .slice(0, 5)
+    .map((dato) => [dato.jugador, dato.equipo, dato.goles]);
+  const asistentes = ordenar("asistencias")
+    .slice(0, 5)
+    .map((dato) => [dato.jugador, dato.equipo, dato.asistencias]);
+  const destacados = lista.sort(
+    (a, b) =>
+      b.goles * 4 + b.asistencias * 2 - (a.goles * 4 + a.asistencias * 2),
+  );
+  const mvp = destacados[0] || {
+    jugador: "Por definir",
+    equipo: "",
+    goles: 0,
+    asistencias: 0,
+  };
+  const campeon = state.winners.f;
+  const mvpFinal = destacados.find((dato) => dato.equipo === campeon) || {
+    jugador: jugadorDelEquipo(campeon),
+    equipo: campeon,
+  };
+  state.playerStats = {
+    scorers: goleadores,
+    assisters: asistentes,
+    mvp: [mvp.jugador, mvp.equipo, mvp.goles + mvp.asistencias],
+    mvpFinal: [mvpFinal.jugador, mvpFinal.equipo],
+  };
+}
+
+function mostrarRondaIA(id) {
+  render();
+  document
+    .getElementById(id)
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 const wait = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 function activateTab(id) {
@@ -484,6 +664,7 @@ async function simulateWithAI() {
   state.winners = {};
   state.tieScores = {};
   state.lockedTies = {};
+  state.playerStats = null;
   document.getElementById("simulateAI").disabled = true;
   activateTab("matches");
   const matchdays = [
@@ -517,7 +698,7 @@ async function simulateWithAI() {
         };
       });
     render();
-    await wait(1500);
+    await wait(2500);
   }
   activeSimulationMatchday = null;
   const projected = table();
@@ -542,7 +723,7 @@ async function simulateWithAI() {
     simulateTieScores(id, team(pair[0]), team(pair[1]), state.winners[id]);
     state.lockedTies[id] = true;
   });
-  render();
+  mostrarRondaIA("ronda-playoff");
   await wait(3000);
   Array.from({ length: 8 }, (_, index) => {
     const id = `r${index}`;
@@ -558,7 +739,7 @@ async function simulateWithAI() {
     );
     state.lockedTies[id] = true;
   });
-  render();
+  mostrarRondaIA("ronda-octavos");
   await wait(3000);
   Array.from({ length: 4 }, (_, index) => {
     const id = `q${index}`;
@@ -574,7 +755,7 @@ async function simulateWithAI() {
     );
     state.lockedTies[id] = true;
   });
-  render();
+  mostrarRondaIA("ronda-cuartos");
   await wait(3000);
   Array.from({ length: 2 }, (_, index) => {
     const id = `s${index}`;
@@ -590,7 +771,7 @@ async function simulateWithAI() {
     );
     state.lockedTies[id] = true;
   });
-  render();
+  mostrarRondaIA("ronda-semifinales");
   await wait(3000);
   state.winners.f = pickWinner(state.winners.s0, state.winners.s1);
   state.tieScores.f =
@@ -599,8 +780,9 @@ async function simulateWithAI() {
   Object.keys(state.winners).forEach((id) => {
     state.lockedTies[id] = true;
   });
+  generarEstadisticasIA();
   save();
-  render();
+  mostrarRondaIA("ronda-final");
   celebrarCampeon(state.winners.f);
   document.getElementById("simulateAI").disabled = false;
 }
@@ -752,5 +934,6 @@ document.addEventListener("click", (evento) => {
     cambiarModo(modoActivo);
   }
 });
+configurarClubFavorito();
 cambiarModo("real");
 document.getElementById("cargando").classList.add("done");

@@ -66,6 +66,50 @@
   grid-template-columns: 1fr 1fr;
   gap: 22px;
 }
+.mvp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.mvp-card {
+  padding: 16px;
+  color: #fff;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #123d88, #07142c);
+}
+.mvp-card.final {
+  background: linear-gradient(120deg, #6b4a00, #122b60);
+}
+.mvp-card span,
+.mvp-card small {
+  display: block;
+  color: #dce7ff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.mvp-card b {
+  display: block;
+  margin: 5px 0;
+  color: var(--gold);
+  font: 800 1.8rem "Barlow Condensed";
+}
+.mvp-card small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  letter-spacing: 0;
+}
+.mvp-card .crest {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 650px) {
+  .mvp-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .stat-heading {
   font: 800 1.3rem "Barlow Condensed";
   margin: 8px 0 10px;
@@ -149,12 +193,218 @@
 .mode-note strong {
   color: var(--navy);
 }
+.hero-controls {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  min-width: 280px;
+}
+.favorite-team {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: flex-end;
+  padding: 10px 12px;
+  color: #e5edff;
+  background: #06132a55;
+  border: 1px solid #ffffff2e;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.favorite-team select {
+  min-width: 190px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--navy);
+  background: #fff;
+}
+.favorite-team-display {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff2e;
+  color: #fff;
+  font-size: 0.95rem;
+}
+.favorite-team-display img {
+  width: 31px;
+  height: 31px;
+  object-fit: contain;
+}
+.favorite-team-display strong {
+  font-family: "Barlow Condensed";
+  font-size: 1.25rem;
+  letter-spacing: 0.03em;
+}
+@media (max-width: 650px) {
+  .hero-controls {
+    width: 100%;
+    justify-items: stretch;
+  }
+  .favorite-team {
+    justify-content: flex-start;
+  }
+  .favorite-team-display {
+    width: auto;
+    flex: 1;
+  }
+}
+@media (max-width: 650px) {
+  .favorite-team select {
+    flex: 1;
+    min-width: 0;
+  }
+}
 @media (max-width: 650px) {
   .mode-tabs {
     grid-template-columns: 1fr;
   }
   .mode-tab {
     padding: 9px;
+  }
+}
+
+.bracket-scroll {
+  margin-top: 24px;
+  overflow-x: auto;
+  border: 1px solid #1d3563;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 50%, #173e87 0, transparent 22%),
+    linear-gradient(135deg, #050b18, #0a1934 52%, #061126);
+  box-shadow: inset 0 0 50px #0008;
+}
+#knockout {
+  width: min(1540px, calc(100vw - 36px));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+.bracket-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(145px, 1.2fr) repeat(
+      4,
+      minmax(0, 1fr)
+    );
+  align-items: start;
+  min-width: 1100px;
+  min-height: 1130px;
+  padding: 18px;
+  gap: 9px;
+}
+.bracket-stage {
+  position: relative;
+}
+.bracket-stage h3 {
+  margin: 0 0 13px;
+  color: #e8efff;
+  text-align: center;
+  text-transform: uppercase;
+  font: 800 1rem "Barlow Condensed";
+  letter-spacing: 0.1em;
+}
+.bracket-ties {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bracket-board .tie {
+  min-width: 0;
+  padding: 7px;
+  color: var(--ink);
+  border: 1px solid #b9c5dc;
+  border-left: 3px solid #4d82e4;
+  border-radius: 5px;
+  background: #fbfcff;
+  box-shadow: 0 4px 13px #0005;
+  font-size: 0.68rem;
+}
+.bracket-board .tie.favorite-tie {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 2px #f5ca5255,
+    0 4px 13px #0007;
+}
+.bracket-board .tie label {
+  margin-bottom: 4px;
+  font-size: 0.55rem;
+}
+.bracket-board .tie .crest {
+  width: 14px;
+  height: 14px;
+}
+.bracket-board .leg-scores {
+  grid-template-columns: auto 28px 7px 28px;
+  gap: 3px;
+  margin-top: 5px;
+}
+.bracket-board .leg-scores input {
+  width: 28px;
+  padding: 4px 1px;
+}
+.bracket-board .locked {
+  padding-top: 6px;
+  font-size: 0.61rem;
+}
+.bracket-board .lock-tie {
+  width: 100%;
+  margin-top: 6px;
+  padding: 5px 3px;
+  font-size: 0.6rem;
+}
+.stage-octavos .bracket-ties {
+  padding-top: 88px;
+  gap: 105px;
+}
+.stage-cuartos .bracket-ties {
+  padding-top: 240px;
+  gap: 302px;
+}
+.stage-semifinales .bracket-ties {
+  padding-top: 470px;
+}
+.stage-final {
+  padding-top: 346px;
+}
+.stage-final .bracket-ties {
+  padding-top: 12px;
+}
+.final-emblem {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  width: 105px;
+  height: 105px;
+  margin: 0 auto;
+  color: var(--gold);
+  border: 2px solid #eac45a;
+  border-radius: 50%;
+  background: #07142c;
+  box-shadow: 0 0 30px #f5ca5266;
+  font: 800 2.6rem "Barlow Condensed";
+}
+.final-emblem span {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+}
+.stage-final .tie {
+  margin-top: 12px;
+  border-left-color: var(--gold);
+}
+@media (max-width: 650px) {
+  #knockout {
+    width: auto;
+    margin-left: 0;
+    transform: none;
+  }
+  .bracket-scroll {
+    margin-left: -17px;
+    margin-right: -17px;
+    border-radius: 0;
   }
 }
 .loading-screen {

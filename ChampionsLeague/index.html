@@ -10,7 +10,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css?v=2" />
-    <link rel="stylesheet" href="enhancements.css?v=6" />
+    <link rel="stylesheet" href="enhancements.css?v=9" />
     <link rel="stylesheet" href="../site.css?v=1" />
   </head>
   <body>
@@ -53,8 +53,20 @@
           Pronostiquen los partidos de la fase liga y armen su camino al titulo.
         </p>
       </div>
-      <div class="header-actions">
-        <button id="reiniciar" class="ghost">Reiniciar datos</button>
+      <div class="hero-controls">
+        <div class="header-actions">
+          <button id="reiniciar" class="ghost">Reiniciar datos</button>
+        </div>
+        <div class="favorite-team">
+          <label for="favoriteTeam">Tu club favorito</label>
+          <select id="favoriteTeam">
+            <option value="">Sin club favorito</option>
+          </select>
+          <div id="favoriteTeamDisplay" class="favorite-team-display" hidden>
+            <img id="favoriteTeamCrest" alt="" />
+            <strong id="favoriteTeamName"></strong>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -76,7 +88,6 @@
         <button class="mode-tab" data-mode="ia">Prediccion IA</button>
       </nav>
       <div id="modoNota" class="mode-note"></div>
-
       <nav class="tabs" aria-label="Secciones">
         <button class="tab active" data-tab="matches">1. Partidos</button>
         <button class="tab" data-tab="standings">2. Clasificacion</button>
@@ -162,20 +173,9 @@
           <h2>Camino a la final</h2>
         </div>
         <p class="muted">
-          Completen los clasificados cuando termine la fase liga. Los puestos
-          son editables para simular la tabla; el cuadro aplica las reglas de
-          playoff y eliminatorias.
+          El cuadro se actualiza con la clasificacion y conserva los resultados
+          de ida, vuelta y penales de cada eliminatoria.
         </p>
-        <div class="qualifiers">
-          <div>
-            <h3>Directos a octavos</h3>
-            <div id="directSlots" class="slots"></div>
-          </div>
-          <div>
-            <h3>Playoff (puestos 9-24)</h3>
-            <div id="playoffSlots" class="slots"></div>
-          </div>
-        </div>
         <div id="bracket"></div>
         <div class="share-actions">
           <button id="guardarEscenario" class="ai-button">
@@ -193,6 +193,7 @@
         <p class="muted">
           Lideres actuales de la UEFA Champions League 2026/27.
         </p>
+        <div id="mvpChampions" class="mvp-grid"></div>
         <div class="player-stat-grid">
           <div>
             <h3 class="stat-heading">Maximos goleadores</h3>
@@ -234,6 +235,6 @@
     <script src="Equipos.js?v=1"></script>
     <script src="logic/LogicaPredictPropia.js?v=2"></script>
     <script src="logic/LogicaPredictIA.js?v=2"></script>
-    <script src="app.js?v=23"></script>
+    <script src="app.js?v=26"></script>
   </body>
 </html>
