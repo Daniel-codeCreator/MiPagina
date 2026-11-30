@@ -355,6 +355,29 @@ const championsPrevias = {
   Arsenal: 0,
   Atleti: 0,
 };
+let contextoCelebracion;
+
+function sonarCelebracion() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  contextoCelebracion ||= new AudioContext();
+  contextoCelebracion.resume();
+  const inicio = contextoCelebracion.currentTime;
+  [523.25, 659.25, 783.99, 1046.5].forEach((nota, indice) => {
+    const oscilador = contextoCelebracion.createOscillator();
+    const volumen = contextoCelebracion.createGain();
+    const momento = inicio + indice * 0.16;
+    oscilador.type = indice === 3 ? "triangle" : "sine";
+    oscilador.frequency.setValueAtTime(nota, momento);
+    volumen.gain.setValueAtTime(0.001, momento);
+    volumen.gain.exponentialRampToValueAtTime(0.13, momento + 0.025);
+    volumen.gain.exponentialRampToValueAtTime(0.001, momento + 0.42);
+    oscilador.connect(volumen).connect(contextoCelebracion.destination);
+    oscilador.start(momento);
+    oscilador.stop(momento + 0.45);
+  });
+}
+
 function celebrarCampeon(equipo) {
   if (!equipo) return;
   const anteriores = championsPrevias[equipo] || 0;
@@ -369,8 +392,40 @@ function celebrarCampeon(equipo) {
     (_, indice) =>
       `<i class="confetti" style="left:${Math.random() * 100}%;background:${["#f5ca52", "#4c83ff", "#ffffff", "#e74c64"][indice % 4]};--drift:${Math.round((Math.random() - 0.5) * 260)}px;animation-delay:${Math.random() * 0.8}s"></i>`,
   ).join("");
+  sonarCelebracion();
   document.getElementById("modalCampeon").hidden = false;
 }
+
+function resumenCuadro() {
+  const campeon = state.winners.f || "Por definir";
+  const finalistas = [winner("s0"), winner("s1")].filter(Boolean).join(" vs ");
+  return `Mi cuadro de eliminatorias Champions League 2026/27\nFinal: ${finalistas || "Por definir"}\nCampeon: ${campeon}`;
+}
+
+function descargarCuadro() {
+  document.body.classList.add("print-bracket");
+  window.print();
+  window.setTimeout(() => document.body.classList.remove("print-bracket"), 500);
+}
+
+async function compartirCuadro() {
+  const texto = resumenCuadro();
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Cuadro Champions League 2026/27",
+        text: texto,
+        url: location.href,
+      });
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  await navigator.clipboard?.writeText(texto);
+  alert("El resumen del cuadro se copio para compartirlo.");
+}
+
 function tie(id, label, home, away) {
   const scores = state.tieScores[id] || {};
   const locked = !!state.lockedTies[id];
@@ -522,7 +577,7 @@ function renderKnockout() {
   const stage = (id, title, llaves, side = "") =>
     `<section class="bracket-stage ${side}" ${id ? `id="${id}"` : ""}><h3>${title}</h3><div class="bracket-ties">${renderLlaves(llaves)}</div></section>`;
   document.getElementById("bracket").innerHTML =
-    `<div class="bracket-scroll"><div class="bracket-board">${stage("ronda-playoff", "Playoff", playoff.slice(0, 4), "stage-playoff left")} ${stage("ronda-octavos", "Octavos", round16.slice(0, 4), "stage-octavos left")} ${stage("ronda-cuartos", "Cuartos", quarters.slice(0, 2), "stage-cuartos left")} ${stage("ronda-semifinales", "Semifinales", semis.slice(0, 1), "stage-semifinales left")} <section class="bracket-stage stage-final" id="ronda-final"><h3>Final</h3><div class="final-emblem">★<span>CHAMPIONS</span></div><div class="bracket-ties">${tie("f", "FINAL · PARTIDO UNICO", winner("s0"), winner("s1"))}</div></section> ${stage("", "Semifinales", semis.slice(1), "stage-semifinales right")} ${stage("", "Cuartos", quarters.slice(2), "stage-cuartos right")} ${stage("", "Octavos", round16.slice(4), "stage-octavos right")} ${stage("", "Playoff", playoff.slice(4), "stage-playoff right")}</div></div>${winner("f") ? `<div class="champion">CAMPEON: <b>${esc(winner("f"))}</b></div>` : ""}`;
+    `<div class="bracket-scroll"><div class="bracket-board">${stage("ronda-playoff", "Playoff", playoff.slice(0, 4), "stage-playoff left")} ${stage("ronda-octavos", "Octavos", round16.slice(0, 4), "stage-octavos left")} ${stage("ronda-cuartos", "Cuartos", quarters.slice(0, 2), "stage-cuartos left")} ${stage("ronda-semifinales", "Semifinales", semis.slice(0, 1), "stage-semifinales left")} <section class="bracket-stage stage-final" id="ronda-final"><h3>Final</h3><div class="final-emblem">★<span>CHAMPIONS</span></div><div class="bracket-ties">${tie("f", "FINAL · PARTIDO UNICO", winner("s0"), winner("s1"))}</div></section> ${stage("", "Semifinales", semis.slice(1), "stage-semifinales right")} ${stage("", "Cuartos", quarters.slice(2), "stage-cuartos right")} ${stage("", "Octavos", round16.slice(4), "stage-octavos right")} ${stage("", "Playoff", playoff.slice(4), "stage-playoff right")}</div></div>${winner("f") ? `<div class="champion">CAMPEON: <b>${esc(winner("f"))}</b><button id="verCelebracion" class="champion-replay">Ver celebracion</button></div>` : ""}`;
 }
 
 function poisson(mean) {
@@ -898,6 +953,7 @@ document.addEventListener("click", (evento) => {
   }
   if (evento.target.id === "cerrarCampeon")
     document.getElementById("modalCampeon").hidden = true;
+  if (evento.target.id === "verCelebracion") celebrarCampeon(state.winners.f);
   if (evento.target.id === "guardarEscenario") {
     const nombre = prompt(
       "Nombre del escenario:",
@@ -916,14 +972,10 @@ document.addEventListener("click", (evento) => {
     }
   }
   if (evento.target.id === "compartirEscenario") {
-    const resumen = table()
-      .slice(0, 8)
-      .map((equipo, indice) => `${indice + 1}. ${equipo.team} (${equipo.pts})`)
-      .join("\n");
-    navigator.clipboard?.writeText(
-      `Mi prediccion Champions League 2026/27\n${resumen}\nCampeon: ${state.winners.f || "Por definir"}`,
-    );
-    alert("Resumen copiado.");
+    compartirCuadro();
+  }
+  if (evento.target.id === "descargarCuadro") {
+    descargarCuadro();
   }
   if (
     evento.target.id === "reiniciar" &&
