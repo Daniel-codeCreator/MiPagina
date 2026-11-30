@@ -1,12 +1,27 @@
 // Plantillas de 25 jugadores por club, actualizadas para la temporada 2026/27.
 // Posiciones: POR, LD, LI, DFC, MCD, MC, MCO, EI, ED y DC.
-const plantilla = (jugadores) =>
+const crearPlantilla = (jugadores) =>
   jugadores.map(([nombre, ...posiciones]) => ({ nombre, posiciones }));
+const plantilla = crearPlantilla;
 
-const equipos = [
+const escudosPorEquipo = {
+  Barcelona: "50080",
+  "Real Madrid": "50051",
+  PSG: "52747",
+  "Manchester City": "52919",
+  "Bayern Munich": "50037",
+  "Manchester United": "52682",
+  Juventus: "50139",
+  Liverpool: "7889",
+  Arsenal: "52280",
+  Chelsea: "52914",
+  Inter: "50138",
+};
+
+const equiposActuales = [
   {
     nombre: "Barcelona",
-    jugadores: plantilla([
+    jugadores: crearPlantilla([
       ["Joan García", "POR"],
       ["Wojciech Szczęsny", "POR"],
       ["Dominik Livaković", "POR"],
@@ -335,3 +350,7 @@ const equipos = [
     ]),
   },
 ];
+
+equiposActuales.forEach((equipo) => {
+  equipo.escudo = `https://img.uefa.com/imgml/TP/teams/logos/70x70/${escudosPorEquipo[equipo.nombre]}.png`;
+});

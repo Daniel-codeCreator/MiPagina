@@ -4,15 +4,48 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Futbol11</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=3" />
     <link rel="stylesheet" href="../site.css?v=1" />
   </head>
   <body>
     <a class="site-home" href="../index.html">Inicio</a>
+    <section
+      id="selectorInicial"
+      class="selector-inicial"
+      aria-labelledby="tituloSelector"
+    >
+      <div class="selector-contenido">
+        <p class="etiqueta-selector">FUTBOL 11</p>
+        <h1 id="tituloSelector">Elige tu desafío</h1>
+        <p>
+          Elige el tipo de desafío. El club y su escudo cambiarán aleatoriamente
+          tras cada acierto.
+        </p>
+        <div class="selector-modos" role="group" aria-label="Tipo de plantilla">
+          <button class="boton-modo activo" data-modo="actual">
+            Plantillas actuales
+          </button>
+          <button class="boton-modo" data-modo="historico">
+            Onces históricos
+          </button>
+        </div>
+        <div class="acciones-selector">
+          <button id="comenzarPartida" class="boton-principal">
+            Comenzar partido
+          </button>
+        </div>
+      </div>
+    </section>
 
     <header>
       <h1>FUTBOL<span>11</span></h1>
-      <div id="equipoInfo" class="equipo-info"></div>
+      <div class="cabecera-equipo">
+        <img id="escudoEquipo" alt="" />
+        <div>
+          <div id="equipoInfo" class="equipo-info"></div>
+          <small id="modoEquipo"></small>
+        </div>
+      </div>
       <div id="fallosDisplay" class="fallos-display"></div>
     </header>
 
@@ -45,8 +78,8 @@
         </div>
 
         <p class="panel-hint">
-          Adivina los <strong>11 jugadores</strong> del equipo.<br />Tienes 5
-          fallos antes de perder.
+          Adivina el <strong>once inicial</strong>.<br />Tienes 5 fallos antes
+          de perder.
         </p>
 
         <div class="search-wrap">
@@ -63,6 +96,11 @@
 
         <p id="mensaje" class="mensaje"></p>
         <div id="progreso" class="progreso">0 / 11 jugadores colocados</div>
+        <details id="banco" class="banco">
+          <summary id="tituloBanco">Banco de suplentes</summary>
+          <div id="listaBanco"></div>
+        </details>
+        <button id="cambiarEquipo" class="boton-cambiar">Cambiar equipo</button>
       </div>
     </main>
 
@@ -74,7 +112,8 @@
       </div>
     </div>
 
-    <script src="equipos.js?v=2"></script>
-    <script src="app.js?v=2"></script>
+    <script src="logic/EquiposActuales.js?v=2"></script>
+    <script src="logic/EquiposHistoricos.js?v=3"></script>
+    <script src="logic/JuegoFutbol11.js?v=5"></script>
   </body>
 </html>
