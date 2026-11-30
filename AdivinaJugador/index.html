@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Futbol11 — Adivina el Jugador</title>
+    <title>Adivina el Jugador</title>
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="../site.css?v=1" />
+    <link rel="stylesheet" href="../site.css?v=2" />
   </head>
   <body>
     <a class="site-home" href="../index.html">Inicio</a>
 
     <header>
-      <h1>Futbol<span>11</span></h1>
+      <h1>Adivina el <span>jugador</span></h1>
       <p>Adivina el futbolista en 8 intentos</p>
     </header>
 
@@ -31,6 +31,7 @@
     </div>
 
     <div class="search-wrap" id="search-wrap">
+      <label class="sr-only" for="guess-input">Nombre del jugador</label>
       <input
         id="guess-input"
         type="text"
@@ -38,7 +39,14 @@
         autocomplete="off"
         spellcheck="false"
       />
-      <button id="guess-btn" title="Adivinar">➜</button>
+      <button
+        id="guess-btn"
+        type="button"
+        aria-label="Adivinar jugador"
+        title="Adivinar"
+      >
+        ➜
+      </button>
       <div id="suggestions"></div>
     </div>
 
@@ -59,6 +67,6 @@
 
     <div id="result-banner"></div>
 
-    <script src="LogicaAdivinaJugador.js?v=2"></script>
+    <script src="LogicaAdivinaJugador.js?v=3"></script>
   </body>
 </html>

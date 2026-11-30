@@ -6,10 +6,18 @@ const LogicaPredictPropia = (() => {
     marcadoresLlaves: {},
     bloqueadasLlaves: {},
   };
+  function leerEstado() {
+    try {
+      return JSON.parse(localStorage.getItem(clave) || "null") || {};
+    } catch {
+      localStorage.removeItem(clave);
+      return {};
+    }
+  }
   function cargar() {
     estado = {
       ...estado,
-      ...(JSON.parse(localStorage.getItem(clave) || "null") || {}),
+      ...leerEstado(),
     };
     return estado;
   }

@@ -38,7 +38,7 @@ const FORMACIONES = {
     ["DC", "p-dc-izq"],
     ["DC", "p-dc-der"],
   ],
-  "4-1-2-1-3": [
+  "4-1-2-1-2": [
     ["POR", "p-por"],
     ["DFC", "p-dfc-izq"],
     ["DFC", "p-dfc-der"],
@@ -49,7 +49,7 @@ const FORMACIONES = {
     ["MC", "p-mc-der"],
     ["MCO", "p-mco"],
     ["EI", "p-ei"],
-    ["ED", "p-ed"],
+    ["DC", "p-dc"],
   ],
 };
 const POSICIONES_COMPATIBLES = {
@@ -64,6 +64,8 @@ let equipoActual = null;
 let fallos = 0;
 let terminado = false;
 let indiceSugerencia = -1;
+let onceActual = [];
+let cambioEnCurso = false;
 
 const buscador = document.getElementById("buscarJugador");
 const sugerencias = document.getElementById("suggestions");
@@ -106,6 +108,7 @@ function posicionesDisponibles(jugador) {
 function cambiarEquipoAleatorio() {
   const opciones = equiposDelModo().filter((equipo) => equipo !== equipoActual);
   equipoActual = opciones[Math.floor(Math.random() * opciones.length)];
+  seleccionarOnceInicial();
   document.getElementById("equipoInfo").textContent =
     equipoActual.nombre.toUpperCase();
   document.getElementById("modoEquipo").textContent =
@@ -115,7 +118,9 @@ function cambiarEquipoAleatorio() {
   const imagen = document.getElementById("escudoEquipo");
   imagen.src = equipoActual.escudo;
   imagen.alt = `Escudo de ${equipoActual.nombre}`;
-  const suplentes = equipoActual.jugadores.slice(11);
+  const suplentes = equipoActual.jugadores.filter(
+    (jugador) => !onceActual.includes(jugador),
+  );
   document.getElementById("tituloBanco").textContent =
     modoSeleccionado === "actual"
       ? "Banco de suplentes"
@@ -123,6 +128,20 @@ function cambiarEquipoAleatorio() {
   document.getElementById("listaBanco").innerHTML = suplentes.length
     ? suplentes.map((jugador) => `<span>${jugador.nombre}</span>`).join("")
     : "<span>No hay más jugadores disponibles.</span>";
+}
+
+function seleccionarOnceInicial() {
+  const formacion =
+    modoSeleccionado === "historico" ? "4-3-3" : selectorFormacion.value;
+  const disponibles = [...equipoActual.jugadores];
+  onceActual = FORMACIONES[formacion]
+    .map(([posicion]) => {
+      const indice = disponibles.findIndex((jugador) =>
+        puedeOcupar(jugador, posicion),
+      );
+      return indice >= 0 ? disponibles.splice(indice, 1)[0] : null;
+    })
+    .filter(Boolean);
 }
 
 function configurarCancha() {
@@ -145,6 +164,7 @@ function iniciarPartida() {
   fallos = 0;
   terminado = false;
   equipoActual = null;
+  onceActual = [];
   configurarCancha();
   actualizarInterfaz();
   mensaje("", "");
@@ -168,7 +188,7 @@ function actualizarInterfaz() {
 function mostrarSugerencias() {
   const consulta = normalizar(buscador.value);
   if (!consulta) return cerrarSugerencias();
-  const candidatos = equipoActual.jugadores.filter((jugador) =>
+  const candidatos = onceActual.filter((jugador) =>
     normalizar(jugador.nombre).includes(consulta),
   );
   sugerencias.innerHTML = candidatos
@@ -200,8 +220,8 @@ function mensaje(texto, tipo) {
 }
 
 function intentarJugador(nombreForzado = buscador.value) {
-  if (terminado) return;
-  const jugador = equipoActual.jugadores.find(
+  if (terminado || cambioEnCurso) return;
+  const jugador = onceActual.find(
     (candidato) => normalizar(candidato.nombre) === normalizar(nombreForzado),
   );
   if (!jugador) {
@@ -257,8 +277,14 @@ function colocarJugador(jugador, posicion) {
   actualizarInterfaz();
   if (document.querySelectorAll(".slot.ocupada").length === 11)
     return finalizar(true);
+  cambioEnCurso = true;
+  buscador.disabled = true;
+  document.getElementById("btnIntentar").disabled = true;
   window.setTimeout(() => {
     cambiarEquipoAleatorio();
+    cambioEnCurso = false;
+    buscador.disabled = false;
+    document.getElementById("btnIntentar").disabled = false;
     buscador.focus();
   }, 500);
 }

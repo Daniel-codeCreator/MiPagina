@@ -965,9 +965,6 @@ input.addEventListener("keydown", (e) => {
       submitGuess();
       return;
     }
-
-    submitGuess();
-    return;
   } else {
     if (e.key === "Enter") submitGuess();
   }

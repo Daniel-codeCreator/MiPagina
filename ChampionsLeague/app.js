@@ -6,7 +6,15 @@ const matches = UEFA_CHAMPIONS_DATA.matches.map((match, id) => ({
   homeScore: match.score?.home ?? null,
   awayScore: match.score?.away ?? null,
 }));
-const savedState = JSON.parse(localStorage.getItem(KEY) || "null");
+function parseStored(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "null");
+  } catch {
+    localStorage.removeItem(key);
+    return null;
+  }
+}
+const savedState = parseStored(KEY);
 let state = {
   simulated: {},
   winners: {},
@@ -16,6 +24,7 @@ let state = {
   ...(savedState || {}),
 };
 let activeSimulationMatchday = null;
+let simulacionIAEnCurso = false;
 let modoActivo = "real";
 let jornadaSeleccionada = "5";
 const jornadaPorModo = { real: "5", propia: "5", ia: "5" };
@@ -167,6 +176,7 @@ const matchScore = (match) =>
       : null;
 
 function cambiarModo(modo) {
+  if (simulacionIAEnCurso) return;
   modoActivo = modo;
   jornadaSeleccionada = jornadaPorModo[modo];
   const origen =
@@ -204,7 +214,7 @@ function cambiarModo(modo) {
   };
   document.getElementById("modoNota").innerHTML = notas[modo];
   document.querySelector(".header-actions").innerHTML =
-    `${modo === "ia" ? '<button id="simulateAI" class="ai-button">Simular con IA</button>' : ""}<button id="reiniciar" class="ghost">Reiniciar datos</button>`;
+    `${modo === "ia" ? `<button id="simulateAI" class="ai-button" ${simulacionIAEnCurso ? "disabled" : ""}>Simular con IA</button>` : ""}<button id="reiniciar" class="ghost" ${simulacionIAEnCurso ? "disabled" : ""}>Reiniciar datos</button>`;
   render();
 }
 
@@ -269,6 +279,7 @@ function table() {
         pg: 0,
         pe: 0,
         pp: 0,
+        pgVisitante: 0,
         gf: 0,
         gc: 0,
         df: 0,
@@ -292,6 +303,7 @@ function table() {
       away.pp++;
     } else if (score.away > score.home) {
       away.pg++;
+      away.pgVisitante++;
       away.pts += 3;
       home.pp++;
     } else {
@@ -308,6 +320,8 @@ function table() {
         b.pts - a.pts ||
         b.df - a.df ||
         b.gf - a.gf ||
+        b.pg - a.pg ||
+        b.pgVisitante - a.pgVisitante ||
         a.team.localeCompare(b.team),
     );
 }
@@ -333,6 +347,9 @@ function renderTable() {
 function winner(id) {
   return state.winners[id] || "";
 }
+function faseLigaCompleta() {
+  return matches.every((match) => !!matchScore(match));
+}
 const championsPrevias = {
   "Real Madrid": 15,
   Barcelona: 5,
@@ -356,6 +373,7 @@ const championsPrevias = {
   Atleti: 0,
 };
 let contextoCelebracion;
+let focoAnteriorModal;
 
 function sonarCelebracion() {
   const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -380,6 +398,8 @@ function sonarCelebracion() {
 
 function celebrarCampeon(equipo) {
   if (!equipo) return;
+  const modal = document.getElementById("modalCampeon");
+  if (modal.hidden) focoAnteriorModal = document.activeElement;
   const anteriores = championsPrevias[equipo] || 0;
   document.getElementById("nombreCampeon").textContent = equipo;
   document.getElementById("escudoCampeon").src = teamLogos.get(equipo) || "";
@@ -393,7 +413,13 @@ function celebrarCampeon(equipo) {
       `<i class="confetti" style="left:${Math.random() * 100}%;background:${["#f5ca52", "#4c83ff", "#ffffff", "#e74c64"][indice % 4]};--drift:${Math.round((Math.random() - 0.5) * 260)}px;animation-delay:${Math.random() * 0.8}s"></i>`,
   ).join("");
   sonarCelebracion();
-  document.getElementById("modalCampeon").hidden = false;
+  modal.hidden = false;
+  document.getElementById("cerrarCampeon").focus();
+}
+
+function cerrarCelebracion() {
+  document.getElementById("modalCampeon").hidden = true;
+  focoAnteriorModal?.focus();
 }
 
 function resumenCuadro() {
@@ -428,7 +454,8 @@ async function compartirCuadro() {
 
 function tie(id, label, home, away) {
   const scores = state.tieScores[id] || {};
-  const locked = !!state.lockedTies[id];
+  const faseCompleta = faseLigaCompleta();
+  const locked = !!state.lockedTies[id] || !faseCompleta;
   const isFinal = id === "f";
   const complete = isFinal
     ? scores.h1 !== undefined && scores.a1 !== undefined
@@ -457,7 +484,7 @@ function tie(id, label, home, away) {
   const fields = isFinal
     ? `<div class="leg-scores"><span>Final</span><input ${locked ? "disabled" : ""} data-leg="${id}:h1" value="${scores.h1 ?? ""}" type="number" min="0"><b>-</b><input ${locked ? "disabled" : ""} data-leg="${id}:a1" value="${scores.a1 ?? ""}" type="number" min="0"></div>${tied ? `<div class="penalty-score">Penales: <input ${locked ? "disabled" : ""} data-leg="${id}:ph" value="${scores.ph ?? ""}" type="number" min="0"> - <input ${locked ? "disabled" : ""} data-leg="${id}:pa" value="${scores.pa ?? ""}" type="number" min="0"><label><input ${locked ? "disabled" : ""} type="radio" name="${id}" data-penalty="${id}:local" ${scores.penales === "local" ? "checked" : ""}> Pasa ${esc(home)}</label><label><input ${locked ? "disabled" : ""} type="radio" name="${id}" data-penalty="${id}:visita" ${scores.penales === "visita" ? "checked" : ""}> Pasa ${esc(away)}</label></div>` : ""}`
     : `<div class="leg-scores"><span>Ida</span><input ${locked ? "disabled" : ""} data-leg="${id}:h1" value="${scores.h1 ?? ""}" type="number" min="0"><b>-</b><input ${locked ? "disabled" : ""} data-leg="${id}:a1" value="${scores.a1 ?? ""}" type="number" min="0"></div><div class="leg-scores"><span>Vuelta</span><input ${locked ? "disabled" : ""} data-leg="${id}:h2" value="${scores.h2 ?? ""}" type="number" min="0"><b>-</b><input ${locked ? "disabled" : ""} data-leg="${id}:a2" value="${scores.a2 ?? ""}" type="number" min="0"></div>${tied ? `<div class="penalty-score">Penales: <input ${locked ? "disabled" : ""} data-leg="${id}:ph" value="${scores.ph ?? ""}" type="number" min="0"> - <input ${locked ? "disabled" : ""} data-leg="${id}:pa" value="${scores.pa ?? ""}" type="number" min="0"><label><input ${locked ? "disabled" : ""} type="radio" name="${id}" data-penalty="${id}:local" ${scores.penales === "local" ? "checked" : ""}> Pasa ${esc(home)}</label><label><input ${locked ? "disabled" : ""} type="radio" name="${id}" data-penalty="${id}:visita" ${scores.penales === "visita" ? "checked" : ""}> Pasa ${esc(away)}</label></div>` : ""}`;
-  return `<article class="tie ${tieneFavorito({ home, away }) ? "favorite-tie" : ""}"><label>${label}</label><div>${crest(home)}${esc(home || "Por definir")} vs ${crest(away)}${esc(away || "Por definir")}</div>${fields}<div class="locked">${automaticWinner ? `Avanza: ${esc(automaticWinner)}` : "El ganador se calcula con el marcador."}</div><button class="lock-tie" data-lock-tie="${id}" ${locked ? "disabled" : ""}>${locked ? "Resultado bloqueado" : "Guardar y bloquear resultado"}</button></article>`;
+  return `<article class="tie ${tieneFavorito({ home, away }) ? "favorite-tie" : ""}"><label>${label}</label><div>${crest(home)}${esc(home || "Por definir")} vs ${crest(away)}${esc(away || "Por definir")}</div>${fields}<div class="locked">${!faseCompleta ? "Completa la fase liga para habilitar eliminatorias." : automaticWinner ? `Avanza: ${esc(automaticWinner)}` : "El ganador se calcula con el marcador."}</div><button class="lock-tie" data-lock-tie="${id}" ${locked ? "disabled" : ""}>${locked ? (faseCompleta ? "Resultado bloqueado" : "Eliminatoria bloqueada") : "Guardar y bloquear resultado"}</button></article>`;
 }
 
 function renderPlayerStats() {
@@ -701,6 +728,11 @@ function mostrarRondaIA(id) {
 
 const wait = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
+function bloquearControlesIA(bloqueado) {
+  document
+    .querySelectorAll(".mode-tab, #reiniciar, #simulateAI")
+    .forEach((control) => (control.disabled = bloqueado));
+}
 function activateTab(id) {
   document
     .querySelectorAll(".tab,.tab-panel")
@@ -709,137 +741,152 @@ function activateTab(id) {
   document.getElementById(id).classList.add("active");
 }
 async function simulateWithAI() {
+  if (simulacionIAEnCurso) return;
   if (
     !confirm(
       "La IA reemplazara las simulaciones guardadas y completara todas las eliminatorias. Continuar?",
     )
   )
     return;
-  state.simulated = {};
-  state.winners = {};
-  state.tieScores = {};
-  state.lockedTies = {};
-  state.playerStats = null;
-  document.getElementById("simulateAI").disabled = true;
-  activateTab("matches");
-  const matchdays = [
-    ...new Set(
+  simulacionIAEnCurso = true;
+  bloquearControlesIA(true);
+  try {
+    state.simulated = {};
+    state.winners = {};
+    state.tieScores = {};
+    state.lockedTies = {};
+    state.playerStats = null;
+    activateTab("matches");
+    const matchdays = [
+      ...new Set(
+        matches
+          .filter((match) => match.status !== "FINISHED")
+          .map((match) => match.matchday),
+      ),
+    ];
+    for (const matchday of matchdays) {
+      activeSimulationMatchday = matchday;
+      jornadaSeleccionada = String(matchday);
+      jornadaPorModo.ia = jornadaSeleccionada;
       matches
-        .filter((match) => match.status !== "FINISHED")
-        .map((match) => match.matchday),
-    ),
-  ];
-  for (const matchday of matchdays) {
-    activeSimulationMatchday = matchday;
-    jornadaSeleccionada = String(matchday);
-    jornadaPorModo.ia = jornadaSeleccionada;
-    matches
-      .filter(
-        (match) => match.matchday === matchday && match.status !== "FINISHED",
-      )
-      .forEach((match) => {
-        const strengthDifference = strength(match.home) - strength(match.away);
-        const homeMean = Math.max(
-          0.35,
-          Math.min(3, 1.1 + strengthDifference * 0.12),
-        );
-        const awayMean = Math.max(
-          0.35,
-          Math.min(3, 1.1 - strengthDifference * 0.12),
-        );
-        state.simulated[match.id] = {
-          home: poisson(homeMean),
-          away: poisson(awayMean),
-        };
-      });
+        .filter(
+          (match) => match.matchday === matchday && match.status !== "FINISHED",
+        )
+        .forEach((match) => {
+          const strengthDifference =
+            strength(match.home) - strength(match.away);
+          const homeMean = Math.max(
+            0.35,
+            Math.min(3, 1.1 + strengthDifference * 0.12),
+          );
+          const awayMean = Math.max(
+            0.35,
+            Math.min(3, 1.1 - strengthDifference * 0.12),
+          );
+          state.simulated[match.id] = {
+            home: poisson(homeMean),
+            away: poisson(awayMean),
+          };
+        });
+      save();
+      render();
+      await wait(2500);
+    }
+    activeSimulationMatchday = null;
+    const projected = table();
+    const team = (position) => projected[position - 1]?.team || "";
+    const playoffPairs = [
+      [9, 24],
+      [10, 23],
+      [11, 22],
+      [12, 21],
+      [13, 20],
+      [14, 19],
+      [15, 18],
+      [16, 17],
+    ];
     render();
-    await wait(2500);
+    activateTab("standings");
+    await wait(8000);
+    activateTab("knockout");
+    playoffPairs.forEach((pair, index) => {
+      const id = `po${index}`;
+      state.winners[id] = pickWinner(team(pair[0]), team(pair[1]));
+      simulateTieScores(id, team(pair[0]), team(pair[1]), state.winners[id]);
+      state.lockedTies[id] = true;
+    });
+    save();
+    mostrarRondaIA("ronda-playoff");
+    await wait(3000);
+    Array.from({ length: 8 }, (_, index) => {
+      const id = `r${index}`;
+      state.winners[id] = pickWinner(
+        team(index + 1),
+        state.winners[`po${7 - index}`],
+      );
+      simulateTieScores(
+        id,
+        team(index + 1),
+        state.winners[`po${7 - index}`],
+        state.winners[id],
+      );
+      state.lockedTies[id] = true;
+    });
+    save();
+    mostrarRondaIA("ronda-octavos");
+    await wait(3000);
+    Array.from({ length: 4 }, (_, index) => {
+      const id = `q${index}`;
+      state.winners[id] = pickWinner(
+        state.winners[`r${index * 2}`],
+        state.winners[`r${index * 2 + 1}`],
+      );
+      simulateTieScores(
+        id,
+        state.winners[`r${index * 2}`],
+        state.winners[`r${index * 2 + 1}`],
+        state.winners[id],
+      );
+      state.lockedTies[id] = true;
+    });
+    save();
+    mostrarRondaIA("ronda-cuartos");
+    await wait(3000);
+    Array.from({ length: 2 }, (_, index) => {
+      const id = `s${index}`;
+      state.winners[id] = pickWinner(
+        state.winners[`q${index * 2}`],
+        state.winners[`q${index * 2 + 1}`],
+      );
+      simulateTieScores(
+        id,
+        state.winners[`q${index * 2}`],
+        state.winners[`q${index * 2 + 1}`],
+        state.winners[id],
+      );
+      state.lockedTies[id] = true;
+    });
+    save();
+    mostrarRondaIA("ronda-semifinales");
+    await wait(3000);
+    state.winners.f = pickWinner(state.winners.s0, state.winners.s1);
+    state.tieScores.f =
+      state.winners.f === state.winners.s0
+        ? { h1: 2, a1: 1 }
+        : { h1: 1, a1: 2 };
+    state.lockedTies.f = true;
+    Object.keys(state.winners).forEach((id) => {
+      state.lockedTies[id] = true;
+    });
+    generarEstadisticasIA();
+    save();
+    mostrarRondaIA("ronda-final");
+    celebrarCampeon(state.winners.f);
+  } finally {
+    activeSimulationMatchday = null;
+    simulacionIAEnCurso = false;
+    bloquearControlesIA(false);
   }
-  activeSimulationMatchday = null;
-  const projected = table();
-  const team = (position) => projected[position - 1]?.team || "";
-  const playoffPairs = [
-    [9, 24],
-    [10, 23],
-    [11, 22],
-    [12, 21],
-    [13, 20],
-    [14, 19],
-    [15, 18],
-    [16, 17],
-  ];
-  render();
-  activateTab("standings");
-  await wait(8000);
-  activateTab("knockout");
-  playoffPairs.forEach((pair, index) => {
-    const id = `po${index}`;
-    state.winners[id] = pickWinner(team(pair[0]), team(pair[1]));
-    simulateTieScores(id, team(pair[0]), team(pair[1]), state.winners[id]);
-    state.lockedTies[id] = true;
-  });
-  mostrarRondaIA("ronda-playoff");
-  await wait(3000);
-  Array.from({ length: 8 }, (_, index) => {
-    const id = `r${index}`;
-    state.winners[id] = pickWinner(
-      team(index + 1),
-      state.winners[`po${7 - index}`],
-    );
-    simulateTieScores(
-      id,
-      team(index + 1),
-      state.winners[`po${7 - index}`],
-      state.winners[id],
-    );
-    state.lockedTies[id] = true;
-  });
-  mostrarRondaIA("ronda-octavos");
-  await wait(3000);
-  Array.from({ length: 4 }, (_, index) => {
-    const id = `q${index}`;
-    state.winners[id] = pickWinner(
-      state.winners[`r${index * 2}`],
-      state.winners[`r${index * 2 + 1}`],
-    );
-    simulateTieScores(
-      id,
-      state.winners[`r${index * 2}`],
-      state.winners[`r${index * 2 + 1}`],
-      state.winners[id],
-    );
-    state.lockedTies[id] = true;
-  });
-  mostrarRondaIA("ronda-cuartos");
-  await wait(3000);
-  Array.from({ length: 2 }, (_, index) => {
-    const id = `s${index}`;
-    state.winners[id] = pickWinner(
-      state.winners[`q${index * 2}`],
-      state.winners[`q${index * 2 + 1}`],
-    );
-    simulateTieScores(
-      id,
-      state.winners[`q${index * 2}`],
-      state.winners[`q${index * 2 + 1}`],
-      state.winners[id],
-    );
-    state.lockedTies[id] = true;
-  });
-  mostrarRondaIA("ronda-semifinales");
-  await wait(3000);
-  state.winners.f = pickWinner(state.winners.s0, state.winners.s1);
-  state.tieScores.f =
-    state.winners.f === state.winners.s0 ? { h1: 2, a1: 1 } : { h1: 1, a1: 2 };
-  state.lockedTies.f = true;
-  Object.keys(state.winners).forEach((id) => {
-    state.lockedTies[id] = true;
-  });
-  generarEstadisticasIA();
-  save();
-  mostrarRondaIA("ronda-final");
-  celebrarCampeon(state.winners.f);
-  document.getElementById("simulateAI").disabled = false;
 }
 
 function render() {
@@ -871,7 +918,31 @@ document.addEventListener("click", (event) => {
     alert("Ingresa ambos marcadores.");
     return;
   }
-  state.simulated[id] = { home: Number(home), away: Number(away) };
+  const marcador = { home: Number(home), away: Number(away) };
+  if (
+    !Number.isInteger(marcador.home) ||
+    !Number.isInteger(marcador.away) ||
+    marcador.home < 0 ||
+    marcador.away < 0 ||
+    marcador.home > 20 ||
+    marcador.away > 20
+  ) {
+    alert("Usa marcadores enteros entre 0 y 20.");
+    return;
+  }
+  if (
+    Object.keys(state.winners).length &&
+    !confirm(
+      "Cambiar la fase liga reiniciara las eliminatorias guardadas. Continuar?",
+    )
+  )
+    return;
+  if (Object.keys(state.winners).length) {
+    state.winners = {};
+    state.tieScores = {};
+    state.lockedTies = {};
+  }
+  state.simulated[id] = marcador;
   save();
   render();
 });
@@ -886,8 +957,17 @@ document.addEventListener("change", (event) => {
   if (event.target.dataset.leg) {
     const [id, field] = event.target.dataset.leg.split(":");
     state.tieScores[id] ||= {};
-    state.tieScores[id][field] =
+    const valor =
       event.target.value === "" ? undefined : Number(event.target.value);
+    if (
+      valor !== undefined &&
+      (!Number.isInteger(valor) || valor < 0 || valor > 20)
+    ) {
+      alert("Usa un marcador entero entre 0 y 20.");
+      event.target.value = "";
+      return;
+    }
+    state.tieScores[id][field] = valor;
     render();
     save();
   }
@@ -951,8 +1031,7 @@ document.addEventListener("click", (evento) => {
     render();
     if (id === "f") celebrarCampeon(state.winners.f);
   }
-  if (evento.target.id === "cerrarCampeon")
-    document.getElementById("modalCampeon").hidden = true;
+  if (evento.target.id === "cerrarCampeon") cerrarCelebracion();
   if (evento.target.id === "verCelebracion") celebrarCampeon(state.winners.f);
   if (evento.target.id === "guardarEscenario") {
     const nombre = prompt(
@@ -985,6 +1064,13 @@ document.addEventListener("click", (evento) => {
     if (modoActivo === "ia") LogicaPredictIA.reiniciar();
     cambiarModo(modoActivo);
   }
+});
+document.addEventListener("keydown", (evento) => {
+  if (
+    evento.key === "Escape" &&
+    !document.getElementById("modalCampeon").hidden
+  )
+    cerrarCelebracion();
 });
 configurarClubFavorito();
 cambiarModo("real");

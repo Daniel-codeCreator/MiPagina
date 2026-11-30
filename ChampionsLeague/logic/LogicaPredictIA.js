@@ -6,6 +6,14 @@ const LogicaPredictIA = (() => {
     marcadoresLlaves: {},
     bloqueadasLlaves: {},
   };
+  function leerEstado() {
+    try {
+      return JSON.parse(localStorage.getItem(clave) || "null") || {};
+    } catch {
+      localStorage.removeItem(clave);
+      return {};
+    }
+  }
   const aleatorio = (media) => {
     let goles = 0,
       probabilidad = Math.exp(-media),
@@ -21,7 +29,7 @@ const LogicaPredictIA = (() => {
   function cargar() {
     estado = {
       ...estado,
-      ...(JSON.parse(localStorage.getItem(clave) || "null") || {}),
+      ...leerEstado(),
     };
     return estado;
   }
