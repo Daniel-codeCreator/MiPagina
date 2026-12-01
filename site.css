@@ -28,6 +28,17 @@
     radial-gradient(circle at 80% 32%, #2d65c4 0, transparent 21%),
     linear-gradient(135deg, #030b1e, #0c2f6f);
 }
+.portal-hero::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(90deg, #0008, transparent 70%);
+  content: "";
+}
 
 .portal-nav,
 .portal-hero-content,
@@ -51,6 +62,19 @@
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
+}
+.portal-nav > a:last-child {
+  padding: 9px 14px;
+  border: 1px solid #ffffff36;
+  border-radius: 999px;
+  background: #ffffff0d;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+.portal-nav > a:last-child:hover {
+  color: var(--portal-navy);
+  background: var(--portal-gold);
 }
 
 .portal-brand {
@@ -114,10 +138,14 @@
   padding: 13px 17px;
   color: var(--portal-navy);
   background: var(--portal-gold);
-  border-radius: 5px;
+  border-radius: 999px;
   font-size: 0.88rem;
   font-weight: 800;
   text-decoration: none;
+}
+.portal-cta:hover {
+  box-shadow: 0 12px 30px #0004;
+  transform: translateY(-2px);
 }
 
 .portal-cta span {
@@ -188,11 +216,18 @@
   padding: 22px;
   overflow: hidden;
   color: #fff;
-  border-radius: 12px;
+  border: 1px solid #ffffff1f;
+  border-radius: 18px;
   text-decoration: none;
   transition:
     transform 180ms ease,
     box-shadow 180ms ease;
+}
+.game-card::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(130deg, #ffffff18, transparent 42%);
+  content: "";
 }
 
 a.game-card:hover {
@@ -323,7 +358,7 @@ a.game-card:hover {
   color: #fff;
   background: #07142ce8;
   border: 1px solid #ffffff4d;
-  border-radius: 6px;
+  border-radius: 999px;
   box-shadow: 0 4px 16px #0003;
   font:
     700 0.75rem Arial,
@@ -442,5 +477,109 @@ a.game-card:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Football artwork for the portal hero. */
+.portal-pitch {
+  position: absolute;
+  z-index: 0;
+  right: max(4vw, calc((100% - 1180px) / 2));
+  top: 52px;
+  width: min(48vw, 610px);
+  height: 430px;
+  opacity: 0.86;
+  transform: rotate(-12deg);
+}
+.portal-pitch::before {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #d9f4ff35;
+  border-radius: 28px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffffff08 0 38px,
+    transparent 38px 76px
+  );
+  content: "";
+}
+.portal-pitch::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: #d9f4ff38;
+  content: "";
+}
+.pitch-circle {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 170px;
+  height: 170px;
+  border: 2px solid #d9f4ff42;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.pitch-box {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 0;
+  width: 128px;
+  height: 230px;
+  border: 2px solid #d9f4ff42;
+  border-right: 0;
+  transform: translateY(-50%);
+}
+.pitch-ball {
+  position: absolute;
+  z-index: 3;
+  top: 42%;
+  left: 45%;
+  width: 54px;
+  height: 54px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #fff 0 18%,
+    #07142c 19% 31%,
+    #fff 32% 46%,
+    #07142c 47% 54%,
+    #fff 55%
+  );
+  box-shadow:
+    0 0 0 9px #ffffff14,
+    0 10px 20px #0006;
+}
+.pitch-route {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  width: 190px;
+  height: 110px;
+  border-top: 3px dashed var(--portal-gold);
+  border-radius: 50%;
+}
+.route-one {
+  top: 95px;
+  left: 90px;
+  transform: rotate(20deg);
+}
+.route-two {
+  right: 50px;
+  bottom: 80px;
+  transform: rotate(205deg);
+}
+@media (max-width: 760px) {
+  .portal-pitch {
+    right: -180px;
+    top: 110px;
+    width: 520px;
+    opacity: 0.46;
+    transform: rotate(-16deg);
   }
 }

@@ -7,7 +7,8 @@
 }
 
 body {
-  background: #040d14;
+  background:
+    radial-gradient(circle at 50% -20%, #0b476566, transparent 42%), #040d14;
   color: white;
   font-family: Arial, Helvetica, sans-serif;
   min-height: 100vh;
@@ -16,7 +17,8 @@ body {
 header {
   text-align: center;
   padding: 18px 20px 14px;
-  border-bottom: 1px solid #0a2a3a;
+  border-bottom: 1px solid #1a526c;
+  background: linear-gradient(180deg, #071b29cc, transparent);
 }
 
 h1 {
@@ -84,10 +86,12 @@ main {
     100% 100%,
     100% 40px,
     40px 100%;
-  border: 3px solid #0d3d55;
+  border: 3px solid #126585;
   border-radius: 16px;
   position: relative;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 26px 65px rgba(0, 0, 0, 0.56),
+    inset 0 0 40px #00d4ff0b;
   overflow: hidden;
 }
 #cancha::before {
@@ -245,10 +249,10 @@ main {
 #panel {
   width: 340px;
   background: #051824;
-  border: 1px solid #0d3d55;
+  border: 1px solid #1a5871;
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.36);
 }
 
 /* Componente Selector de Táctica */
