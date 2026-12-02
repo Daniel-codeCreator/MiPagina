@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GridFut | Cruces de fútbol</title>
+    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="../site.css?v=4" />
+  </head>
+  <body>
+    <a class="site-home" href="../index.html">Inicio</a>
+    <main class="game-shell">
+      <header>
+        <div class="gridfut-lockup">
+          <span>◉</span>
+          <p class="eyebrow">CLUB × PAIS × JUGADOR</p>
+        </div>
+        <h1>GRID<span>FUT</span><b>+</b></h1>
+        <p>
+          Completa cada cruce con un futbolista que haya jugado en el club y
+          represente al país.
+        </p>
+      </header>
+      <section class="gridfut-card">
+        <div class="game-meta">
+          <span class="live-board"><i></i>TABLERO EN JUEGO</span
+          ><span id="objetivo">Selecciona una casilla</span
+          ><span>Tiempo <b id="tiempo">03:00</b></span
+          ><span>Errores <b id="errores">0 / 5</b></span>
+        </div>
+        <div
+          id="grid"
+          class="grid"
+          aria-label="Tablero de cruces futboleros"
+        ></div>
+        <div class="entry">
+          <input
+            id="jugadorInput"
+            type="text"
+            placeholder="Escribe un jugador"
+            autocomplete="off"
+            aria-controls="sugerenciasJugadores"
+            aria-autocomplete="list"
+          /><button id="probarJugador" type="button">Buscar cruces</button>
+          <div
+            id="sugerenciasJugadores"
+            class="suggestions"
+            role="listbox"
+          ></div>
+        </div>
+        <p id="mensaje" class="message" aria-live="polite"></p>
+        <button id="nuevoTablero" class="new-board" type="button">
+          Nuevo tablero
+        </button>
+      </section>
+    </main>
+    <div
+      id="cargandoTablero"
+      class="loading-modal"
+      role="status"
+      aria-live="polite"
+      hidden
+    >
+      <div>
+        <span class="loading-ball">◉</span><strong>ARMANDO TABLERO</strong
+        ><small>Buscando cruces futboleros válidos...</small>
+      </div>
+    </div>
+    <script src="logic/DatosGridFut.js?v=4"></script>
+    <script src="logic/JuegoGridFut.js?v=10"></script>
+  </body>
+</html>

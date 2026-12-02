@@ -337,6 +337,14 @@ a.game-card:hover {
 .game-card-quiz {
   background: linear-gradient(145deg, #302575, #191249);
 }
+.game-card-gridfut {
+  background:
+    radial-gradient(circle at 76% 25%, #28d5e9 0 5%, transparent 6%),
+    linear-gradient(145deg, #087b92, #052c42);
+}
+.game-grid-games {
+  grid-template-columns: repeat(4, 1fr);
+}
 
 .portal-footer {
   display: flex;
@@ -442,7 +450,8 @@ a.game-card:hover {
   }
 
   .game-grid,
-  .game-grid-featured {
+  .game-grid-featured,
+  .game-grid-games {
     grid-template-columns: 1fr;
   }
 
