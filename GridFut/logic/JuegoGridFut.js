@@ -4,11 +4,12 @@ let errores = 0;
 // Ajustes rápidos de dificultad.
 const TIEMPO_LIMITE_SEGUNDOS = 180;
 const MAX_ERRORES = 5;
-const TIEMPO_CARGA_TABLERO_MS = 3000;
+const TIEMPO_CARGA_TABLERO_MS = 1500;
 let segundosRestantes = TIEMPO_LIMITE_SEGUNDOS;
 let temporizador;
 let indiceSugerencia = -1;
 let tableroCargando = false;
+let jugadoresUsados = new Set();
 
 const normalizar = (texto) =>
   texto
@@ -85,6 +86,7 @@ function iniciarTablero() {
 function configurarTablero() {
   tableroActual = obtenerTableroAleatorio();
   jugadorPendiente = null;
+  jugadoresUsados = new Set();
   errores = 0;
   segundosRestantes = TIEMPO_LIMITE_SEGUNDOS;
   document.getElementById("jugadorInput").value = "";
@@ -167,6 +169,12 @@ function probarJugador() {
   const jugador = JUGADORES_GRIDFUT.find(
     (item) => normalizar(item.nombre) === nombre,
   );
+  if (jugador && jugadoresUsados.has(normalizar(jugador.nombre))) {
+    document.getElementById("mensaje").textContent =
+      "Ese jugador ya está usado en este tablero.";
+    input.value = "";
+    return;
+  }
   const casillas = jugador ? casillasParaJugador(jugador) : [];
   if (!jugador || !casillas.length) {
     errores++;
@@ -197,6 +205,7 @@ function colocarJugador(casilla) {
   casilla.classList.add("filled");
   casilla.disabled = true;
   casilla.innerHTML = `<strong>${jugadorPendiente.nombre}</strong><small>${pais} · ${club}</small>`;
+  jugadoresUsados.add(normalizar(jugadorPendiente.nombre));
   const input = document.getElementById("jugadorInput");
   input.value = "";
   jugadorPendiente = null;
@@ -219,6 +228,7 @@ function mostrarSugerencias() {
   const jugadores = JUGADORES_GRIDFUT.filter(
     (jugador) =>
       normalizar(jugador.nombre).includes(consulta) &&
+      !jugadoresUsados.has(normalizar(jugador.nombre)) &&
       casillasParaJugador(jugador).length,
   ).slice(0, 6);
   indiceSugerencia = -1;

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CruciFUT | Crucigrama de fútbol</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=10" />
+    <link rel="stylesheet" href="../site.css?v=5" />
+    <script src="../site-loader.js?v=3" defer></script>
+  </head>
+  <body>
+    <section id="modeSelect" class="mode-select" aria-labelledby="modeTitle">
+      <div class="mode-card">
+        <p>CRUCIGRAMA DE FUTBOL</p>
+        <h2 id="modeTitle">Elige tu reto</h2>
+        <span>Elige la dificultad y cómo quieres jugar el tiempo.</span>
+        <h3 class="selection-label">Dificultad</h3>
+        <div class="mode-options">
+          <button data-mode-choice="facil">
+            <b>Fácil</b
+            ><small>Todas las pistas: país, club y posición.</small></button
+          ><button data-mode-choice="dificil">
+            <b>Difícil</b
+            ><small>Solo se revela la pista que estés resolviendo.</small>
+          </button>
+        </div>
+        <h3 class="selection-label">Tiempo de partida</h3>
+        <div class="time-options" role="group" aria-label="Tiempo de partida">
+          <button data-time-choice="0">Sin tiempo</button>
+          <button data-time-choice="180">3 minutos</button>
+          <button data-time-choice="300">5 minutos</button>
+        </div>
+        <button id="startGame" class="start-game" type="button" disabled>
+          Comenzar partida
+        </button>
+      </div>
+    </section>
+    <section id="loading" class="loading-screen" aria-live="polite" hidden>
+      <div class="loading-card">
+        <i></i>
+        <p>PREPARANDO EL RETO</p>
+        <b>Creando crucigrama...</b>
+      </div>
+    </section>
+    <section
+      id="defeatModal"
+      class="defeat-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="defeatTitle"
+      hidden
+    >
+      <div class="defeat-card">
+        <p>FIN DE LA PARTIDA</p>
+        <h2 id="defeatTitle">PERDISTE</h2>
+        <span id="defeatReason"></span>
+        <h3>Jugadores que faltaron</h3>
+        <ul id="missingPlayers"></ul>
+        <button id="viewAnswers" class="view-answers" type="button">
+          Ver respuestas en el crucigrama
+        </button>
+        <button id="retryGame" type="button">Nuevo crucigrama</button>
+      </div>
+    </section>
+    <a class="site-home" href="../index.html">Inicio</a>
+    <main>
+      <header>
+        <p>PISTAS DE CLUB · PAIS · POSICION</p>
+        <h1>CRUCI<span>FUT</span></h1>
+        <small>Resuelve jugadores y completa el crucigrama.</small>
+        <p id="difficulty" class="difficulty"></p>
+        <div id="timer" class="game-timer" hidden>
+          <span>TIEMPO</span><b id="timerValue">00:00</b>
+        </div>
+      </header>
+      <section class="game">
+        <div class="board-wrap">
+          <div id="activeClue" class="active-clue"></div>
+          <div class="board-legend" aria-label="Leyenda del tablero">
+            <span><i class="legend-active"></i>Palabra seleccionada</span>
+            <span><i class="legend-solved"></i>Palabra resuelta</span>
+            <span><i class="legend-revealed"></i>Respuesta mostrada</span>
+          </div>
+          <div id="crossword" class="crossword"></div>
+          <p id="status" class="status" aria-live="polite"></p>
+        </div>
+        <aside>
+          <h2>PISTAS</h2>
+          <div id="clues" class="clues"></div>
+          <div id="hintControls" class="hint-controls" hidden>
+            <div class="hint-balance">
+              <span>Pistas disponibles</span><b id="hintCount">1</b>
+            </div>
+            <button id="showHint" class="show-hint" type="button">
+              Ver pista
+            </button>
+            <div id="hintChoices" class="hint-choices" hidden>
+              <span>¿Qué quieres revelar?</span>
+              <button data-hint="club" type="button">Club</button>
+              <button data-hint="posicion" type="button">Posición</button>
+            </div>
+            <small id="hintProgress">0/2 aciertos para la próxima pista.</small>
+          </div>
+          <div class="answer">
+            <input
+              id="answer"
+              autocomplete="off"
+              placeholder="Apellido del jugador"
+            /><button id="check" type="button">Comprobar</button>
+          </div>
+          <button id="newCrossword" class="new" type="button">
+            Nuevo crucigrama
+          </button>
+          <button id="giveUp" class="give-up" type="button">Rendirse</button>
+        </aside>
+      </section>
+    </main>
+    <script src="logic/DatosCruciFut.js?v=3"></script>
+    <script src="logic/JuegoCruciFut.js?v=10"></script>
+  </body>
+</html>

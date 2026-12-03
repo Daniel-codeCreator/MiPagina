@@ -964,9 +964,7 @@
     const player = state.players[state.currentPlayerIndex];
     quizPlayerEl.textContent = player.name;
     quizPlayerEl.style.color = player.color;
-    quizScoreEl.querySelector ? null : null;
-    document.getElementById("quizScore").innerHTML =
-      "Puntos: <b>" + player.score + "</b>";
+    quizScoreEl.textContent = player.score;
 
     const picked = pickQuestion();
     state.currentQ = picked;

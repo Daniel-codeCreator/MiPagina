@@ -58,6 +58,7 @@ header > p:last-child {
 }
 .game-meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 15px;
   padding: 0 2px 16px;
@@ -249,6 +250,13 @@ header > p:last-child {
   .gridfut-card {
     padding: 12px;
   }
+  .game-meta {
+    justify-content: flex-start;
+  }
+  #objetivo {
+    flex-basis: 100%;
+    order: 2;
+  }
   .grid {
     gap: 4px;
   }
@@ -400,37 +408,38 @@ h1 b {
 .loading-modal[hidden] {
   display: none;
 }
-.loading-modal > div {
+.loading-card {
   display: grid;
   justify-items: center;
   gap: 12px;
-  min-width: min(340px, 100%);
+  width: min(340px, 100%);
   padding: 34px;
-  color: #fff;
-  border: 1px solid #ffffff42;
+  border: 1px solid #1b7b9b;
   border-radius: 20px;
   background: linear-gradient(145deg, #123e67, #07142c);
   box-shadow: 0 25px 70px #0009;
 }
-.loading-modal strong {
+.loading-card p {
+  margin: 0;
+  color: var(--cyan);
   letter-spacing: 0.13em;
-  font-size: 0.82rem;
+  font-size: 0.7rem;
+  font-weight: 800;
 }
-.loading-modal small {
-  color: #d8e8f4;
+.loading-card b {
+  color: #fff;
+  font-size: 1.15rem;
 }
-.loading-ball {
-  display: grid;
+.loading-spinner {
+  display: block;
   width: 58px;
   height: 58px;
-  place-items: center;
+  border: 4px solid #2787a5;
+  border-top-color: var(--gold);
   border-radius: 50%;
-  color: var(--ink);
-  background: var(--gold);
-  font-size: 1.7rem;
-  animation: spin-ball 0.7s linear infinite;
+  animation: spin-board 0.8s linear infinite;
 }
-@keyframes spin-ball {
+@keyframes spin-board {
   to {
     transform: rotate(360deg);
   }
