@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CruciFUT | Crucigrama de fútbol</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=10" />
+    <link rel="stylesheet" href="styles.css?v=11" />
     <link rel="stylesheet" href="../site.css?v=5" />
     <script src="../site-loader.js?v=3" defer></script>
   </head>
   <body>
     <section id="modeSelect" class="mode-select" aria-labelledby="modeTitle">
       <div class="mode-card">
-        <p>CRUCIGRAMA DE FUTBOL</p>
+        <p>CRUCIGRAMA DE FÚTBOL</p>
         <h2 id="modeTitle">Elige tu reto</h2>
         <span>Elige la dificultad y cómo quieres jugar el tiempo.</span>
         <h3 class="selection-label">Dificultad</h3>
         <div class="mode-options">
           <button data-mode-choice="facil">
             <b>Fácil</b
-            ><small>Todas las pistas: país, club y posición.</small></button
+            ><small>Toda la información de cada respuesta.</small></button
           ><button data-mode-choice="dificil">
             <b>Difícil</b
             ><small>Solo se revela la pista que estés resolviendo.</small>
@@ -55,7 +55,7 @@
         <p>FIN DE LA PARTIDA</p>
         <h2 id="defeatTitle">PERDISTE</h2>
         <span id="defeatReason"></span>
-        <h3>Jugadores que faltaron</h3>
+        <h3>Respuestas que faltaron</h3>
         <ul id="missingPlayers"></ul>
         <button id="viewAnswers" class="view-answers" type="button">
           Ver respuestas en el crucigrama
@@ -63,10 +63,28 @@
         <button id="retryGame" type="button">Nuevo crucigrama</button>
       </div>
     </section>
+    <section
+      id="winModal"
+      class="win-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="winTitle"
+      hidden
+    >
+      <div class="win-card">
+        <p>CRUCIGRAMA COMPLETADO</p>
+        <h2 id="winTitle">¡GANASTE!</h2>
+        <span>Completaste las 10 respuestas de CruciFUT.</span>
+        <div class="win-actions">
+          <a href="../index.html">Salir</a>
+          <button id="replayGame" type="button">Volver a jugar</button>
+        </div>
+      </div>
+    </section>
     <a class="site-home" href="../index.html">Inicio</a>
     <main>
       <header>
-        <p>PISTAS DE CLUB · PAIS · POSICION</p>
+        <p>JUGADORES · CLUBES · SELECCIONES</p>
         <h1>CRUCI<span>FUT</span></h1>
         <small>Resuelve jugadores y completa el crucigrama.</small>
         <p id="difficulty" class="difficulty"></p>
@@ -97,17 +115,14 @@
             </button>
             <div id="hintChoices" class="hint-choices" hidden>
               <span>¿Qué quieres revelar?</span>
-              <button data-hint="club" type="button">Club</button>
-              <button data-hint="posicion" type="button">Posición</button>
+              <button data-hint="secundaria" type="button">Pista 1</button>
+              <button data-hint="terciaria" type="button">Pista 2</button>
             </div>
             <small id="hintProgress">0/2 aciertos para la próxima pista.</small>
           </div>
-          <div class="answer">
-            <input
-              id="answer"
-              autocomplete="off"
-              placeholder="Apellido del jugador"
-            /><button id="check" type="button">Comprobar</button>
+          <div class="answer-actions">
+            <small>Escribe directamente sobre las casillas resaltadas.</small>
+            <button id="check" type="button">Comprobar palabra</button>
           </div>
           <button id="newCrossword" class="new" type="button">
             Nuevo crucigrama
@@ -116,7 +131,7 @@
         </aside>
       </section>
     </main>
-    <script src="logic/DatosCruciFut.js?v=3"></script>
-    <script src="logic/JuegoCruciFut.js?v=10"></script>
+    <script src="logic/DatosCruciFut.js?v=5"></script>
+    <script src="logic/JuegoCruciFut.js?v=12"></script>
   </body>
 </html>

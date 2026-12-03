@@ -1,4 +1,4 @@
-window.TIEMPO_CARGA_PAGINA_MS ??= 2000;
+window.TIEMPO_CARGA_PAGINA_MS ??= 3500;
 
 const cargador = document.createElement("section");
 cargador.className = "site-loading";

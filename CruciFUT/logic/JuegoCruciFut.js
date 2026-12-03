@@ -1,7 +1,11 @@
-const mezclar = (lista) => [...lista].sort(() => Math.random() - 0.5);
+  const mezclar = (lista) => [...lista].sort(() => Math.random() - 0.5);
 const TIEMPO_CARGA_CRUCIGRAMA_MS = 3000;
+const TOTAL_PALABRAS = 10;
+const MINIMO_TRIVIA = 3;
 let palabras = [];
 let palabraActiva = null;
+let letrasUsuario = new Map();
+let partidaTerminada = false;
 let modo = "facil";
 let crucigramaCargando = false;
 let modoSeleccionado = null;
@@ -32,6 +36,36 @@ const banderas = {
   Belgica: "🇧🇪",
   Marruecos: "🇲🇦",
 };
+
+// Las trivias no tienen pista secundaria ni terciaria (solo temporada/año).
+const tieneExtras = (palabra) =>
+  Boolean(palabra.etiquetaSecundaria || palabra.etiquetaTerciaria);
+
+const extrasPendientes = (palabra) =>
+  Boolean(
+    (palabra.etiquetaSecundaria && !palabra.secundariaRevelada) ||
+    (palabra.etiquetaTerciaria && !palabra.terciariaRevelada),
+  );
+
+function detallePista(palabra, completa) {
+  const icono = palabra.icono || banderas[palabra.pistaPrincipal] || "⚽";
+  const partes = [`${icono} ${palabra.pistaPrincipal}`];
+  if (palabra.etiquetaSecundaria) {
+    partes.push(
+      completa || palabra.secundariaRevelada
+        ? `${palabra.etiquetaSecundaria}: ${palabra.pistaSecundaria}`
+        : `🔒 ${palabra.etiquetaSecundaria}`,
+    );
+  }
+  if (palabra.etiquetaTerciaria) {
+    partes.push(
+      completa || palabra.terciariaRevelada
+        ? `${palabra.etiquetaTerciaria}: ${palabra.pistaTerciaria}`
+        : `🔒 ${palabra.etiquetaTerciaria}`,
+    );
+  }
+  return `${partes.join(" · ")} (${palabra.respuesta.length})`;
+}
 
 function crearMapaCeldas(colocadas) {
   const mapa = new Map();
@@ -125,13 +159,18 @@ function posicionesPosibles(pista, colocadas) {
 }
 
 function completarCrucigrama(colocadas, disponibles, intentos) {
-  if (colocadas.length === 7) return colocadas;
-  if (intentos.pasos++ > 6000) return null;
+  if (colocadas.length === TOTAL_PALABRAS) {
+    const cantidadTrivia = colocadas.filter(
+      (palabra) => palabra.tipo === "Trivia",
+    ).length;
+    return cantidadTrivia >= MINIMO_TRIVIA ? colocadas : null;
+  }
+  if (intentos.pasos++ > 30000) return null;
   for (const pista of mezclar(disponibles)) {
     const restantes = disponibles.filter(
       (opcion) => opcion.respuesta !== pista.respuesta,
     );
-    for (const posicion of posicionesPosibles(pista, colocadas).slice(0, 12)) {
+    for (const posicion of posicionesPosibles(pista, colocadas).slice(0, 16)) {
       const resultado = completarCrucigrama(
         [...colocadas, posicion],
         restantes,
@@ -177,23 +216,25 @@ function generarCrucigrama() {
     x: palabra.x + ajusteX,
     y: palabra.y + ajusteY,
     numero: indice + 1,
-    clubRevelado: false,
-    posicionRevelada: false,
+    secundariaRevelada: false,
+    terciariaRevelada: false,
     revelada: false,
   }));
   if (modo === "dificil") {
     const cantidadRevelada = Math.random() < 0.5 ? 1 : 2;
-    mezclar(palabras)
+    // Solo tiene sentido revelar datos en palabras que los tienen (jugadores).
+    mezclar(palabras.filter(tieneExtras))
       .slice(0, cantidadRevelada)
       .forEach((palabra) => {
-        palabra.clubRevelado = true;
-        palabra.posicionRevelada = true;
+        palabra.secundariaRevelada = true;
+        palabra.terciariaRevelada = true;
       });
   }
   pistasDisponibles = 1;
   aciertosParaPista = 0;
+  letrasUsuario = new Map();
+  partidaTerminada = false;
   palabraActiva = palabras[0];
-  document.getElementById("answer").disabled = false;
   document.getElementById("check").disabled = false;
   document.getElementById("giveUp").disabled = false;
   render();
@@ -213,22 +254,25 @@ function finalizarPorTiempo() {
 function mostrarDerrota(motivo) {
   window.clearInterval(temporizador);
   temporizador = null;
+  partidaTerminada = true;
   const pendientes = palabras.filter((palabra) => !palabra.resuelta);
   document.getElementById("missingPlayers").innerHTML = pendientes
     .map(
       (palabra) =>
-        `<li><b>${palabra.respuesta}</b><span>${banderas[palabra.pais] || "⚽"} ${palabra.pais} · ${palabra.club} · ${palabra.posicion}</span></li>`,
+        `<li><b>${palabra.respuesta}</b><span>${detallePista(palabra, true)}</span></li>`,
     )
     .join("");
   pendientes.forEach((palabra) => (palabra.revelada = true));
   render();
-  document.getElementById("answer").disabled = true;
   document.getElementById("check").disabled = true;
   document.getElementById("showHint").disabled = true;
   document.getElementById("giveUp").disabled = true;
   document
     .querySelectorAll("[data-word]")
     .forEach((boton) => (boton.disabled = true));
+  document
+    .querySelectorAll(".square-input")
+    .forEach((entrada) => (entrada.disabled = true));
   document.getElementById("status").textContent =
     "PERDISTE. Revisa los jugadores que quedaron pendientes.";
   document.getElementById("defeatReason").textContent = motivo;
@@ -257,6 +301,7 @@ function cargarCrucigrama() {
   window.clearInterval(temporizador);
   temporizador = null;
   document.getElementById("defeatModal").hidden = true;
+  document.getElementById("winModal").hidden = true;
   document.body.style.overflow = "";
   const pantalla = document.getElementById("loading");
   const botonNuevo = document.getElementById("newCrossword");
@@ -280,11 +325,23 @@ function celdasPalabra(palabra) {
   }));
 }
 
+function crearMapaLetrasFijas() {
+  const letras = new Map();
+  palabras
+    .filter((palabra) => palabra.resuelta || palabra.revelada)
+    .forEach((palabra) =>
+      celdasPalabra(palabra).forEach((celda) =>
+        letras.set(`${celda.x}|${celda.y}`, celda.letra),
+      ),
+    );
+  return letras;
+}
+
 function render() {
   const todas = palabras.flatMap(celdasPalabra);
   const maxX = Math.max(...todas.map((celda) => celda.x)) + 1;
   const maxY = Math.max(...todas.map((celda) => celda.y)) + 1;
-  const letras = new Map();
+  const letrasFijas = crearMapaLetrasFijas();
   const celdasResueltas = new Set();
   const celdasReveladas = new Set();
   palabras
@@ -292,7 +349,6 @@ function render() {
     .forEach((palabra) =>
       celdasPalabra(palabra).forEach((celda) => {
         const clave = `${celda.x}|${celda.y}`;
-        letras.set(clave, celda.letra);
         if (palabra.resuelta) celdasResueltas.add(clave);
         else celdasReveladas.add(clave);
       }),
@@ -311,29 +367,34 @@ function render() {
   board.innerHTML = Array.from({ length: maxY }, (_, y) =>
     Array.from({ length: maxX }, (_, x) => {
       const clave = `${x}|${y}`;
-      return ocupadas.has(clave)
-        ? `<span class="square ${celdasResueltas.has(clave) ? "solved" : ""} ${celdasReveladas.has(clave) ? "revealed" : ""} ${celdasActivas.has(clave) ? "active-cell" : ""}">${inicios.has(clave) ? `<i>${inicios.get(clave)}</i>` : ""}${letras.get(clave) || ""}</span>`
-        : "<span></span>";
+      if (!ocupadas.has(clave)) return "<span></span>";
+      const clases = `square ${celdasResueltas.has(clave) ? "solved" : ""} ${celdasReveladas.has(clave) ? "revealed" : ""} ${celdasActivas.has(clave) ? "active-cell" : ""}`;
+      const numero = inicios.has(clave) ? `<i>${inicios.get(clave)}</i>` : "";
+      if (letrasFijas.has(clave))
+        return `<span class="${clases}" data-cell="${clave}">${numero}${letrasFijas.get(clave)}</span>`;
+      const valor = letrasUsuario.get(clave) || "";
+      return `<span class="${clases}" data-cell="${clave}">${numero}<input class="square-input" data-cell-input="${clave}" maxlength="1" value="${valor}" aria-label="Casilla del crucigrama" ${partidaTerminada ? "disabled" : ""}></span>`;
     }).join(""),
   ).join("");
-  const detallePista = (palabra, completa) => {
-    const club = completa || palabra.clubRevelado ? palabra.club : "🔒 Club";
-    const posicion =
-      completa || palabra.posicionRevelada ? palabra.posicion : "🔒 Posición";
-    return `${banderas[palabra.pais] || "⚽"} ${palabra.pais} · ${club} · ${posicion} (${palabra.respuesta.length})`;
-  };
   document.getElementById("activeClue").innerHTML =
     `<b>${palabraActiva.numero}${palabraActiva.direccion === "horizontal" ? "H" : "V"}</b><span>${detallePista(palabraActiva, modo === "facil")}</span>`;
   document.getElementById("difficulty").textContent =
     modo === "facil"
       ? "Modo Fácil: todas las pistas"
       : "Modo Difícil: 1 o 2 datos completos; el resto bloqueado";
-  document.getElementById("clues").innerHTML = palabras
-    .map(
-      (palabra) =>
-        `<button class="clue ${palabra === palabraActiva ? "active" : ""} ${palabra.resuelta ? "done" : ""} ${palabra.revelada ? "revealed-clue" : ""}" data-word="${palabra.numero}"><b>${palabra.numero}${palabra.direccion === "horizontal" ? "H" : "V"}</b><span>${detallePista(palabra, modo === "facil")}</span></button>`,
-    )
-    .join("");
+  const renderGrupoPistas = (direccion, titulo) => {
+    const botones = palabras
+      .filter((palabra) => palabra.direccion === direccion)
+      .map(
+        (palabra) =>
+          `<button class="clue ${palabra === palabraActiva ? "active" : ""} ${palabra.resuelta ? "done" : ""} ${palabra.revelada ? "revealed-clue" : ""}" data-word="${palabra.numero}"><b>${palabra.numero}${direccion === "horizontal" ? "H" : "V"}</b><span>${detallePista(palabra, modo === "facil")}</span></button>`,
+      )
+      .join("");
+    return `<section class="clue-group"><h3>${titulo}</h3>${botones}</section>`;
+  };
+  document.getElementById("clues").innerHTML =
+    renderGrupoPistas("horizontal", "Horizontales") +
+    renderGrupoPistas("vertical", "Verticales");
   const controlesPista = document.getElementById("hintControls");
   const botonPista = document.getElementById("showHint");
   controlesPista.hidden = modo !== "dificil";
@@ -344,31 +405,56 @@ function render() {
   botonPista.disabled =
     pistasDisponibles === 0 ||
     palabraActiva.resuelta ||
-    (palabraActiva.clubRevelado && palabraActiva.posicionRevelada);
-  document.getElementById("answer").value = "";
-  document.getElementById("answer").focus();
+    !extrasPendientes(palabraActiva);
   document.getElementById("status").textContent = palabras.every(
     (palabra) => palabra.resuelta,
   )
-    ? "¡CruciFUT completado! Genera otro tablero cuando quieras."
+    ? "¡CruciFUT completado!"
     : `Pista ${palabraActiva.numero}${palabraActiva.direccion === "horizontal" ? " horizontal" : " vertical"} seleccionada.`;
+  if (!partidaTerminada) {
+    const primeraVacia = celdasPalabra(palabraActiva)
+      .map((celda) => `${celda.x}|${celda.y}`)
+      .find((clave) => !letrasFijas.has(clave) && !letrasUsuario.get(clave));
+    if (primeraVacia)
+      document.querySelector(`[data-cell-input="${primeraVacia}"]`)?.focus();
+  }
+}
+
+function mostrarVictoria() {
+  window.clearInterval(temporizador);
+  temporizador = null;
+  partidaTerminada = true;
+  document.getElementById("check").disabled = true;
+  document.getElementById("showHint").disabled = true;
+  document.getElementById("giveUp").disabled = true;
+  document.getElementById("winModal").hidden = false;
+  document.body.style.overflow = "hidden";
+  document.getElementById("replayGame").focus();
 }
 
 function comprobar() {
-  if (palabraActiva.resuelta) {
+  if (partidaTerminada || palabraActiva.resuelta) {
     document.getElementById("status").textContent =
-      "Ese jugador ya está resuelto. Selecciona otra palabra.";
+      "Esa respuesta ya está resuelta. Selecciona otra palabra.";
     return;
   }
-  const respuesta = document
-    .getElementById("answer")
-    .value.toUpperCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
-  if (!respuesta) return;
+  const letrasFijas = crearMapaLetrasFijas();
+  const respuesta = celdasPalabra(palabraActiva)
+    .map((celda) => {
+      const clave = `${celda.x}|${celda.y}`;
+      return letrasFijas.get(clave) || letrasUsuario.get(clave) || "";
+    })
+    .join("");
+  if (respuesta.length !== palabraActiva.respuesta.length) {
+    document.getElementById("status").textContent =
+      "Completa todas las casillas de la palabra antes de comprobar.";
+    return;
+  }
   if (respuesta === palabraActiva.respuesta) {
     palabraActiva.resuelta = true;
+    celdasPalabra(palabraActiva).forEach((celda) =>
+      letrasUsuario.set(`${celda.x}|${celda.y}`, celda.letra),
+    );
     let pistaGanada = false;
     if (modo === "dificil") {
       aciertosParaPista++;
@@ -378,20 +464,44 @@ function comprobar() {
         pistaGanada = true;
       }
     }
-    if (palabras.every((palabra) => palabra.resuelta)) {
+    const completo = palabras.every((palabra) => palabra.resuelta);
+    if (completo) {
       window.clearInterval(temporizador);
       temporizador = null;
       document.getElementById("giveUp").disabled = true;
+      partidaTerminada = true;
     }
     palabraActiva =
       palabras.find((palabra) => !palabra.resuelta) || palabraActiva;
     render();
-    if (pistaGanada)
+    if (completo) mostrarVictoria();
+    else if (pistaGanada)
       document.getElementById("status").textContent =
-        "¡Ganaste una pista nueva por acertar 2 jugadores!";
+        "¡Ganaste una pista nueva por acertar 2 respuestas!";
   } else
     document.getElementById("status").textContent =
-      "No coincide. Revisa el país, la cantidad de letras y los cruces resueltos.";
+      "No coincide. Revisa la pista principal, la cantidad de letras y los cruces resueltos.";
+}
+
+function clavesPalabraActiva() {
+  return celdasPalabra(palabraActiva).map((celda) => `${celda.x}|${celda.y}`);
+}
+
+function moverFoco(claveActual, direccion) {
+  const claves = clavesPalabraActiva();
+  let indice = claves.indexOf(claveActual) + direccion;
+  while (indice >= 0 && indice < claves.length) {
+    const entrada = document.querySelector(
+      `[data-cell-input="${claves[indice]}"]`,
+    );
+    if (entrada) {
+      entrada.focus();
+      entrada.select();
+      return entrada;
+    }
+    indice += direccion;
+  }
+  return null;
 }
 
 document.getElementById("clues").addEventListener("click", (evento) => {
@@ -403,8 +513,57 @@ document.getElementById("clues").addEventListener("click", (evento) => {
   render();
 });
 document.getElementById("check").addEventListener("click", comprobar);
-document.getElementById("answer").addEventListener("keydown", (evento) => {
-  if (evento.key === "Enter") comprobar();
+document.getElementById("crossword").addEventListener("click", (evento) => {
+  const casilla = evento.target.closest("[data-cell]");
+  if (!casilla || partidaTerminada) return;
+  const clave = casilla.dataset.cell;
+  if (clavesPalabraActiva().includes(clave)) return;
+  const candidatas = palabras.filter(
+    (palabra) =>
+      !palabra.resuelta &&
+      !palabra.revelada &&
+      celdasPalabra(palabra).some((celda) => `${celda.x}|${celda.y}` === clave),
+  );
+  if (!candidatas.length) return;
+  palabraActiva = candidatas[0];
+  render();
+  document.querySelector(`[data-cell-input="${clave}"]`)?.focus();
+});
+document.getElementById("crossword").addEventListener("input", (evento) => {
+  const entrada = evento.target.closest("[data-cell-input]");
+  if (!entrada) return;
+  const letra = entrada.value
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Z]/g, "")
+    .slice(-1);
+  entrada.value = letra;
+  if (letra) {
+    letrasUsuario.set(entrada.dataset.cellInput, letra);
+    moverFoco(entrada.dataset.cellInput, 1);
+  } else letrasUsuario.delete(entrada.dataset.cellInput);
+});
+document.getElementById("crossword").addEventListener("keydown", (evento) => {
+  const entrada = evento.target.closest("[data-cell-input]");
+  if (!entrada) return;
+  if (evento.key === "Enter") {
+    evento.preventDefault();
+    comprobar();
+  } else if (evento.key === "Backspace" && !entrada.value) {
+    evento.preventDefault();
+    const anterior = moverFoco(entrada.dataset.cellInput, -1);
+    if (anterior) {
+      anterior.value = "";
+      letrasUsuario.delete(anterior.dataset.cellInput);
+    }
+  } else if (evento.key === "ArrowRight" || evento.key === "ArrowDown") {
+    evento.preventDefault();
+    moverFoco(entrada.dataset.cellInput, 1);
+  } else if (evento.key === "ArrowLeft" || evento.key === "ArrowUp") {
+    evento.preventDefault();
+    moverFoco(entrada.dataset.cellInput, -1);
+  }
 });
 document
   .getElementById("newCrossword")
@@ -447,16 +606,22 @@ document.getElementById("showHint").addEventListener("click", () => {
   if (!pistasDisponibles || palabraActiva.resuelta) return;
   const opciones = document.getElementById("hintChoices");
   opciones.hidden = false;
-  opciones.querySelector('[data-hint="club"]').disabled =
-    palabraActiva.clubRevelado;
-  opciones.querySelector('[data-hint="posicion"]').disabled =
-    palabraActiva.posicionRevelada;
+  const secundaria = opciones.querySelector('[data-hint="secundaria"]');
+  const terciaria = opciones.querySelector('[data-hint="terciaria"]');
+  secundaria.textContent = palabraActiva.etiquetaSecundaria || "";
+  terciaria.textContent = palabraActiva.etiquetaTerciaria || "";
+  secundaria.hidden = !palabraActiva.etiquetaSecundaria;
+  terciaria.hidden = !palabraActiva.etiquetaTerciaria;
+  secundaria.disabled = palabraActiva.secundariaRevelada;
+  terciaria.disabled = palabraActiva.terciariaRevelada;
 });
 document.getElementById("hintChoices").addEventListener("click", (evento) => {
   const boton = evento.target.closest("[data-hint]");
   if (!boton || !pistasDisponibles) return;
   const propiedad =
-    boton.dataset.hint === "club" ? "clubRevelado" : "posicionRevelada";
+    boton.dataset.hint === "secundaria"
+      ? "secundariaRevelada"
+      : "terciariaRevelada";
   if (palabraActiva[propiedad]) return;
   palabraActiva[propiedad] = true;
   pistasDisponibles--;
@@ -471,4 +636,26 @@ document.getElementById("retryGame").addEventListener("click", () => {
 document.getElementById("viewAnswers").addEventListener("click", () => {
   document.getElementById("defeatModal").hidden = true;
   document.body.style.overflow = "";
+});
+document.getElementById("replayGame").addEventListener("click", () => {
+  window.clearInterval(temporizador);
+  temporizador = null;
+  palabras = [];
+  palabraActiva = null;
+  letrasUsuario = new Map();
+  partidaTerminada = false;
+  modoSeleccionado = null;
+  tiempoSeleccionado = null;
+  document.getElementById("winModal").hidden = true;
+  document.getElementById("timer").hidden = true;
+  document.getElementById("crossword").innerHTML = "";
+  document.getElementById("clues").innerHTML = "";
+  document.getElementById("activeClue").innerHTML = "";
+  document.getElementById("status").textContent = "";
+  document.getElementById("startGame").disabled = true;
+  document
+    .querySelectorAll("[data-mode-choice], [data-time-choice]")
+    .forEach((boton) => boton.classList.remove("selected"));
+  document.getElementById("modeSelect").hidden = false;
+  document.body.style.overflow = "hidden";
 });
