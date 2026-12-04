@@ -318,18 +318,43 @@ function scoreRound(room) {
           ? value
           : "",
       );
-    const counts = values.reduce((map, value) => {
-      if (value) map[value] = (map[value] || 0) + 1;
-      return map;
-    }, {});
+    const counts = values.map((value) =>
+      value
+        ? values.filter((other) => equivalentAnswers(value, other)).length
+        : 0,
+    );
     players.forEach((id, index) => {
       const value = values[index];
-      const points = value ? (counts[value] === 1 ? 10 : 5) : 0;
+      const points = value ? (counts[index] === 1 ? 10 : 5) : 0;
       scores[id] += points;
       breakdown[id][category] = points;
     });
   });
   return { scores, breakdown };
+}
+
+function equivalentAnswers(first, second) {
+  if (first === second) return true;
+  if (Math.max(first.length, second.length) < 5) return false;
+  if (Math.abs(first.length - second.length) > 1) return false;
+  const sameLength = first.length === second.length;
+  const longer = first.length >= second.length ? first : second;
+  const shorter = first.length >= second.length ? second : first;
+  let differences = 0;
+  let longIndex = 0;
+  let shortIndex = 0;
+  while (longIndex < longer.length && shortIndex < shorter.length) {
+    if (longer[longIndex] === shorter[shortIndex]) {
+      longIndex++;
+      shortIndex++;
+      continue;
+    }
+    if (++differences > 1) return false;
+    longIndex++;
+    if (sameLength) shortIndex++;
+  }
+  if (longIndex < longer.length) differences++;
+  return differences <= 1;
 }
 
 async function finalizeRound() {
