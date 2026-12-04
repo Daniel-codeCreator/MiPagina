@@ -1,5 +1,4 @@
   const mezclar = (lista) => [...lista].sort(() => Math.random() - 0.5);
-const TIEMPO_CARGA_CRUCIGRAMA_MS = 3000;
 const TOTAL_PALABRAS = 10;
 const MINIMO_TRIVIA = 3;
 let palabras = [];
@@ -307,13 +306,13 @@ function cargarCrucigrama() {
   const botonNuevo = document.getElementById("newCrossword");
   pantalla.hidden = false;
   botonNuevo.disabled = true;
-  window.setTimeout(() => {
+  window.requestAnimationFrame(() => {
     const generado = generarCrucigrama();
     pantalla.hidden = true;
     botonNuevo.disabled = false;
     crucigramaCargando = false;
     if (generado) iniciarTemporizador();
-  }, TIEMPO_CARGA_CRUCIGRAMA_MS);
+  });
 }
 
 function celdasPalabra(palabra) {

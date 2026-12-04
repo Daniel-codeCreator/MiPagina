@@ -4,7 +4,6 @@ let errores = 0;
 // Ajustes rápidos de dificultad.
 const TIEMPO_LIMITE_SEGUNDOS = 180;
 const MAX_ERRORES = 5;
-const TIEMPO_CARGA_TABLERO_MS = 1500;
 let segundosRestantes = TIEMPO_LIMITE_SEGUNDOS;
 let temporizador;
 let indiceSugerencia = -1;
@@ -80,7 +79,7 @@ function iniciarTablero() {
   tableroCargando = true;
   document.getElementById("cargandoTablero").hidden = false;
   clearInterval(temporizador);
-  window.setTimeout(configurarTablero, TIEMPO_CARGA_TABLERO_MS);
+  window.requestAnimationFrame(configurarTablero);
 }
 
 function configurarTablero() {
