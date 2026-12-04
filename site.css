@@ -348,14 +348,16 @@ a.game-card:hover {
     linear-gradient(#ffffff15 1px, transparent 1px) 0 0 / 24px 24px,
     linear-gradient(145deg, #1c664d, #071d2c);
 }
+.game-card-basta {
+  background:
+    radial-gradient(circle at 78% 22%, #b8f238 0 4%, transparent 4.5%),
+    linear-gradient(145deg, #154d52, #071827);
+}
 .game-grid-games {
   grid-template-columns: repeat(6, 1fr);
 }
 .game-grid-games .game-card {
   grid-column: span 2;
-}
-.game-grid-games .game-card:nth-last-child(-n + 2) {
-  grid-column: span 3;
 }
 
 .site-loading {

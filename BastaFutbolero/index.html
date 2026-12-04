@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Basta Futbolero | Juego online</title>
+    <meta
+      name="description"
+      content="Juega Basta de fútbol o clásico con hasta cinco personas mediante un código de sala."
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=1" />
+    <link rel="stylesheet" href="../site.css?v=5" />
+    <script src="../site-loader.js?v=3" defer></script>
+  </head>
+  <body>
+    <a class="site-home" href="../index.html">Inicio</a>
+    <main>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">5 JUGADORES · 1 LETRA · TODO O NADA</p>
+          <h1>BASTA<br /><span>FUTBOLERO</span></h1>
+        </div>
+        <span id="connectionBadge" class="connection-badge">Conectando...</span>
+      </header>
+
+      <section id="setupScreen" class="screen setup-screen">
+        <div class="intro-card">
+          <p>PARTIDAS EN TIEMPO REAL</p>
+          <h2>¿Quién arma la sala?</h2>
+          <span
+            >Crea un código nuevo o entra con el código que te
+            compartieron.</span
+          >
+        </div>
+        <div class="setup-grid">
+          <form id="createForm" class="setup-card">
+            <b>01</b>
+            <h3>Crear sala</h3>
+            <label
+              >Tu nombre<input
+                id="createName"
+                maxlength="18"
+                autocomplete="nickname"
+                required
+            /></label>
+            <button type="submit" disabled>Crear código</button>
+          </form>
+          <form id="joinForm" class="setup-card">
+            <b>02</b>
+            <h3>Entrar a una sala</h3>
+            <label
+              >Tu nombre<input
+                id="joinName"
+                maxlength="18"
+                autocomplete="nickname"
+                required
+            /></label>
+            <label
+              >Código<input
+                id="roomCodeInput"
+                class="code-input"
+                maxlength="6"
+                autocomplete="off"
+                required
+            /></label>
+            <button type="submit" disabled>Unirme</button>
+          </form>
+        </div>
+        <p id="setupMessage" class="message" aria-live="polite"></p>
+      </section>
+
+      <section id="lobbyScreen" class="screen lobby-screen" hidden>
+        <div class="room-bar">
+          <div><span>CÓDIGO DE SALA</span><b id="roomCode">------</b></div>
+          <button id="copyCode" type="button">Copiar código</button>
+        </div>
+        <div class="lobby-grid">
+          <article class="players-card">
+            <div class="section-title">
+              <p>VESTUARIO</p>
+              <span id="playerCount">0 / 5</span>
+            </div>
+            <div id="playersList" class="players-list"></div>
+          </article>
+          <article class="settings-card">
+            <div class="section-title"><p>CONFIGURACIÓN</p></div>
+            <fieldset id="themeOptions">
+              <legend>Temática</legend>
+              <button data-theme="futbol" type="button">⚽ Fútbol</button>
+              <button data-theme="clasico" type="button">✏️ Clásico</button>
+            </fieldset>
+            <fieldset id="durationOptions">
+              <legend>Tiempo por ronda</legend>
+              <button data-duration="60" type="button">1:00</button>
+              <button data-duration="90" type="button">1:30</button>
+              <button data-duration="120" type="button">2:00</button>
+            </fieldset>
+            <button id="startRound" class="primary" type="button">
+              Empezar ronda
+            </button>
+            <small id="hostHelp"></small>
+          </article>
+        </div>
+        <button id="leaveLobby" class="leave-button" type="button">
+          Salir de la sala
+        </button>
+      </section>
+
+      <section id="gameScreen" class="screen game-screen" hidden>
+        <div class="round-top">
+          <div><span>RONDA</span><b id="roundNumber">1</b></div>
+          <div class="letter-card">
+            <span>LETRA</span><b id="roundLetter">A</b>
+          </div>
+          <div><span>TIEMPO</span><b id="roundTimer">01:30</b></div>
+        </div>
+        <div id="stopNotice" class="stop-notice" hidden>
+          ¡BASTA! Entrega tus respuestas antes de que termine la cuenta.
+        </div>
+        <form id="answersForm" class="answers-card"></form>
+        <div class="game-actions">
+          <button id="bastaButton" type="button">¡BASTA!</button>
+          <span id="submitState">Completa tus respuestas</span>
+          <button id="leaveGame" class="leave-button" type="button">
+            Salir
+          </button>
+        </div>
+      </section>
+
+      <section id="resultsScreen" class="screen results-screen" hidden>
+        <div class="results-heading">
+          <p>FINAL DE RONDA</p>
+          <h2>Marcador</h2>
+          <span
+            >10 puntos si es única · 5 si está repetida · 0 si está vacía</span
+          >
+        </div>
+        <div id="roundResults" class="round-results"></div>
+        <div id="leaderboard" class="leaderboard"></div>
+        <div class="results-actions">
+          <button id="nextRound" class="primary" type="button">
+            Jugar otra ronda
+          </button>
+          <button id="leaveResults" class="leave-button" type="button">
+            Salir de la sala
+          </button>
+        </div>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="logic/app.js?v=2"></script>
+  </body>
+</html>

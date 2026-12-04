@@ -1,0 +1,468 @@
+import { TEMATICAS, elegirLetra, normalizarRespuesta } from "./categories.js";
+import { crearServicioSalas } from "./room-service.js";
+
+const MAX_JUGADORES = 5;
+const CUENTA_BASTA_MS = 5000;
+const state = {
+  service: null,
+  online: false,
+  room: null,
+  code: "",
+  unsubscribe: null,
+  playerId:
+    sessionStorage.getItem("bastaPlayerId") ||
+    crypto.randomUUID().replaceAll("-", ""),
+  draft: {},
+  roundKey: "",
+  timer: null,
+  submitting: false,
+  starting: false,
+};
+sessionStorage.setItem("bastaPlayerId", state.playerId);
+
+const $ = (selector) => document.querySelector(selector);
+const screens = ["setupScreen", "lobbyScreen", "gameScreen", "resultsScreen"];
+
+function escapeHtml(value = "") {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function showScreen(id) {
+  screens.forEach((screen) => {
+    document.getElementById(screen).hidden = screen !== id;
+  });
+}
+
+function toast(message) {
+  const element = $("#toast");
+  element.textContent = message;
+  element.classList.add("show");
+  window.clearTimeout(toast.timeout);
+  toast.timeout = window.setTimeout(
+    () => element.classList.remove("show"),
+    2600,
+  );
+}
+
+function cleanName(value) {
+  return value.trim().replace(/\s+/g, " ").slice(0, 18);
+}
+
+function now() {
+  return state.service?.now?.() ?? Date.now();
+}
+
+function randomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from(
+    { length: 6 },
+    () => chars[Math.floor(Math.random() * chars.length)],
+  ).join("");
+}
+
+function currentPlayer(room = state.room) {
+  return room?.players?.[state.playerId];
+}
+
+function isHost(room = state.room) {
+  return room?.hostId === state.playerId;
+}
+
+async function createRoom(name) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const code = randomCode();
+    const room = {
+      code,
+      hostId: state.playerId,
+      status: "lobby",
+      theme: "futbol",
+      duration: 90,
+      round: 0,
+      letter: "",
+      players: {
+        [state.playerId]: { name, score: 0, joinedAt: now() },
+      },
+      answers: {},
+      createdAt: now(),
+    };
+    if (await state.service.create(code, room)) {
+      connectRoom(code);
+      return;
+    }
+  }
+  throw new Error("No se pudo generar un código. Inténtalo otra vez.");
+}
+
+async function joinRoom(code, name) {
+  const normalizedCode = code.trim().toUpperCase();
+  const existing = await state.service.get(normalizedCode);
+  if (!existing) throw new Error("La sala no existe.");
+  if (existing.status !== "lobby") throw new Error("La partida ya comenzó.");
+  if (
+    !existing.players?.[state.playerId] &&
+    Object.keys(existing.players || {}).length >= MAX_JUGADORES
+  )
+    throw new Error("La sala ya tiene cinco jugadores.");
+  const joined = await state.service.mutate(normalizedCode, (room) => {
+    if (!room || room.status !== "lobby") return room;
+    if (room.players?.[state.playerId]) return room;
+    if (Object.keys(room.players || {}).length >= MAX_JUGADORES) return room;
+    room.players ||= {};
+    room.players[state.playerId] = { name, score: 0, joinedAt: now() };
+    return room;
+  });
+  if (!joined?.players?.[state.playerId])
+    throw new Error("No fue posible entrar. La sala pudo llenarse o comenzar.");
+  connectRoom(normalizedCode);
+}
+
+function connectRoom(code) {
+  state.unsubscribe?.();
+  state.code = code;
+  state.unsubscribe = state.service.subscribe(code, syncRoom);
+}
+
+function syncRoom(room) {
+  if (!room) {
+    if (state.code) toast("La sala fue cerrada.");
+    resetToSetup();
+    return;
+  }
+  state.room = room;
+  if (room.status === "lobby") renderLobby();
+  if (room.status === "playing") renderGame();
+  if (room.status === "results") renderResults();
+}
+
+function renderLobby() {
+  stopTimer();
+  showScreen("lobbyScreen");
+  $("#roomCode").textContent = state.room.code;
+  const players = Object.entries(state.room.players || {}).sort(
+    ([, a], [, b]) => a.joinedAt - b.joinedAt,
+  );
+  $("#playerCount").textContent = `${players.length} / ${MAX_JUGADORES}`;
+  $("#playersList").innerHTML = players
+    .map(
+      ([id, player]) =>
+        `<div class="player-row"><i></i><span>${escapeHtml(player.name)}</span><small>${id === state.room.hostId ? "ANFITRIÓN" : "LISTO"}</small></div>`,
+    )
+    .join("");
+  document.querySelectorAll("[data-theme]").forEach((button) => {
+    button.classList.toggle(
+      "selected",
+      button.dataset.theme === state.room.theme,
+    );
+  });
+  document.querySelectorAll("[data-duration]").forEach((button) => {
+    button.classList.toggle(
+      "selected",
+      Number(button.dataset.duration) === state.room.duration,
+    );
+  });
+  const host = isHost();
+  $("#themeOptions").disabled = !host;
+  $("#durationOptions").disabled = !host;
+  $("#startRound").hidden = !host;
+  $("#startRound").disabled = players.length < 2;
+  $("#hostHelp").textContent = host
+    ? players.length < 2
+      ? "Necesitas al menos dos jugadores para empezar."
+      : "Todos están listos. Puedes iniciar la ronda."
+    : "El anfitrión elegirá la temática y comenzará la ronda.";
+}
+
+async function updateSetting(key, value) {
+  await state.service.mutate(state.code, (room) => {
+    if (!room || room.hostId !== state.playerId || room.status !== "lobby")
+      return room;
+    room[key] = value;
+    return room;
+  });
+}
+
+async function startRound() {
+  if (state.starting) return;
+  state.starting = true;
+  try {
+    await state.service.mutate(state.code, (room) => {
+      if (!room || room.hostId !== state.playerId) return room;
+      if (room.status !== "lobby" && room.status !== "results") return room;
+      if (Object.keys(room.players || {}).length < 2) return room;
+      room.status = "playing";
+      room.round = (room.round || 0) + 1;
+      room.letter = elegirLetra(room.letter);
+      room.startedAt = now();
+      room.endsAt = room.startedAt + room.duration * 1000;
+      room.stopAt = null;
+      room.stoppedBy = null;
+      room.answers = {};
+      room.roundResults = null;
+      return room;
+    });
+  } finally {
+    state.starting = false;
+  }
+}
+
+function renderGame() {
+  showScreen("gameScreen");
+  $("#roundNumber").textContent = state.room.round;
+  $("#roundLetter").textContent = state.room.letter;
+  $("#stopNotice").hidden = !state.room.stopAt;
+  const key = `${state.code}-${state.room.round}`;
+  if (state.roundKey !== key) {
+    state.roundKey = key;
+    state.draft = {};
+    state.submitting = false;
+    const categories = TEMATICAS[state.room.theme].categorias;
+    $("#answersForm").innerHTML = categories
+      .map(
+        (category) =>
+          `<label class="answer-field"><span>${escapeHtml(category)}</span><input data-answer="${escapeHtml(category)}" autocomplete="off" maxlength="40" placeholder="Empieza con ${state.room.letter}" /><b>${state.room.letter}</b></label>`,
+      )
+      .join("");
+    $("#answersForm input")?.focus();
+  }
+  const submitted = Boolean(state.room.answers?.[state.playerId]);
+  $("#bastaButton").disabled = submitted;
+  document
+    .querySelectorAll("[data-answer]")
+    .forEach((input) => (input.disabled = submitted));
+  $("#submitState").textContent = submitted
+    ? "Respuestas entregadas. Esperando al resto..."
+    : "Completa tus respuestas y pulsa BASTA";
+  startTimer();
+}
+
+function deadline(room = state.room) {
+  return Math.min(room.endsAt, room.stopAt || Number.POSITIVE_INFINITY);
+}
+
+function startTimer() {
+  if (state.timer) return;
+  const tick = async () => {
+    if (state.room?.status !== "playing") return stopTimer();
+    const remaining = Math.max(0, deadline() - now());
+    const seconds = Math.ceil(remaining / 1000);
+    $("#roundTimer").textContent =
+      `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    if (remaining <= 0 && !state.submitting) {
+      state.submitting = true;
+      await submitAnswers(false);
+      window.setTimeout(finalizeRound, 900);
+    }
+  };
+  tick();
+  state.timer = window.setInterval(tick, 250);
+}
+
+function stopTimer() {
+  window.clearInterval(state.timer);
+  state.timer = null;
+}
+
+async function submitAnswers(callBasta) {
+  document.querySelectorAll("[data-answer]").forEach((input) => {
+    state.draft[input.dataset.answer] = input.value.trim();
+  });
+  await state.service.mutate(state.code, (room) => {
+    if (!room || room.status !== "playing") return room;
+    room.answers ||= {};
+    room.answers[state.playerId] ||= {
+      values: state.draft,
+      submittedAt: now(),
+    };
+    if (callBasta && !room.stopAt) {
+      room.stopAt = now() + CUENTA_BASTA_MS;
+      room.stoppedBy = state.playerId;
+    }
+    return room;
+  });
+}
+
+async function callBasta() {
+  if (state.submitting) return;
+  state.submitting = true;
+  await submitAnswers(true);
+  toast("¡BASTA! Todos tienen cinco segundos.");
+  window.setTimeout(finalizeRound, CUENTA_BASTA_MS + 1000);
+}
+
+function scoreRound(room) {
+  const categories = TEMATICAS[room.theme].categorias;
+  const players = Object.keys(room.players || {});
+  const scores = Object.fromEntries(players.map((id) => [id, 0]));
+  const breakdown = Object.fromEntries(players.map((id) => [id, {}]));
+  categories.forEach((category) => {
+    const values = players
+      .map((id) => normalizarRespuesta(room.answers?.[id]?.values?.[category]))
+      .map((value) => (value.startsWith(room.letter) ? value : ""));
+    const counts = values.reduce((map, value) => {
+      if (value) map[value] = (map[value] || 0) + 1;
+      return map;
+    }, {});
+    players.forEach((id, index) => {
+      const value = values[index];
+      const points = value ? (counts[value] === 1 ? 10 : 5) : 0;
+      scores[id] += points;
+      breakdown[id][category] = points;
+    });
+  });
+  return { scores, breakdown };
+}
+
+async function finalizeRound() {
+  await state.service.mutate(state.code, (room) => {
+    if (!room || room.status !== "playing" || now() < deadline(room))
+      return room;
+    const { scores, breakdown } = scoreRound(room);
+    Object.entries(scores).forEach(([id, score]) => {
+      if (room.players[id]) room.players[id].score += score;
+    });
+    room.roundResults = { scores, breakdown, answers: room.answers || {} };
+    room.status = "results";
+    return room;
+  });
+}
+
+function renderResults() {
+  stopTimer();
+  showScreen("resultsScreen");
+  const categories = TEMATICAS[state.room.theme].categorias;
+  const players = Object.entries(state.room.players || {});
+  $("#roundResults").innerHTML = categories
+    .map(
+      (category) =>
+        `<section class="result-category"><h3>${escapeHtml(category)}</h3>${players
+          .map(([id, player]) => {
+            const value =
+              state.room.roundResults?.answers?.[id]?.values?.[category] || "—";
+            const points =
+              state.room.roundResults?.breakdown?.[id]?.[category] || 0;
+            return `<div class="result-row"><b>${escapeHtml(player.name)}</b><span>${escapeHtml(value)}</span><b>+${points}</b></div>`;
+          })
+          .join("")}</section>`,
+    )
+    .join("");
+  const ranking = players.sort(([, a], [, b]) => b.score - a.score);
+  $("#leaderboard").innerHTML = ranking
+    .map(
+      ([, player], index) =>
+        `<div class="leader-row"><i>${index + 1}</i><span>${escapeHtml(player.name)}</span><b>${player.score} pts</b></div>`,
+    )
+    .join("");
+  $("#nextRound").hidden = !isHost();
+  $("#nextRound").textContent = isHost()
+    ? "Jugar otra ronda"
+    : "Esperando al anfitrión";
+}
+
+async function leaveRoom() {
+  if (!state.code) return resetToSetup();
+  const code = state.code;
+  await state.service.mutate(code, (room) => {
+    if (!room?.players?.[state.playerId]) return room;
+    delete room.players[state.playerId];
+    const remaining = Object.keys(room.players);
+    if (!remaining.length) return null;
+    if (room.hostId === state.playerId) room.hostId = remaining[0];
+    return room;
+  });
+  resetToSetup();
+}
+
+function resetToSetup() {
+  stopTimer();
+  state.unsubscribe?.();
+  state.unsubscribe = null;
+  state.room = null;
+  state.code = "";
+  state.roundKey = "";
+  state.draft = {};
+  state.submitting = false;
+  state.starting = false;
+  showScreen("setupScreen");
+}
+
+$("#createForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = cleanName($("#createName").value);
+  if (!name) return;
+  try {
+    $("#setupMessage").textContent = "Creando sala...";
+    await createRoom(name);
+    $("#setupMessage").textContent = "";
+  } catch (error) {
+    $("#setupMessage").textContent = error.message;
+  }
+});
+
+$("#joinForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = cleanName($("#joinName").value);
+  if (!name) {
+    $("#setupMessage").textContent = "Escribe un nombre válido.";
+    return;
+  }
+  try {
+    $("#setupMessage").textContent = "Entrando a la sala...";
+    await joinRoom($("#roomCodeInput").value, name);
+    $("#setupMessage").textContent = "";
+  } catch (error) {
+    $("#setupMessage").textContent = error.message;
+  }
+});
+
+$("#roomCodeInput").addEventListener("input", (event) => {
+  event.target.value = event.target.value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+});
+$("#copyCode").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(state.code);
+    toast("Código copiado.");
+  } catch {
+    toast(`Código de sala: ${state.code}`);
+  }
+});
+$("#themeOptions").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-theme]");
+  if (button) updateSetting("theme", button.dataset.theme);
+});
+$("#durationOptions").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-duration]");
+  if (button) updateSetting("duration", Number(button.dataset.duration));
+});
+$("#startRound").addEventListener("click", startRound);
+$("#answersForm").addEventListener("input", (event) => {
+  const input = event.target.closest("[data-answer]");
+  if (input) state.draft[input.dataset.answer] = input.value;
+});
+$("#bastaButton").addEventListener("click", callBasta);
+$("#nextRound").addEventListener("click", startRound);
+$("#leaveLobby").addEventListener("click", leaveRoom);
+$("#leaveGame").addEventListener("click", leaveRoom);
+$("#leaveResults").addEventListener("click", leaveRoom);
+
+try {
+  const connection = await crearServicioSalas();
+  state.service = connection.service;
+  state.online = connection.online;
+  document
+    .querySelectorAll("#createForm button, #joinForm button")
+    .forEach((button) => (button.disabled = false));
+  $("#connectionBadge").textContent = connection.online
+    ? "ONLINE · FIREBASE"
+    : "MODO LOCAL · CONFIGURA FIREBASE";
+  $("#connectionBadge").classList.toggle("online", connection.online);
+} catch (error) {
+  $("#setupMessage").textContent = `No se pudo conectar: ${error.message}`;
+  $("#connectionBadge").textContent = "SIN CONEXIÓN";
+}
