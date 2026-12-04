@@ -9,7 +9,7 @@
       content="Juega Basta de fútbol o clásico con hasta cinco personas mediante un código de sala."
     />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=1" />
+    <link rel="stylesheet" href="styles.css?v=2" />
     <link rel="stylesheet" href="../site.css?v=5" />
     <script src="../site-loader.js?v=3" defer></script>
   </head>
@@ -128,12 +128,30 @@
         </div>
       </section>
 
+      <section id="reviewScreen" class="screen review-screen" hidden>
+        <div class="review-heading">
+          <p>REVISIÓN DE RESPUESTAS</p>
+          <h2>¿Cuenta o no cuenta?</h2>
+          <span id="reviewHelp"></span>
+        </div>
+        <div id="reviewBoard" class="review-board"></div>
+        <div class="review-actions">
+          <button id="confirmReview" class="primary" type="button">
+            Confirmar y puntuar
+          </button>
+          <button id="leaveReview" class="leave-button" type="button">
+            Salir de la sala
+          </button>
+        </div>
+      </section>
+
       <section id="resultsScreen" class="screen results-screen" hidden>
         <div class="results-heading">
           <p>FINAL DE RONDA</p>
           <h2>Marcador</h2>
           <span
-            >10 puntos si es única · 5 si está repetida · 0 si está vacía</span
+            >10 si es única · 5 si está repetida · 0 si es inválida o está
+            vacía</span
           >
         </div>
         <div id="roundResults" class="round-results"></div>
@@ -149,6 +167,6 @@
       </section>
     </main>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="logic/app.js?v=2"></script>
+    <script type="module" src="logic/app.js?v=3"></script>
   </body>
 </html>

@@ -17,11 +17,18 @@ const state = {
   timer: null,
   submitting: false,
   starting: false,
+  confirmingReview: false,
 };
 sessionStorage.setItem("bastaPlayerId", state.playerId);
 
 const $ = (selector) => document.querySelector(selector);
-const screens = ["setupScreen", "lobbyScreen", "gameScreen", "resultsScreen"];
+const screens = [
+  "setupScreen",
+  "lobbyScreen",
+  "gameScreen",
+  "reviewScreen",
+  "resultsScreen",
+];
 
 function escapeHtml(value = "") {
   return String(value)
@@ -136,6 +143,7 @@ function syncRoom(room) {
   state.room = room;
   if (room.status === "lobby") renderLobby();
   if (room.status === "playing") renderGame();
+  if (room.status === "review") renderReview();
   if (room.status === "results") renderResults();
 }
 
@@ -202,6 +210,7 @@ async function startRound() {
       room.stopAt = null;
       room.stoppedBy = null;
       room.answers = {};
+      room.validations = null;
       room.roundResults = null;
       return room;
     });
@@ -221,6 +230,7 @@ function renderGame() {
     state.draft = {};
     state.submitting = false;
     const categories = TEMATICAS[state.room.theme].categorias;
+    $("#answersForm").style.setProperty("--category-count", categories.length);
     $("#answersForm").innerHTML = categories
       .map(
         (category) =>
@@ -302,7 +312,12 @@ function scoreRound(room) {
   categories.forEach((category) => {
     const values = players
       .map((id) => normalizarRespuesta(room.answers?.[id]?.values?.[category]))
-      .map((value) => (value.startsWith(room.letter) ? value : ""));
+      .map((value, index) =>
+        value.startsWith(room.letter) &&
+        room.validations?.[players[index]]?.[category] === true
+          ? value
+          : "",
+      );
     const counts = values.reduce((map, value) => {
       if (value) map[value] = (map[value] || 0) + 1;
       return map;
@@ -321,14 +336,130 @@ async function finalizeRound() {
   await state.service.mutate(state.code, (room) => {
     if (!room || room.status !== "playing" || now() < deadline(room))
       return room;
-    const { scores, breakdown } = scoreRound(room);
-    Object.entries(scores).forEach(([id, score]) => {
-      if (room.players[id]) room.players[id].score += score;
-    });
-    room.roundResults = { scores, breakdown, answers: room.answers || {} };
-    room.status = "results";
+    const categories = TEMATICAS[room.theme].categorias;
+    room.validations = Object.fromEntries(
+      Object.keys(room.players || {}).map((id) => [
+        id,
+        Object.fromEntries(
+          categories.map((category) => {
+            const value = normalizarRespuesta(
+              room.answers?.[id]?.values?.[category],
+            );
+            return [
+              category,
+              value && value.startsWith(room.letter) ? "pending" : false,
+            ];
+          }),
+        ),
+      ]),
+    );
+    room.status = "review";
     return room;
   });
+}
+
+function renderReview() {
+  stopTimer();
+  showScreen("reviewScreen");
+  const categories = TEMATICAS[state.room.theme].categorias;
+  const players = Object.entries(state.room.players || {});
+  const host = isHost();
+  const pending = players.reduce(
+    (total, [id]) =>
+      total +
+      categories.filter(
+        (category) => state.room.validations?.[id]?.[category] === "pending",
+      ).length,
+    0,
+  );
+  $("#reviewHelp").textContent = host
+    ? pending
+      ? `Quedan ${pending} respuestas por revisar.`
+      : "Todo revisado. Ya puedes confirmar la puntuación."
+    : "El anfitrión está comprobando las respuestas.";
+  $("#confirmReview").hidden = !host;
+  $("#confirmReview").disabled = state.confirmingReview || pending > 0;
+  $("#reviewBoard").style.setProperty("--review-columns", categories.length);
+  $("#reviewBoard").innerHTML = `
+    <div class="review-table">
+      <b class="review-corner">JUGADOR</b>
+      ${categories.map((category) => `<b class="review-category">${escapeHtml(category)}</b>`).join("")}
+      ${players
+        .map(
+          ([id, player]) => `
+            <b class="review-player">${escapeHtml(player.name)}</b>
+            ${categories
+              .map((category, categoryIndex) => {
+                const value =
+                  state.room.answers?.[id]?.values?.[category]?.trim() || "—";
+                const eligible = normalizarRespuesta(value).startsWith(
+                  state.room.letter,
+                );
+                const decision = state.room.validations?.[id]?.[category];
+                const status =
+                  decision === "pending"
+                    ? "pending"
+                    : decision
+                      ? "valid"
+                      : "invalid";
+                return `<div class="review-answer ${status}"><span>${escapeHtml(value)}</span>${
+                  host && eligible
+                    ? `<div class="review-decisions"><button type="button" data-review-player="${id}" data-review-category="${categoryIndex}" data-review-value="true" class="${decision === true ? "selected valid" : ""}">Válida</button><button type="button" data-review-player="${id}" data-review-category="${categoryIndex}" data-review-value="false" class="${decision === false ? "selected invalid" : ""}">Inválida</button></div>`
+                    : `<small>${status === "pending" ? "PENDIENTE" : status === "valid" ? "VÁLIDA" : "INVÁLIDA"}</small>`
+                }</div>`;
+              })
+              .join("")}`,
+        )
+        .join("")}
+    </div>`;
+}
+
+async function setValidation(playerId, categoryIndex, valid) {
+  const category = TEMATICAS[state.room.theme].categorias[categoryIndex];
+  if (!category) return;
+  await state.service.mutate(state.code, (room) => {
+    if (!room || room.status !== "review" || room.hostId !== state.playerId)
+      return room;
+    const value = normalizarRespuesta(
+      room.answers?.[playerId]?.values?.[category],
+    );
+    if (!value.startsWith(room.letter)) return room;
+    room.validations[playerId][category] = valid;
+    return room;
+  });
+}
+
+async function confirmReview() {
+  if (state.confirmingReview) return;
+  state.confirmingReview = true;
+  $("#confirmReview").disabled = true;
+  try {
+    await state.service.mutate(state.code, (room) => {
+      if (!room || room.status !== "review" || room.hostId !== state.playerId)
+        return room;
+      const categories = TEMATICAS[room.theme].categorias;
+      const hasPending = Object.keys(room.players || {}).some((id) =>
+        categories.some(
+          (category) => room.validations?.[id]?.[category] === "pending",
+        ),
+      );
+      if (hasPending) return room;
+      const { scores, breakdown } = scoreRound(room);
+      Object.entries(scores).forEach(([id, score]) => {
+        if (room.players[id]) room.players[id].score += score;
+      });
+      room.roundResults = {
+        scores,
+        breakdown,
+        answers: room.answers || {},
+        validations: room.validations || {},
+      };
+      room.status = "results";
+      return room;
+    });
+  } finally {
+    state.confirmingReview = false;
+  }
 }
 
 function renderResults() {
@@ -345,7 +476,10 @@ function renderResults() {
               state.room.roundResults?.answers?.[id]?.values?.[category] || "—";
             const points =
               state.room.roundResults?.breakdown?.[id]?.[category] || 0;
-            return `<div class="result-row"><b>${escapeHtml(player.name)}</b><span>${escapeHtml(value)}</span><b>+${points}</b></div>`;
+            const valid = Boolean(
+              state.room.roundResults?.validations?.[id]?.[category],
+            );
+            return `<div class="result-row"><b>${escapeHtml(player.name)}</b><span>${escapeHtml(value)}</span><b class="${valid ? "" : "invalid-result"}">${valid ? `+${points}` : "INVÁLIDA"}</b></div>`;
           })
           .join("")}</section>`,
     )
@@ -387,6 +521,7 @@ function resetToSetup() {
   state.draft = {};
   state.submitting = false;
   state.starting = false;
+  state.confirmingReview = false;
   showScreen("setupScreen");
 }
 
@@ -446,9 +581,20 @@ $("#answersForm").addEventListener("input", (event) => {
   if (input) state.draft[input.dataset.answer] = input.value;
 });
 $("#bastaButton").addEventListener("click", callBasta);
+$("#reviewBoard").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-review-value]");
+  if (button)
+    setValidation(
+      button.dataset.reviewPlayer,
+      Number(button.dataset.reviewCategory),
+      button.dataset.reviewValue === "true",
+    );
+});
+$("#confirmReview").addEventListener("click", confirmReview);
 $("#nextRound").addEventListener("click", startRound);
 $("#leaveLobby").addEventListener("click", leaveRoom);
 $("#leaveGame").addEventListener("click", leaveRoom);
+$("#leaveReview").addEventListener("click", leaveRoom);
 $("#leaveResults").addEventListener("click", leaveRoom);
 
 try {
