@@ -222,11 +222,20 @@ function iniciarJuego() {
   crearTeclado();
 }
 
-function seleccionarModo(modo) {
+async function iniciarConCarga() {
+  $("#resultModal").hidden = true;
+  await window.mostrarPantallaCarga({
+    titulo: "MUNDO11",
+    mensaje: "Eligiendo futbolista...",
+  });
+  iniciarJuego();
+}
+
+async function seleccionarModo(modo) {
   state.modo = modo;
   $("#modeSelect").hidden = true;
+  await iniciarConCarga();
   $("#gameShell").hidden = false;
-  iniciarJuego();
 }
 
 function volverAModos() {
@@ -252,9 +261,9 @@ document.addEventListener("keydown", (event) => {
     if (letra.length === 1) manejarTecla(letra);
   }
 });
-$("#newGame").addEventListener("click", iniciarJuego);
+$("#newGame").addEventListener("click", iniciarConCarga);
 $("#changeMode").addEventListener("click", volverAModos);
-$("#playAgain").addEventListener("click", iniciarJuego);
+$("#playAgain").addEventListener("click", iniciarConCarga);
 document
   .querySelectorAll("[data-mode]")
   .forEach((button) =>

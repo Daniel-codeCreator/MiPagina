@@ -294,7 +294,7 @@ function iniciarTemporizador() {
   }, 1000);
 }
 
-function cargarCrucigrama() {
+async function cargarCrucigrama() {
   if (crucigramaCargando) return;
   crucigramaCargando = true;
   window.clearInterval(temporizador);
@@ -302,17 +302,16 @@ function cargarCrucigrama() {
   document.getElementById("defeatModal").hidden = true;
   document.getElementById("winModal").hidden = true;
   document.body.style.overflow = "";
-  const pantalla = document.getElementById("loading");
   const botonNuevo = document.getElementById("newCrossword");
-  pantalla.hidden = false;
   botonNuevo.disabled = true;
-  window.requestAnimationFrame(() => {
-    const generado = generarCrucigrama();
-    pantalla.hidden = true;
-    botonNuevo.disabled = false;
-    crucigramaCargando = false;
-    if (generado) iniciarTemporizador();
+  await window.mostrarPantallaCarga({
+    titulo: "PREPARANDO EL RETO",
+    mensaje: "Creando crucigrama...",
   });
+  const generado = generarCrucigrama();
+  botonNuevo.disabled = false;
+  crucigramaCargando = false;
+  if (generado) iniciarTemporizador();
 }
 
 function celdasPalabra(palabra) {
