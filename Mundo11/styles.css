@@ -349,12 +349,25 @@ h1 span {
   min-width: 0;
   min-height: 48px;
   padding: 4px;
-  color: var(--ink);
+  color: #071827;
   border: 0;
   border-radius: 6px;
-  background: #536775;
+  background: #f5f8fb;
   font-size: 0.82rem;
   font-weight: 900;
+}
+
+.key.absent {
+  color: #9babb6;
+  background: #283d4b !important;
+}
+
+.key.present {
+  color: #251c00;
+}
+
+.key.exact {
+  color: #fff;
 }
 
 .key.wide {
