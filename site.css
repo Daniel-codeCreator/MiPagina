@@ -353,11 +353,20 @@ a.game-card:hover {
     radial-gradient(circle at 78% 22%, #b8f238 0 4%, transparent 4.5%),
     linear-gradient(145deg, #154d52, #071827);
 }
+.game-card-mundo11 {
+  background:
+    linear-gradient(90deg, transparent 49%, #ffffff10 50%, transparent 51%) 0
+      0 / 42px 42px,
+    linear-gradient(145deg, #9b7200, #082333 62%);
+}
 .game-grid-games {
   grid-template-columns: repeat(6, 1fr);
 }
 .game-grid-games .game-card {
   grid-column: span 2;
+}
+.game-grid-games .game-card-mundo11 {
+  grid-column: 3 / span 2;
 }
 
 .site-loading {

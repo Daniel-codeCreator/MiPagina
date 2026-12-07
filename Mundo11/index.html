@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mundo11 | Adivina al jugador</title>
+    <meta
+      name="description"
+      content="Adivina el apellido del futbolista en seis intentos con un tablero estilo Wordle."
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="../site.css?v=6" />
+    <script src="../site-loader.js?v=5" defer></script>
+  </head>
+  <body>
+    <a class="site-home" href="../index.html">Inicio</a>
+    <section id="modeSelect" class="mode-select" aria-labelledby="modeTitle">
+      <div class="mode-card">
+        <p>ANTES DE SALTAR A LA CANCHA</p>
+        <h2 id="modeTitle">Elige el modo</h2>
+        <span>Decide qué apellidos contará el tablero como intento.</span>
+        <div class="mode-options">
+          <button type="button" data-mode="facil">
+            <b>Fácil</b>
+            <small
+              >Acepta cualquier combinación con la longitud correcta.</small
+            >
+          </button>
+          <button type="button" data-mode="dificil">
+            <b>Difícil</b>
+            <small>Solo acepta apellidos incluidos en la lista.</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main id="gameShell" class="game-shell" hidden>
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">UN JUGADOR · SEIS INTENTOS</p>
+          <h1>MUNDO<span>11</span></h1>
+        </div>
+        <div class="stats" aria-label="Estadísticas">
+          <span>RACHA <b id="streak">0</b></span>
+          <span>VICTORIAS <b id="wins">0</b></span>
+        </div>
+      </header>
+
+      <section class="wordle-card" aria-labelledby="gameTitle">
+        <div class="round-heading">
+          <div>
+            <p>APELLIDOS DE FUTBOLISTAS</p>
+            <h2 id="gameTitle">¿Quién es?</h2>
+          </div>
+          <div class="round-actions">
+            <span id="modeBadge"></span>
+            <button id="newGame" type="button">Nuevo jugador</button>
+            <button id="changeMode" type="button">Cambiar modo</button>
+          </div>
+        </div>
+
+        <p class="rules">
+          <i class="sample exact">A</i> posición correcta
+          <i class="sample present">R</i> está en otra posición
+          <i class="sample absent">X</i> no aparece
+        </p>
+
+        <div id="board" class="board" aria-label="Tablero de intentos"></div>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+        <div id="keyboard" class="keyboard" aria-label="Teclado virtual"></div>
+      </section>
+    </main>
+
+    <section
+      id="resultModal"
+      class="result-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resultTitle"
+      hidden
+    >
+      <div class="result-card">
+        <p id="resultLabel">PARTIDA TERMINADA</p>
+        <h2 id="resultTitle"></h2>
+        <span>El jugador era</span>
+        <b id="answerName"></b>
+        <button id="playAgain" type="button">Jugar otra vez</button>
+      </div>
+    </section>
+
+    <script type="module" src="logic/app.js?v=2"></script>
+  </body>
+</html>
