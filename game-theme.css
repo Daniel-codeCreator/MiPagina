@@ -1,0 +1,406 @@
+/* Shared theme control */
+.game-theme-toggle {
+  position: fixed;
+  z-index: 9999;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 11px;
+  color: #dce7eb;
+  border: 1px solid #ffffff3d;
+  border-radius: 999px;
+  background: #07142ceb;
+  box-shadow: 0 5px 20px #0004;
+  font: 800 0.68rem Arial, sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.game-theme-toggle i {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  background: #dce7eb;
+  border-radius: 50%;
+  box-shadow: inset -5px -2px 0 #788795;
+}
+
+.game-theme-toggle:hover,
+.game-theme-toggle:focus-visible {
+  color: #fff;
+  border-color: #f5ca52;
+  outline: none;
+}
+
+html[data-portal-theme="light"] .game-theme-toggle {
+  color: #263b40;
+  border-color: #193b4538;
+  background: #ffffffeb;
+  box-shadow: 0 5px 20px #24434b24;
+}
+
+html[data-portal-theme="light"] .game-theme-toggle i {
+  background: #ffb300;
+  box-shadow: 0 0 9px #ffb30066;
+}
+
+/* AdivinaJugador */
+html[data-game="AdivinaJugador"][data-portal-theme="light"] {
+  --bg: #edf4f2;
+  --surface: #ffffff;
+  --surface2: #e3ece9;
+  --border: #bdcfca;
+  --text: #14272b;
+  --muted: #5d706f;
+  --green-bg: #ccebd6;
+  --green-light: #126832;
+  --amber-bg: #f5e5b8;
+  --amber-light: #805600;
+  --red-bg: #f6d5d3;
+  --red-light: #b52b25;
+  --accent: #087da0;
+}
+
+html[data-game="AdivinaJugador"][data-portal-theme="light"] body {
+  background: radial-gradient(circle at 50% -10%, #b8e7df, transparent 45%), var(--bg);
+}
+
+html[data-game="AdivinaJugador"][data-portal-theme="light"] header h1 {
+  color: var(--text);
+}
+
+html[data-game="AdivinaJugador"][data-portal-theme="light"] .table-wrap {
+  background: #ffffffd9;
+  box-shadow: 0 18px 48px #2649451c;
+}
+
+/* BastaFutbolero */
+html[data-game="BastaFutbolero"][data-portal-theme="light"] {
+  --navy: #eaf3f0;
+  --panel: #ffffff;
+  --line: #b9ccc7;
+  --ink: #10282b;
+  --muted: #607471;
+  --lime: #5b8f00;
+  --cyan: #007f9c;
+  --orange: #c5482d;
+}
+
+html[data-game="BastaFutbolero"][data-portal-theme="light"] body {
+  background: radial-gradient(circle at 85% 12%, #20c9e826, transparent 28%), var(--navy);
+}
+
+html[data-game="BastaFutbolero"][data-portal-theme="light"] body::before {
+  background-image: linear-gradient(#0b38350c 1px, transparent 1px), linear-gradient(90deg, #0b38350c 1px, transparent 1px);
+}
+
+html[data-game="BastaFutbolero"][data-portal-theme="light"] :is(.screen, .setup-card, .players-card, .settings-card, .player-row, .round-top > div, .answer-field, .result-row, .leader-row) {
+  background: #ffffffed;
+  box-shadow: 0 18px 50px #2649451a;
+}
+
+html[data-game="BastaFutbolero"][data-portal-theme="light"] :is(input, fieldset button, .review-decisions button) {
+  color: var(--ink);
+  border-color: var(--line);
+  background: #f4f8f7;
+}
+
+html[data-game="BastaFutbolero"][data-portal-theme="light"] .connection-badge {
+  background: #fff;
+}
+
+/* ChampionsLeague: its original palette remains the light theme. */
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] {
+  --paper: #07111f;
+  --ink: #edf4ff;
+  --muted: #9aabc2;
+  --line: #2a405c;
+  color-scheme: dark;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] body {
+  background: radial-gradient(circle at 80% 0, #143d8840, transparent 32%), var(--paper);
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.tab, .panel, .match, .tie, .mode-tab, .jornada-nav, .mode-note, table) {
+  color: var(--ink);
+  border-color: var(--line);
+  background: #0d1c2f;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.match.done, .ai-progress, .favorite-team, .bracket-board .tie) {
+  background: #11243a;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.result-entry input, .tie select, .leg-scores input, .favorite-team select, .match-controls select, .match-controls input) {
+  color: var(--ink);
+  border-color: #3a5270;
+  background: #071525;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.legend-direct, #standingsBody tr.direct) {
+  background: #12412f;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.legend-playoff, #standingsBody tr.playoff) {
+  background: #403816;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.legend-out, #standingsBody tr.out) {
+  background: #34202a;
+}
+
+/* CruciFUT */
+html[data-game="CruciFUT"][data-portal-theme="light"] {
+  --bg: #eaf3f0;
+  --panel: #ffffff;
+  --line: #a9c8c5;
+  --green: #168152;
+  --gold: #9b6a00;
+  --ink: #102b31;
+}
+
+html[data-game="CruciFUT"][data-portal-theme="light"] body {
+  background: radial-gradient(circle at 80% 10%, #70c9bd4d, transparent 30%), var(--bg);
+}
+
+html[data-game="CruciFUT"][data-portal-theme="light"] :is(.game-timer, .game, .active-clue, .board-legend, .hint-controls) {
+  color: var(--ink);
+  background: #ffffffdf;
+}
+
+html[data-game="CruciFUT"][data-portal-theme="light"] .mode-select {
+  background: #eaf3f0ed;
+}
+
+html[data-game="CruciFUT"][data-portal-theme="light"] :is(.mode-card, .mode-options button, .time-options button, .square, .clue, .hint-choices button) {
+  color: var(--ink);
+  background: #fff;
+}
+
+html[data-game="CruciFUT"][data-portal-theme="light"] header small {
+  color: #60777b;
+}
+
+/* Futbol11 */
+html[data-game="Futbol11"][data-portal-theme="light"] body {
+  color: #132c35;
+  background: radial-gradient(circle at 50% -20%, #6ec7d766, transparent 42%), #edf5f3;
+}
+
+html[data-game="Futbol11"][data-portal-theme="light"] header {
+  border-color: #afd0d2;
+  background: linear-gradient(180deg, #ffffffdb, transparent);
+}
+
+html[data-game="Futbol11"][data-portal-theme="light"] h1 {
+  color: #102b35;
+}
+
+html[data-game="Futbol11"][data-portal-theme="light"] :is(#panel, #suggestions, .modal-content, .boton-modo, .tarjeta-escudo, .banco) {
+  color: #132c35;
+  border-color: #afd0d2;
+  background: #ffffffed;
+  box-shadow: 0 20px 55px #21454e20;
+}
+
+html[data-game="Futbol11"][data-portal-theme="light"] :is(#buscarJugador, .formacion-selector-wrap select, .sug-item, .modal-pos-btn) {
+  color: #132c35;
+  border-color: #b5cecf;
+  background: #f2f8f6;
+}
+
+html[data-game="Futbol11"][data-portal-theme="light"] :is(.sug-item:hover, .sug-item.active, .modal-pos-btn:hover) {
+  background: #dcecea;
+}
+
+html[data-game="Futbol11"][data-portal-theme="light"] .selector-inicial {
+  background: radial-gradient(circle at top, #dcefed, #edf5f3 60%);
+}
+
+html[data-game="Futbol11"][data-portal-theme="light"] .modal-overlay {
+  background: #16333b99;
+}
+
+/* GridFut: its original palette remains the light theme. */
+html[data-game="GridFut"][data-portal-theme="dark"] {
+  --ink: #eaf7fa;
+  --paper: #071722;
+  --line: #315365;
+  color-scheme: dark;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] body {
+  background: radial-gradient(circle at 78% 12%, #16c7e92e, transparent 27%), linear-gradient(145deg, #06131e, #0b202a 48%, #102b26);
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] header > p:last-child {
+  color: #9eb3bd;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] :is(.gridfut-card, .axis-country, .cell, .suggestions, .suggestions button, .entry input) {
+  color: var(--ink);
+  border-color: var(--line);
+  background: #0d2430ed;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] :is(.cell:hover, .cell.selected, .cell.available, .suggestions button:hover) {
+  background: #153848;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] .cell.filled {
+  color: #eaf7fa;
+  background: #104b55;
+}
+
+/* MundialPredict */
+html[data-game="MundialPredict"][data-portal-theme="light"] {
+  --dark: #ffffff;
+  --darker: #edf2f4;
+  --surface: #ffffff;
+  --card: #f8fafb;
+  --border: #c9d2d8;
+  --text: #17262d;
+  --muted: #65747b;
+}
+
+html[data-game="MundialPredict"][data-portal-theme="light"] body {
+  background: radial-gradient(circle at 75% 5%, #c8102e16, transparent 28%), var(--darker);
+}
+
+html[data-game="MundialPredict"][data-portal-theme="light"] :is(.group-standings td, .match-team-row, .thirds-table td) {
+  border-color: var(--border);
+}
+
+html[data-game="MundialPredict"][data-portal-theme="light"] :is(.match-team-row:hover, .final-team-row:hover) {
+  background: #e8eff1;
+}
+
+html[data-game="MundialPredict"][data-portal-theme="light"] .modal-overlay {
+  background: #23363d99;
+}
+
+/* Mundo11 */
+html[data-game="Mundo11"][data-portal-theme="light"] {
+  --night: #edf4f2;
+  --panel: #ffffff;
+  --tile: #e4eeeb;
+  --line: #b3c9c5;
+  --ink: #10292e;
+  --muted: #607572;
+  --cyan: #007f9c;
+  --yellow: #a67300;
+  --green: #168152;
+  --red: #c84335;
+}
+
+html[data-game="Mundo11"][data-portal-theme="light"] body {
+  background: radial-gradient(circle at 18% 15%, #79c9d552, transparent 26%), var(--night);
+}
+
+html[data-game="Mundo11"][data-portal-theme="light"] .mode-select {
+  background: #edf4f2f2;
+}
+
+html[data-game="Mundo11"][data-portal-theme="light"] :is(.mode-card, .mode-options button, .stats span, .wordle-card, .key, .result-card) {
+  color: var(--ink);
+  border-color: var(--line);
+  background: #ffffffed;
+  box-shadow: 0 18px 50px #2948431c;
+}
+
+html[data-game="Mundo11"][data-portal-theme="light"] .result-modal {
+  background: #17343c99;
+}
+
+/* Quiniela: cards are dark by default while the pitch identity stays intact. */
+html[data-game="Quiniela"][data-portal-theme="dark"] {
+  --chalk: #f4f1e6;
+  --chalk-dim: #b9cbbd;
+  --ink: #edf6ef;
+  --card-bg: #10251a;
+  --shadow: 0 12px 34px #07150da6;
+  color-scheme: dark;
+}
+
+html[data-game="Quiniela"][data-portal-theme="dark"] :is(.setup-card, .wheel-card, .match-card) {
+  color: var(--ink);
+  border-color: #315840;
+  background: var(--card-bg);
+}
+
+html[data-game="Quiniela"][data-portal-theme="dark"] :is(.setup-inputs input, .team-name-input, .score-input, .pred-row input.score-input) {
+  color: var(--ink);
+  border-color: #3c664b;
+  background: #091b11;
+}
+
+html[data-game="Quiniela"][data-portal-theme="dark"] :is(.topbar, .real-result-row) {
+  background: #071a10;
+}
+
+html[data-game="Quiniela"][data-portal-theme="dark"] .close-x {
+  color: var(--ink);
+  background: #ffffff12;
+}
+
+html[data-game="Quiniela"][data-portal-theme="dark"] :is(.setup-card h1, .wheel-card h2) {
+  color: #f4f1e6;
+}
+
+html[data-game="Quiniela"][data-portal-theme="dark"] :is(.setup-sub, .wheel-sub) {
+  color: #b9cbbd;
+}
+
+html[data-game="Quiniela"][data-portal-theme="dark"] .btn-primary {
+  color: #102015;
+}
+
+html[data-game="Quiniela"][data-portal-theme="dark"] #wheelSvg text {
+  fill: #edf6ef;
+}
+
+/* TatQuiz */
+html[data-game="TatQuiz"][data-portal-theme="light"] {
+  --bg: #edf2f6;
+  --bg-grid: #17384a0f;
+  --card: #ffffff;
+  --card-2: #f4f7f9;
+  --text: #172633;
+  --muted: #687783;
+  --line: #19384a24;
+}
+
+html[data-game="TatQuiz"][data-portal-theme="light"] body {
+  background: radial-gradient(circle at 15% 10%, #b24bff1c, transparent 45%), radial-gradient(circle at 85% 85%, #00d4ff1c, transparent 45%), var(--bg);
+}
+
+html[data-game="TatQuiz"][data-portal-theme="light"] :is(.name-row input, .question-box, .answer-btn, .lb-row) {
+  color: var(--text);
+  border-color: var(--line);
+  background: #fff;
+}
+
+html[data-game="TatQuiz"][data-portal-theme="light"] .cabinet {
+  box-shadow: 0 25px 70px #283c4d26;
+}
+
+@media (max-width: 520px) {
+  .game-theme-toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .game-theme-toggle {
+    width: 38px;
+    justify-content: center;
+    padding: 7px;
+  }
+}

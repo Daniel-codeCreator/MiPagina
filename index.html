@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Juegos y Más Fútbol | Simuladores y quizzes</title>
+    <title>Juegos y Más Fútbol | Tu cancha digital</title>
     <meta
       name="description"
       content="Predicciones, quinielas, simuladores y juegos de fútbol para jugar desde cualquier dispositivo."
@@ -18,164 +18,218 @@
       property="og:url"
       content="https://daniel-codecreator.github.io/MiPagina/"
     />
-    <meta name="theme-color" content="#07142c" />
+    <meta name="theme-color" content="#05080d" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="site.css?v=7" />
+    <link rel="stylesheet" href="site.css?v=10" />
     <script src="./site-loader.js?v=6" defer></script>
+    <script src="./portal-theme.js?v=2"></script>
   </head>
   <body class="portal-page">
-    <header class="portal-hero">
-      <nav class="portal-nav" aria-label="Navegación principal">
-        <a class="portal-brand" href="./index.html">DFT<span>26</span></a>
-        <a href="#juegos">Explorar juegos</a>
+    <header class="neo-hero">
+      <nav class="neo-nav" aria-label="Navegación principal">
+        <a class="neo-brand" href="./index.html">
+          <i></i><span>Juegos y más</span><b>Fútbol</b>
+        </a>
+        <div class="neo-nav-links">
+          <button
+            id="themeToggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Activar modo claro"
+          >
+            <i aria-hidden="true"></i><span id="themeLabel">Modo claro</span>
+          </button>
+          <a href="#simuladores">Simuladores</a>
+          <a class="nav-primary" href="#juegos">Explorar juegos</a>
+        </div>
       </nav>
-      <div class="portal-hero-content">
-        <p class="portal-eyebrow">PREDICCIONES · QUIZZES · SIMULADORES</p>
-        <h1>Juegos y<br /><em>más fútbol.</em></h1>
-        <p class="portal-lead">
-          Elige un reto, arma tu predicción y vive el fútbol desde otra
-          perspectiva.
-        </p>
-        <a class="portal-cta" href="#juegos">Ver experiencias <span>↓</span></a>
+
+      <div class="neo-hero-grid">
+        <div class="neo-hero-copy">
+          <p class="neo-kicker"><i></i> EXPERIENCIAS DE FÚTBOL EN VIVO</p>
+          <h1>Tu fútbol.<br /><em>Tus reglas.</em></h1>
+          <p class="neo-lead">
+            Simula torneos, reta a tus amigos y demuestra cuánto sabes. Todo el
+            fútbol que quieres jugar, en un solo lugar.
+          </p>
+          <div class="neo-actions">
+            <a href="#juegos">Ver experiencias <span>↘</span></a>
+            <small><b>10</b> juegos disponibles</small>
+          </div>
+        </div>
+
+        <div class="hero-radar" aria-hidden="true">
+          <span class="radar-ring ring-one"></span>
+          <span class="radar-ring ring-two"></span>
+          <span class="radar-ring ring-three"></span>
+          <span class="radar-line line-horizontal"></span>
+          <span class="radar-line line-vertical"></span>
+          <div class="radar-ball"><i></i></div>
+          <span class="radar-point point-one"></span>
+          <span class="radar-point point-two"></span>
+          <span class="radar-point point-three"></span>
+          <div class="radar-status">
+            <span>ESTADO DE LA CANCHA</span>
+            <b><i></i> TODO LISTO</b>
+          </div>
+        </div>
       </div>
-      <div class="portal-orbit portal-orbit-one" aria-hidden="true"></div>
-      <div class="portal-orbit portal-orbit-two" aria-hidden="true"></div>
-      <div class="portal-pitch" aria-hidden="true">
-        <span class="pitch-circle"></span><span class="pitch-box"></span>
-        <span class="pitch-ball"></span
-        ><span class="pitch-route route-one"></span>
-        <span class="pitch-route route-two"></span>
+
+      <div class="hero-bottom">
+        <span>DESLIZA PARA ENTRAR</span>
+        <i></i>
+        <span>JMF / 2026</span>
       </div>
     </header>
 
-    <main id="juegos" class="portal-main">
-      <section class="portal-section" aria-labelledby="simuladoresTitle">
-        <div class="section-heading">
+    <div class="signal-strip" aria-hidden="true">
+      <span>● ONLINE</span><span>10 EXPERIENCIAS</span
+      ><span>FÚTBOL SIN PAUSA</span><span>● ONLINE</span
+      ><span>10 EXPERIENCIAS</span><span>FÚTBOL SIN PAUSA</span>
+    </div>
+
+    <main class="neo-main">
+      <section id="simuladores" class="neo-section featured-section">
+        <div class="neo-section-heading">
           <div>
-            <p class="portal-eyebrow">01 · SIMULADORES</p>
-            <h2 id="simuladoresTitle">Crea tu torneo</h2>
+            <p>01 / CREA EL TORNEO</p>
+            <h2>Simuladores</h2>
           </div>
-          <p>
-            Proyecta resultados, completa cuadros y comparte tus escenarios.
-          </p>
+          <span>
+            Proyecta resultados, completa cuadros y construye tu propio camino
+            al título.
+          </span>
         </div>
-        <div class="game-grid game-grid-featured">
+
+        <div class="feature-stage">
           <a
-            class="game-card game-card-champions"
+            class="feature-card feature-champions"
             href="./ChampionsLeague/index.html"
           >
-            <span class="game-number">01</span>
-            <span class="game-status status-live">TEMPORADA 2026/27</span>
-            <div class="game-card-copy">
+            <div class="feature-top"><span>01</span><b>2026/27</b></div>
+            <div class="feature-copy">
               <p>UEFA CHAMPIONS LEAGUE</p>
               <h3>Mini Quiniela<br />Champions</h3>
-              <span
-                >Resultados, tabla, eliminatorias y simulación IA <b>→</b></span
-              >
+              <span>Tabla, eliminatorias y simulación IA</span>
             </div>
+            <i class="feature-arrow">↗</i>
           </a>
-          <a class="game-card game-card-world" href="./Quiniela/index.html">
-            <span class="game-number">02</span>
-            <span class="game-status">MUNDIAL 2026</span>
-            <div class="game-card-copy">
+
+          <a class="feature-card feature-world" href="./Quiniela/index.html">
+            <div class="feature-top"><span>02</span><b>MUNDIAL 2026</b></div>
+            <div class="feature-copy">
               <p>COMPITE CON AMIGOS</p>
               <h3>Quiniela<br />Mundial</h3>
-              <span>Marcadores, rondas y desempates <b>→</b></span>
+              <span>Marcadores, rondas y desempates</span>
             </div>
+            <i class="feature-arrow">↗</i>
           </a>
-          <article
-            class="game-card game-card-locked"
-            aria-labelledby="mundialPredictTitle"
-          >
-            <span class="game-number">03</span>
-            <span class="game-status status-locked">DISPONIBLE EN 2030</span>
-            <div class="game-card-copy">
-              <p>PRÓXIMA EDICIÓN</p>
-              <h3 id="mundialPredictTitle">Mundial<br />Predict</h3>
-              <span>El predictor regresará para el Mundial 2030.</span>
+
+          <article class="feature-card feature-locked">
+            <div class="feature-top"><span>03</span><b>PRÓXIMAMENTE</b></div>
+            <div class="feature-copy">
+              <p>REGRESA EN 2030</p>
+              <h3>Mundial Predict</h3>
+              <span>La próxima edición ya está en preparación.</span>
             </div>
+            <i class="feature-lock">BLOQUEADO</i>
           </article>
         </div>
       </section>
 
-      <section class="portal-section" aria-labelledby="juegosTitle">
-        <div class="section-heading">
+      <section id="juegos" class="neo-section games-section">
+        <div class="neo-section-heading">
           <div>
-            <p class="portal-eyebrow">02 · JUEGOS</p>
-            <h2 id="juegosTitle">Pon a prueba tu memoria</h2>
+            <p>02 / ELIGE TU RETO</p>
+            <h2>Juegos</h2>
           </div>
-          <p>Partidas rápidas para jugar solo o con amigos.</p>
+          <span>
+            Partidas rápidas, retos de memoria y competencia para jugar solo o
+            con amigos.
+          </span>
         </div>
-        <div class="game-grid game-grid-games">
-          <a
-            class="game-card game-card-player"
-            href="./AdivinaJugador/index.html"
-          >
-            <span class="game-number">04</span>
-            <div class="game-card-copy">
-              <p>8 INTENTOS</p>
-              <h3>Adivina el<br />jugador</h3>
-              <span>Descubre al futbolista del día <b>→</b></span>
+
+        <div class="game-list">
+          <a class="game-row row-player" href="./AdivinaJugador/index.html">
+            <span class="row-index">04</span>
+            <div class="row-title">
+              <small>8 INTENTOS</small>
+              <h3>Adivina el jugador</h3>
             </div>
+            <p>Descubre al futbolista del día.</p>
+            <span class="row-arrow">↗</span>
           </a>
-          <a class="game-card game-card-eleven" href="./Futbol11/index.html">
-            <span class="game-number">05</span>
-            <div class="game-card-copy">
-              <p>FORMACIONES</p>
-              <h3>Armar<br />Fútbol 11</h3>
-              <span>Completa el once titular <b>→</b></span>
+          <a class="game-row row-eleven" href="./Futbol11/index.html">
+            <span class="row-index">05</span>
+            <div class="row-title">
+              <small>FORMACIONES</small>
+              <h3>Armar Fútbol 11</h3>
             </div>
+            <p>Construye tu once titular.</p>
+            <span class="row-arrow">↗</span>
           </a>
-          <a class="game-card game-card-quiz" href="./TatQuiz/index.html">
-            <span class="game-number">06</span>
-            <div class="game-card-copy">
-              <p>TRIVIA ARCADE</p>
-              <h3>Tat<br />Quiz</h3>
-              <span>Reta a tus amigos en pantalla <b>→</b></span>
+          <a class="game-row row-quiz" href="./TatQuiz/index.html">
+            <span class="row-index">06</span>
+            <div class="row-title">
+              <small>TRIVIA ARCADE</small>
+              <h3>Tat Quiz</h3>
             </div>
+            <p>Reta a tus amigos en pantalla.</p>
+            <span class="row-arrow">↗</span>
           </a>
-          <a class="game-card game-card-gridfut" href="./GridFut/index.html">
-            <span class="game-number">07</span>
-            <div class="game-card-copy">
-              <p>CONEXIONES FUTBOLERAS</p>
-              <h3>Grid<br />Fut</h3>
-              <span>Une clubes, países y jugadores <b>→</b></span>
+          <a class="game-row row-grid" href="./GridFut/index.html">
+            <span class="row-index">07</span>
+            <div class="row-title">
+              <small>CONEXIONES</small>
+              <h3>Grid Fut</h3>
             </div>
+            <p>Une clubes, países y jugadores.</p>
+            <span class="row-arrow">↗</span>
           </a>
-          <a class="game-card game-card-crucifut" href="./CruciFUT/index.html">
-            <span class="game-number">08</span>
-            <div class="game-card-copy">
-              <p>PISTAS FUTBOLERAS</p>
-              <h3>Cruci<br />Fut</h3>
-              <span>Resuelve diez respuestas por pistas <b>→</b></span>
+          <a class="game-row row-cruci" href="./CruciFUT/index.html">
+            <span class="row-index">08</span>
+            <div class="row-title">
+              <small>CRUCIGRAMA</small>
+              <h3>Cruci Fut</h3>
             </div>
+            <p>Resuelve diez respuestas por pistas.</p>
+            <span class="row-arrow">↗</span>
           </a>
-          <a
-            class="game-card game-card-basta"
-            href="./BastaFutbolero/index.html"
-          >
-            <span class="game-number">09</span>
-            <div class="game-card-copy">
-              <p>HASTA 5 JUGADORES</p>
-              <h3>Basta<br />Futbolero</h3>
-              <span>Crea una sala y compite en vivo <b>→</b></span>
+          <a class="game-row row-basta" href="./BastaFutbolero/index.html">
+            <span class="row-index">09</span>
+            <div class="row-title">
+              <small>MULTIJUGADOR</small>
+              <h3>Basta Futbolero</h3>
             </div>
+            <p>Crea una sala y compite en vivo.</p>
+            <span class="row-arrow">↗</span>
           </a>
-          <a class="game-card game-card-mundo11" href="./Mundo11/index.html">
-            <span class="game-number">10</span>
-            <div class="game-card-copy">
-              <p>6 INTENTOS · SIN PISTAS</p>
-              <h3>Mundo<br />11</h3>
-              <span>Adivina el apellido letra por letra <b>→</b></span>
+          <a class="game-row row-mundo" href="./Mundo11/index.html">
+            <span class="row-index">10</span>
+            <div class="row-title">
+              <small>WORDLE FUTBOLERO</small>
+              <h3>Mundo11</h3>
             </div>
+            <p>Adivina el apellido letra por letra.</p>
+            <span class="row-arrow">↗</span>
           </a>
         </div>
       </section>
     </main>
 
-    <footer class="portal-footer">
-      <span>JUEGOS Y MÁS FÚTBOL</span>
-      <span>HECHO PARA JUGAR · 2026</span>
+    <footer class="neo-footer">
+      <a class="neo-brand" href="./index.html">
+        <i></i><span>Juegos y más</span><b>Fútbol</b>
+      </a>
+      <p>HECHO PARA JUGAR · 2026</p>
+      <a
+        href="#top"
+        onclick="
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return false;
+        "
+        >VOLVER ARRIBA ↑</a
+      >
     </footer>
   </body>
 </html>
