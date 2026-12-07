@@ -88,6 +88,8 @@ header > p:last-child {
 .axis {
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 7px;
   padding: 10px;
   text-align: center;
   font-weight: 800;
@@ -104,6 +106,59 @@ header > p:last-child {
 .axis-club {
   color: #fff;
   background: linear-gradient(135deg, #123f6e, #07142c);
+}
+.axis-name {
+  line-height: 1.15;
+}
+.flag-mark,
+.club-crest {
+  display: grid;
+  width: 42px;
+  height: 32px;
+  place-items: center;
+}
+.flag-mark img {
+  width: 32px;
+  height: 22px;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 2px 7px #07142c35;
+}
+.club-crest {
+  height: 42px;
+}
+.club-crest img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px #07142c3d);
+}
+.flag-fallback,
+.crest-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+}
+.flag-fallback {
+  width: 31px;
+  height: 21px;
+  color: #075a71;
+  border: 1px solid #16c7e977;
+  border-radius: 3px;
+  background: #fff;
+}
+.crest-fallback {
+  width: 38px;
+  height: 38px;
+  color: #07142c;
+  border: 2px solid #f5ca52;
+  border-radius: 50%;
+  background: #fff;
+  font-weight: 900;
+}
+.has-image > :is(.flag-fallback, .crest-fallback) {
+  display: none;
 }
 .cell {
   display: flex;
@@ -269,6 +324,10 @@ header > p:last-child {
   .axis,
   .corner {
     font-size: 0.59rem;
+  }
+  .flag-mark,
+  .club-crest {
+    transform: scale(0.82);
   }
   .cell small {
     display: none;

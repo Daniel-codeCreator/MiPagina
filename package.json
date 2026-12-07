@@ -1,0 +1,10 @@
+{
+  "name": "juegos-y-mas-futbol",
+  "private": true,
+  "scripts": {
+    "build:theme": "tsc portal-theme.ts --target ES2020 --lib DOM,ES2020 --module none --outFile portal-theme.js --strict --noEmitOnError"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

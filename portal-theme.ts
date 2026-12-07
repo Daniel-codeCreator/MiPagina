@@ -1,0 +1,85 @@
+type PortalTheme = "dark" | "light";
+
+(() => {
+  const root = document.documentElement;
+  const games = [
+    "AdivinaJugador",
+    "BastaFutbolero",
+    "ChampionsLeague",
+    "CruciFUT",
+    "Futbol11",
+    "GridFut",
+    "MundialPredict",
+    "Mundo11",
+    "Quiniela",
+    "TatQuiz",
+  ] as const;
+  const pathParts = decodeURIComponent(window.location.pathname).split("/");
+  root.dataset.game = games.find((game) => pathParts.includes(game)) ?? "portal";
+
+  const readTheme = (): PortalTheme => {
+    try {
+      return localStorage.getItem("portalTheme") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  };
+
+  const applyTheme = (
+    theme: PortalTheme,
+    toggle: HTMLButtonElement,
+    label: HTMLElement,
+  ): void => {
+    const light = theme === "light";
+    root.dataset.portalTheme = theme;
+    label.textContent = light ? "Modo oscuro" : "Modo claro";
+    toggle.setAttribute(
+      "aria-label",
+      light ? "Activar modo oscuro" : "Activar modo claro",
+    );
+    toggle.setAttribute("aria-pressed", String(light));
+    document
+      .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+      ?.setAttribute("content", light ? "#edf4f2" : "#05080d");
+  };
+
+  const initializeToggle = (): void => {
+    let toggle = document.querySelector<HTMLButtonElement>("#themeToggle");
+    let label = document.querySelector<HTMLElement>("#themeLabel");
+
+    if (!toggle) {
+      toggle = document.createElement("button");
+      toggle.id = "themeToggle";
+      toggle.className = "game-theme-toggle";
+      toggle.type = "button";
+      toggle.innerHTML = '<i aria-hidden="true"></i><span id="themeLabel"></span>';
+      document.body.append(toggle);
+      label = toggle.querySelector<HTMLElement>("#themeLabel");
+    }
+
+    if (!label) {
+      label = document.createElement("span");
+      label.id = "themeLabel";
+      toggle.append(label);
+    }
+
+    applyTheme(readTheme(), toggle, label);
+    toggle.addEventListener("click", () => {
+      const theme: PortalTheme =
+        root.dataset.portalTheme === "light" ? "dark" : "light";
+      applyTheme(theme, toggle, label);
+      try {
+        localStorage.setItem("portalTheme", theme);
+      } catch {
+        // El selector sigue funcionando si el almacenamiento esta bloqueado.
+      }
+    });
+  };
+
+  root.dataset.portalTheme = readTheme();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeToggle, { once: true });
+  } else {
+    initializeToggle();
+  }
+})();

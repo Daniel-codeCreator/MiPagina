@@ -228,33 +228,99 @@ html[data-game="Futbol11"][data-portal-theme="light"] .modal-overlay {
 
 /* GridFut: its original palette remains the light theme. */
 html[data-game="GridFut"][data-portal-theme="dark"] {
-  --ink: #eaf7fa;
+  --ink: #07142c;
   --paper: #071722;
-  --line: #315365;
+  --line: #365b6c;
   color-scheme: dark;
 }
 
 html[data-game="GridFut"][data-portal-theme="dark"] body {
+  color: #eaf7fa;
   background: radial-gradient(circle at 78% 12%, #16c7e92e, transparent 27%), linear-gradient(145deg, #06131e, #0b202a 48%, #102b26);
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] :is(h1, header > p:last-child) {
+  color: #eaf7fa;
 }
 
 html[data-game="GridFut"][data-portal-theme="dark"] header > p:last-child {
   color: #9eb3bd;
 }
 
-html[data-game="GridFut"][data-portal-theme="dark"] :is(.gridfut-card, .axis-country, .cell, .suggestions, .suggestions button, .entry input) {
-  color: var(--ink);
+html[data-game="GridFut"][data-portal-theme="dark"] .gridfut-card {
+  color: #eaf7fa;
+  border-color: #315365;
+  background: linear-gradient(145deg, #0b202ced, #0b2627e8);
+  box-shadow: 0 28px 80px #0007;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] :is(.axis-country, .cell, .suggestions, .suggestions button, .entry input) {
+  color: #eaf7fa;
   border-color: var(--line);
   background: #0d2430ed;
 }
 
-html[data-game="GridFut"][data-portal-theme="dark"] :is(.cell:hover, .cell.selected, .cell.available, .suggestions button:hover) {
+html[data-game="GridFut"][data-portal-theme="dark"] :is(.cell:hover, .cell.selected, .suggestions button:hover) {
   background: #153848;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] .cell.available {
+  color: #fff8dc;
+  border-color: var(--gold);
+  background: #433b17;
 }
 
 html[data-game="GridFut"][data-portal-theme="dark"] .cell.filled {
   color: #eaf7fa;
+  border-color: #3cc598;
   background: #104b55;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] .corner {
+  color: #fff;
+  background: #061827;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] .axis-club {
+  color: #fff;
+  border-color: #365b6c;
+  background: linear-gradient(135deg, #173f69, #071421);
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] .cell:not(.filled)::before {
+  border-color: #16c7e966;
+  background: #eaf7fa;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] :is(.suggestions, .suggestions button) {
+  background: #081c27;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] .suggestions button.active {
+  color: #07142c;
+  background: var(--cyan);
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] :is(.suggestions small, .message) {
+  color: #9eb3bd;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] .entry input::placeholder {
+  color: #7f959f;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] .entry > button {
+  color: #04151e;
+  background: var(--cyan);
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] .new-board {
+  color: #07142c;
+}
+
+html[data-game="GridFut"][data-portal-theme="dark"] :is(.flag-fallback, .crest-fallback) {
+  color: #07142c;
+  background: #eaf7fa;
 }
 
 /* MundialPredict */

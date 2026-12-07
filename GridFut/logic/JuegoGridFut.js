@@ -10,6 +10,82 @@ let indiceSugerencia = -1;
 let tableroCargando = false;
 let jugadoresUsados = new Set();
 
+const CODIGOS_PAIS = {
+  Alemania: "de",
+  Argentina: "ar",
+  Bélgica: "be",
+  Brasil: "br",
+  "Costa de Marfil": "ci",
+  Ecuador: "ec",
+  Escocia: "gb-sct",
+  España: "es",
+  "Estados Unidos": "us",
+  Francia: "fr",
+  Guinea: "gn",
+  Inglaterra: "gb-eng",
+  Italia: "it",
+  Noruega: "no",
+  "Países Bajos": "nl",
+  Portugal: "pt",
+  Serbia: "rs",
+  Turquía: "tr",
+  Uruguay: "uy",
+};
+
+const ESCUDOS_UEFA = {
+  Arsenal: "52280",
+  "Atlético de Madrid": "50124",
+  Barcelona: "50080",
+  "Bayern München": "50037",
+  Chelsea: "52914",
+  Inter: "50138",
+  Juventus: "50139",
+  Liverpool: "7889",
+  Milan: "50058",
+  "Manchester City": "52919",
+  "Manchester United": "52682",
+  PSG: "52747",
+  "Real Madrid": "50051",
+};
+
+const ESCUDOS_FOTMOB = {
+  "Aston Villa": "10252",
+  "Borussia Dortmund": "9789",
+  Milan: "8564",
+  Napoli: "9875",
+  Roma: "8686",
+  Tottenham: "8586",
+};
+
+function inicialesClub(club) {
+  return club
+    .split(" ")
+    .filter((parte) => !["de", "do", "da"].includes(parte.toLowerCase()))
+    .slice(0, 3)
+    .map((parte) => parte[0])
+    .join("")
+    .toUpperCase();
+}
+
+function banderaPais(pais) {
+  const codigo = CODIGOS_PAIS[pais];
+  if (!codigo) return '<span class="flag-fallback" aria-hidden="true">◎</span>';
+  return `<span class="flag-mark has-image"><img src="https://flagcdn.com/w40/${codigo}.png" alt="" width="32" height="22" loading="lazy" decoding="async"><span class="flag-fallback" aria-hidden="true">${codigo.toUpperCase()}</span></span>`;
+}
+
+function escudoClub(club) {
+  const idUefa = ESCUDOS_UEFA[club];
+  const idFotmob = ESCUDOS_FOTMOB[club];
+  const fallback = `<span class="crest-fallback" aria-hidden="true">${inicialesClub(club)}</span>`;
+  const url = idUefa
+    ? `https://img.uefa.com/imgml/TP/teams/logos/70x70/${idUefa}.png`
+    : idFotmob
+      ? `https://images.fotmob.com/image_resources/logo/teamlogo/${idFotmob}.png`
+      : "";
+  if (!url) return `<span class="club-crest">${fallback}</span>`;
+  return `<span class="club-crest has-image"><img src="${url}" alt="" width="42" height="42" loading="lazy" decoding="async">${fallback}</span>`;
+}
+
 const normalizar = (texto) =>
   texto
     .toLowerCase()
@@ -127,13 +203,13 @@ function renderTablero() {
   tableroActual.columnas.forEach((columna) => {
     grid.insertAdjacentHTML(
       "beforeend",
-      `<div class="axis axis-country">${columna}</div>`,
+      `<div class="axis axis-country">${banderaPais(columna)}<span class="axis-name">${columna}</span></div>`,
     );
   });
   tableroActual.filas.forEach((fila) => {
     grid.insertAdjacentHTML(
       "beforeend",
-      `<div class="axis axis-club">${fila}</div>`,
+      `<div class="axis axis-club">${escudoClub(fila)}<span class="axis-name">${fila}</span></div>`,
     );
     tableroActual.columnas.forEach((columna) => {
       const id = `${fila}|${columna}`;
@@ -269,6 +345,16 @@ document.getElementById("grid").addEventListener("click", (evento) => {
     return;
   colocarJugador(celda);
 });
+document.getElementById("grid").addEventListener(
+  "error",
+  (evento) => {
+    if (!(evento.target instanceof HTMLImageElement)) return;
+    const marca = evento.target.closest(".has-image");
+    marca?.classList.remove("has-image");
+    evento.target.remove();
+  },
+  true,
+);
 document
   .getElementById("probarJugador")
   .addEventListener("click", probarJugador);
