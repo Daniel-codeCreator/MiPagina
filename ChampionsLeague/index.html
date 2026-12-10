@@ -11,9 +11,9 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css?v=2" />
-    <link rel="stylesheet" href="enhancements.css?v=11" />
+    <link rel="stylesheet" href="enhancements.css?v=15" />
     <link rel="stylesheet" href="../site.css?v=5" />
-    <link rel="stylesheet" href="../game-theme.css?v=1" />
+    <link rel="stylesheet" href="../game-theme.css?v=3" />
     <script src="../portal-theme.js?v=2"></script>
     <script src="../site-loader.js?v=6" defer></script>
   </head>
@@ -84,21 +84,21 @@
         las rondas son ida y vuelta; la final es a un partido.
       </section>
 
-      <nav class="mode-tabs" aria-label="Tipo de simulacion">
-        <button class="mode-tab active" data-mode="real">
+      <nav class="mode-tabs" aria-label="Tipo de simulacion" role="tablist">
+        <button class="mode-tab active" data-mode="real" role="tab" aria-selected="true">
           Resultados reales
         </button>
-        <button class="mode-tab" data-mode="propia">Prediccion propia</button>
-        <button class="mode-tab" data-mode="ia">Prediccion IA</button>
+        <button class="mode-tab" data-mode="propia" role="tab" aria-selected="false">Prediccion propia</button>
+        <button class="mode-tab" data-mode="ia" role="tab" aria-selected="false">Prediccion IA</button>
       </nav>
       <div id="modoNota" class="mode-note"></div>
-      <nav class="tabs" aria-label="Secciones">
-        <button class="tab active" data-tab="matches">1. Partidos</button>
-        <button class="tab" data-tab="standings">2. Clasificacion</button>
-        <button class="tab" data-tab="knockout">3. Eliminatorias</button>
-        <button class="tab" data-tab="stats">4. Estadisticas</button>
+      <nav class="tabs" aria-label="Secciones" role="tablist">
+        <button class="tab active" data-tab="matches" role="tab" aria-selected="true" aria-controls="matches">1. Partidos</button>
+        <button class="tab" data-tab="standings" role="tab" aria-selected="false" aria-controls="standings">2. Clasificacion</button>
+        <button class="tab" data-tab="knockout" role="tab" aria-selected="false" aria-controls="knockout">3. Eliminatorias</button>
+        <button class="tab" data-tab="stats" role="tab" aria-selected="false" aria-controls="stats">4. Estadisticas</button>
       </nav>
-      <section id="matches" class="tab-panel active panel">
+      <section id="matches" class="tab-panel active panel" role="tabpanel">
         <div class="section-title">
           <span>01</span>
           <h2>Partidos y resultados</h2>
@@ -111,7 +111,7 @@
         <div class="match-controls">
           <div class="jornada-nav">
             <button id="jornadaAnterior" aria-label="Jornada anterior">‹</button
-            ><strong id="nombreJornada">Jornada 5</strong
+            ><strong id="nombreJornada">Jornada 6</strong
             ><button id="jornadaSiguiente" aria-label="Jornada siguiente">
               ›
             </button>
@@ -130,21 +130,26 @@
             aria-label="Buscar equipo"
           />
         </div>
+        <div id="liveStatus" class="live-status" data-state="loading" role="status" aria-live="polite">
+          <i aria-hidden="true"></i>
+          <span>Actualizando marcadores...</span>
+          <button id="refreshLive" type="button">Actualizar ahora</button>
+        </div>
         <div id="aiProgress" aria-live="polite"></div>
         <div id="matchdays"></div>
       </section>
-      <section id="standings" class="tab-panel panel">
+      <section id="standings" class="tab-panel panel" role="tabpanel">
         <div class="section-title">
           <span>02</span>
           <h2>Tabla de clasificacion</h2>
         </div>
         <p class="muted">
-          La tabla se actualiza con cada resultado bloqueado. Orden: PTS, DF, GF
-          y nombre.
+          En Resultados reales se muestra la clasificacion oficial de ESPN. En
+          las predicciones se actualiza con cada resultado bloqueado.
         </p>
         <p class="muted">
-          Desempate aplicado: puntos, diferencia de goles, goles a favor y
-          victorias.
+          Las simulaciones ordenan por puntos, diferencia de goles, goles a
+          favor y victorias.
         </p>
         <div class="table-legend">
           <span class="legend-direct">1-8 Octavos de final</span
@@ -171,14 +176,16 @@
           </table>
         </div>
       </section>
-      <section id="knockout" class="tab-panel panel">
+      <section id="knockout" class="tab-panel panel" role="tabpanel">
         <div class="section-title">
           <span>03</span>
           <h2>Camino a la final</h2>
         </div>
         <p class="muted">
-          El cuadro se actualiza con la clasificacion y conserva los resultados
-          de ida, vuelta y penales de cada eliminatoria.
+          El cuadro sigue el camino UEFA por posiciones: playoff para los puestos
+          9-24, acceso directo a octavos para los puestos 1-8 y vuelta en casa
+          para los cabezas de serie de playoff y octavos. Los únicos sorteos son
+          el playoff y los octavos; desde cuartos el camino queda fijado.
         </p>
         <div id="bracket"></div>
         <div class="share-actions">
@@ -191,7 +198,7 @@
           </button>
         </div>
       </section>
-      <section id="stats" class="tab-panel panel">
+      <section id="stats" class="tab-panel panel" role="tabpanel">
         <div class="section-title">
           <span>04</span>
           <h2>Estadisticas de jugadores</h2>
@@ -199,6 +206,11 @@
         <p class="muted">
           Lideres actuales de la UEFA Champions League 2026/27.
         </p>
+        <div id="statsLiveStatus" class="live-status" data-state="loading" role="status" aria-live="polite">
+          <i aria-hidden="true"></i>
+          <span>Actualizando datos de ESPN...</span>
+          <button id="refreshStats" type="button">Actualizar ahora</button>
+        </div>
         <div id="mvpChampions" class="mvp-grid"></div>
         <div class="player-stat-grid">
           <div>
@@ -224,6 +236,26 @@
       </section>
     </main>
     <div
+      id="drawModal"
+      class="draw-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawTitle"
+      hidden
+    >
+      <div class="draw-card" tabindex="-1">
+        <p id="drawPhase">Bombos UEFA</p>
+        <h2 id="drawTitle">Sorteo</h2>
+        <div id="drawBall" class="draw-ball" aria-live="polite">
+          <i></i><span>Preparando bombos...</span>
+        </div>
+        <div id="drawResults" class="draw-results"></div>
+        <button id="closeDraw" class="ai-button" type="button" disabled>
+          Ver cuadro
+        </button>
+      </div>
+    </div>
+    <div
       id="modalCampeon"
       class="champion-modal"
       hidden
@@ -241,13 +273,14 @@
       </div>
     </div>
     <footer>
-      Datos iniciales: UEFA Champions League 2026/27, resultados y calendario
-      contrastados el 27 nov 2026. Se guardan solo en este navegador.
+      Calendario UEFA Champions League 2026/27. Resultados actualizados el 9 dic
+      2026; marcadores, clasificacion y estadisticas se sincronizan desde ESPN,
+      un servicio externo. Las predicciones se guardan solo en este navegador.
     </footer>
-    <script src="uefa-data.js?v=13"></script>
+    <script src="uefa-data.js?v=14"></script>
     <script src="Equipos.js?v=1"></script>
     <script src="logic/LogicaPredictPropia.js?v=3"></script>
     <script src="logic/LogicaPredictIA.js?v=3"></script>
-    <script src="app.js?v=30"></script>
+    <script src="app.js?v=36"></script>
   </body>
 </html>

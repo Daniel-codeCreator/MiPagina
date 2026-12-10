@@ -132,6 +132,40 @@ html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.tab, .panel, .m
   background: #0d1c2f;
 }
 
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .mode-tab:hover {
+  color: #dceaff;
+  border-color: #4b6f9d;
+  background: #132b49;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .mode-tab.active {
+  color: #fff;
+  border-color: #4b86ef;
+  background: linear-gradient(120deg, #17418e, #2668da);
+  box-shadow:
+    0 0 0 2px #4b86ef38,
+    0 10px 26px #0007;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .tabs .tab:hover {
+  color: #e8f1ff;
+  border-color: #4b6f9d;
+  background: #132b49;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .tabs .tab.active {
+  color: #07142c;
+  border-color: var(--gold);
+  background: linear-gradient(120deg, #f5ca52, #ffe28b);
+  box-shadow:
+    0 0 0 2px #f5ca5230,
+    0 10px 25px #0006;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .tabs .tab.active::after {
+  background: #1d5cc2;
+}
+
 html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.match.done, .ai-progress, .favorite-team, .bracket-board .tie) {
   background: #11243a;
 }
@@ -152,6 +186,42 @@ html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.legend-playoff,
 
 html[data-game="ChampionsLeague"][data-portal-theme="dark"] :is(.legend-out, #standingsBody tr.out) {
   background: #34202a;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .live-status {
+  color: #c6d8e6;
+  border-color: #31516a;
+  background: #0a2130;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .live-status button {
+  color: #dcecff;
+  border-color: #476b85;
+  background: #102d40;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .live-status[data-state="error"] {
+  color: #ffc0bb;
+  border-color: #75413f;
+  background: #321c20;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .match.live {
+  border-left-color: #42cf8b;
+  background: #0d3027;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .live-result {
+  color: #adf0cf;
+  background: #123f31;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .tie-seed-note {
+  color: #8dc7ff;
+}
+
+html[data-game="ChampionsLeague"][data-portal-theme="dark"] .tie-teams span {
+  color: #8fa5c2;
 }
 
 /* CruciFUT */
