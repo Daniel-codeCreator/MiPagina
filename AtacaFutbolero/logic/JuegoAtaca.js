@@ -70,11 +70,15 @@ if (!countriesById.has(state.selectedCountry)) state.selectedCountry = "espana";
 
 let currentBattle = null;
 let timerId = null;
+let mapView = "atlas";
 
 const setupScreen = document.getElementById("setupScreen");
 const gameScreen = document.getElementById("gameScreen");
 const battleModal = document.getElementById("battleModal");
 const finalModal = document.getElementById("finalModal");
+const warLayout = document.getElementById("warLayout");
+const atlasPanel = document.getElementById("atlasPanel");
+const territoryPanel = document.getElementById("territoryPanel");
 
 function escapeHtml(value) {
   return String(value)
@@ -194,43 +198,87 @@ function countryStats(country) {
   );
 }
 
-function renderCountryMap() {
-  document.getElementById("countryMap").innerHTML = ATACA_DATA.countries
-    .map((country) => {
-      const stats = countryStats(country);
-      const control =
-        stats.blue > stats.red
-          ? "var(--blue)"
-          : stats.red > stats.blue
-            ? "var(--red)"
-            : "#526a81";
-      return `<button class="country-node ${country.mapClass} ${state.selectedCountry === country.id ? "active" : ""}" data-country="${country.id}" style="--control:${control}" type="button"><span class="flag">${country.flag}</span><span><strong>${escapeHtml(country.name)}</strong><small>${escapeHtml(country.league)} · ${country.clubs.length} club${country.clubs.length === 1 ? "" : "es"}</small></span><span class="country-score"><i class="score-blue">● ${stats.blue}</i><i class="score-red">● ${stats.red}</i><i class="score-locked">◆ ${stats.locked}/${country.clubs.length}</i></span></button>`;
-    })
-    .join("");
+function countryFlagPattern(country) {
+  const id = `flag-${country.id}`;
+  if (country.id === "inglaterra")
+    return `<pattern id="${id}" width="100" height="120" patternUnits="userSpaceOnUse"><rect width="100" height="120" fill="#f4f4f1"></rect><rect x="43" width="14" height="120" fill="#d51f35"></rect><rect y="52" width="100" height="16" fill="#d51f35"></rect></pattern>`;
+  const vertical = ["italia", "francia", "guatemala"].includes(country.id);
+  const colors = {
+    espana: ["#aa151b", "#f1bf00", "#aa151b"],
+    italia: ["#16834b", "#f5f5f1", "#d52b35"],
+    alemania: ["#161616", "#d51f35", "#f6cf2d"],
+    francia: ["#1d4f9c", "#f5f5f1", "#e02b3e"],
+    guatemala: ["#58a8d4", "#f5f5f1", "#58a8d4"],
+  }[country.id];
+  const direction = vertical ? 'x1="0" y1="0" x2="1" y2="0"' : 'x1="0" y1="0" x2="0" y2="1"';
+  return `<linearGradient id="${id}" ${direction}><stop offset="0" stop-color="${colors[0]}"></stop><stop offset=".333" stop-color="${colors[0]}"></stop><stop offset=".334" stop-color="${colors[1]}"></stop><stop offset=".666" stop-color="${colors[1]}"></stop><stop offset=".667" stop-color="${colors[2]}"></stop><stop offset="1" stop-color="${colors[2]}"></stop></linearGradient>`;
 }
 
-function renderClubMap() {
-  const country = countriesById.get(state.selectedCountry);
-  document.getElementById("countryHeader").innerHTML = `<span class="country-flag">${country.flag}</span><div><h2>${escapeHtml(country.name)}</h2><p>${escapeHtml(country.league)} · Selecciona el territorio que deseas atacar</p></div>`;
-  document.getElementById("clubMap").innerHTML = country.clubs
-    .map((club) => {
-      const territory = state.territories[club.id];
-      const locked = territory.battles >= ATACA_DATA.maxBattlesPerClub;
-      const ownTerritory = territory.owner === state.activePlayer;
-      const ownerClass =
-        territory.owner === null ? "" : `owner-${PLAYER_COLORS[territory.owner]}`;
-      const battleDots = Array.from(
-        { length: ATACA_DATA.maxBattlesPerClub },
-        (_, index) => `<i class="${index < territory.battles ? "used" : ""}"></i>`,
-      ).join("");
-      const status = locked
-        ? `Cerrado · ${ownerLabel(territory.owner)}`
-        : ownTerritory
-          ? "Tu territorio"
-          : ownerLabel(territory.owner);
-      return `<button class="club-territory ${ownerClass} ${locked ? "locked" : ""}" data-club="${club.id}" style="--club-color:${club.color}" type="button" ${locked || ownTerritory || !state.running ? "disabled" : ""}>${clubBadge(club)}<strong>${escapeHtml(club.name)}</strong><span class="territory-owner">${escapeHtml(status)}</span><span class="club-status">${battleDots}</span></button>`;
+function renderCountryMap() {
+  const countryShapes = ATACA_DATA.countries
+    .map(
+      (country) =>
+        `<button class="atlas-country atlas-${country.id} ${state.selectedCountry === country.id ? "active" : ""}" data-country="${country.id}" type="button" aria-label="Abrir ${escapeHtml(country.league)}"><svg viewBox="0 0 100 120" aria-hidden="true"><defs>${countryFlagPattern(country)}</defs><path d="${country.mapPath}" fill="url(#flag-${country.id})"></path></svg><span>${country.flag}</span></button>`,
+    )
+    .join("");
+  const leagueCards = ATACA_DATA.countries
+    .map((country) => {
+      const stats = countryStats(country);
+      const controlClass =
+        stats.blue > stats.red ? "blue-control" : stats.red > stats.blue ? "red-control" : "";
+      return `<button class="country-node card-${country.id} ${controlClass} ${state.selectedCountry === country.id ? "active" : ""}" data-country="${country.id}" type="button" aria-pressed="${state.selectedCountry === country.id}"><span class="flag flag-${country.id}" aria-hidden="true"></span><span class="country-node-copy"><strong>${escapeHtml(country.name)}</strong><small>${escapeHtml(country.league)}</small></span><span class="country-score"><i class="score-blue">● ${stats.blue}</i><i class="score-red">● ${stats.red}</i><b>${stats.blue + stats.red}/${country.clubs.length}</b></span></button>`;
     })
     .join("");
+  document.getElementById("countryMap").innerHTML = `<div class="league-atlas"><svg class="atlas-backdrop" viewBox="0 0 600 520" aria-hidden="true"><path d="M115 80 L208 46 L282 64 L340 42 L455 79 L525 145 L500 226 L548 303 L485 370 L418 354 L357 430 L269 455 L195 420 L128 439 L75 368 L101 286 L53 225 Z"></path><path d="M30 145 L96 116 L118 181 L79 235 L17 213 Z"></path><path d="M476 380 L566 362 L588 446 L512 487 L455 450 Z"></path></svg><span class="atlas-title">EUROPA <small>+ GUATEMALA</small></span>${countryShapes}${leagueCards}</div>`;
+}
+
+function territoryView(club) {
+  const territory = state.territories[club.id];
+  const locked = territory.battles >= ATACA_DATA.maxBattlesPerClub;
+  const ownTerritory = territory.owner === state.activePlayer;
+  const ownerClass =
+    territory.owner === null ? "" : `owner-${PLAYER_COLORS[territory.owner]}`;
+  const status = locked
+    ? `Cerrado · ${ownerLabel(territory.owner)}`
+    : ownTerritory
+      ? "Tu territorio"
+      : ownerLabel(territory.owner);
+  return { territory, locked, ownTerritory, ownerClass, status };
+}
+
+function renderCountryStage() {
+  const country = countriesById.get(state.selectedCountry);
+  const countryIndex = ATACA_DATA.countries.findIndex((item) => item.id === country.id);
+  const previous = ATACA_DATA.countries.at(countryIndex - 1);
+  const next = ATACA_DATA.countries[(countryIndex + 1) % ATACA_DATA.countries.length];
+  const stats = countryStats(country);
+  const horizontalScale = {
+    espana: 1.35,
+    inglaterra: 2,
+    italia: 1.3,
+    alemania: 1.45,
+    francia: 1.4,
+    guatemala: 1.3,
+  }[country.id];
+  const mapOffset = 70 - 50 * horizontalScale;
+  const geometryTransform = `translate(${mapOffset} 0) scale(${horizontalScale} 1)`;
+  const neutralColors = ["#1c4665", "#285978", "#173b58", "#32617d"];
+  const regions = country.clubs
+    .map((club, index) => {
+      const view = territoryView(club);
+      const [x, y] = club.map || [50, 50];
+      const displayX = mapOffset + x * horizontalScale;
+      const unavailable = view.locked || view.ownTerritory || !state.running;
+      return `<g class="territory-region ${view.ownerClass} ${view.locked ? "locked" : ""} ${unavailable ? "unavailable" : ""}" data-club="${club.id}" role="button" tabindex="${unavailable ? "-1" : "0"}" aria-label="${escapeHtml(club.name)}: ${escapeHtml(view.status)}" style="--neutral-fill:${neutralColors[index % neutralColors.length]}"><title>${escapeHtml(club.name)} · ${escapeHtml(view.status)}</title><g transform="${geometryTransform}" clip-path="url(#country-clip-${country.id})"><path class="territory-area" d="${club.territoryPath}"></path></g><circle class="region-badge-ring" cx="${displayX}" cy="${y}" r="9.25"></circle><text class="region-fallback" x="${displayX}" y="${y + 1.5}">${escapeHtml(club.short)}</text><image href="${escapeHtml(club.crest)}" x="${displayX - 7.5}" y="${y - 7.5}" width="15" height="15" preserveAspectRatio="xMidYMid meet"></image><text class="region-name" x="${displayX}" y="${y + 14.5}">${escapeHtml(club.name)}</text><text class="region-status" x="${displayX}" y="${y + 19.5}">${escapeHtml(view.status)} · ${view.territory.battles}/${ATACA_DATA.maxBattlesPerClub}</text></g>`;
+    })
+    .join("");
+  document.getElementById("countryStage").innerHTML = `<div class="stage-toolbar"><button data-country="${previous.id}" type="button" aria-label="Ir a ${escapeHtml(previous.name)}"><span>←</span>${previous.flag}<small>${escapeHtml(previous.league)}</small></button><div><span>${String(countryIndex + 1).padStart(2, "0")} / ${String(ATACA_DATA.countries.length).padStart(2, "0")}</span><strong>${country.flag} ${escapeHtml(country.name)}</strong><small>${stats.blue + stats.red}/${country.clubs.length} territorios conquistados</small></div><button data-country="${next.id}" type="button" aria-label="Ir a ${escapeHtml(next.name)}"><small>${escapeHtml(next.league)}</small>${next.flag}<span>→</span></button></div><div class="map-viewport"><div class="map-grid" aria-hidden="true"></div><span class="map-watermark" aria-hidden="true">${escapeHtml(country.name)}</span><svg class="territory-map" viewBox="0 0 140 120" role="group" aria-label="Territorios de ${escapeHtml(country.name)}"><defs><clipPath id="country-clip-${country.id}"><path d="${country.mapPath}"></path></clipPath></defs><g transform="${geometryTransform}"><path class="country-shadow" d="${country.mapPath}"></path></g>${regions}<path class="country-outline" d="${country.mapPath}" transform="${geometryTransform}"></path></svg><span class="map-compass" aria-hidden="true"><b>N</b><i></i></span></div>`;
+}
+
+function renderCountryHeader() {
+  const country = countriesById.get(state.selectedCountry);
+  const stats = countryStats(country);
+  document.getElementById("countryHeader").innerHTML = `<span class="country-flag">${country.flag}</span><div><span class="league-label">${escapeHtml(country.league)}</span><h2>${escapeHtml(country.name)}</h2><p>${stats.locked} de ${country.clubs.length} territorios cerrados</p></div>`;
 }
 
 function renderBattleLog() {
@@ -245,6 +293,20 @@ function renderBattleLog() {
     : '<span class="empty-log">Todavía no se ha disputado ningún territorio.</span>';
 }
 
+function syncMapView() {
+  const showTerritory = mapView === "territory";
+  atlasPanel.hidden = showTerritory;
+  territoryPanel.hidden = !showTerritory;
+  warLayout.classList.toggle("atlas-view", !showTerritory);
+  warLayout.classList.toggle("territory-view", showTerritory);
+}
+
+function setMapView(view) {
+  mapView = view;
+  syncMapView();
+  warLayout.scrollIntoView({ block: "start" });
+}
+
 function renderGame() {
   document.getElementById("playerBlue").innerHTML = renderCommander(0);
   document.getElementById("playerRed").innerHTML = renderCommander(1);
@@ -257,8 +319,10 @@ function renderGame() {
     ? `${state.players[state.activePlayer]} elige el próximo ataque`
     : "Campaña terminada";
   renderCountryMap();
-  renderClubMap();
+  renderCountryStage();
+  renderCountryHeader();
   renderBattleLog();
+  syncMapView();
 }
 
 function formatTime(milliseconds) {
@@ -291,6 +355,7 @@ function showGame() {
 }
 
 function startGame(playerOne, playerTwo) {
+  mapView = "atlas";
   state = {
     running: true,
     finished: false,
@@ -528,6 +593,7 @@ function resetGame() {
     territories: emptyTerritories(),
     log: [],
   };
+  mapView = "atlas";
   currentBattle = null;
   battleModal.hidden = true;
   finalModal.hidden = true;
@@ -544,18 +610,43 @@ document.getElementById("setupForm").addEventListener("submit", (event) => {
   startGame(first, second);
 });
 
+function selectCountry(countryId) {
+  if (!countriesById.has(countryId)) return;
+  state.selectedCountry = countryId;
+  saveState();
+  renderCountryMap();
+  renderCountryStage();
+  renderCountryHeader();
+  setMapView("territory");
+}
+
 document.getElementById("countryMap").addEventListener("click", (event) => {
   const button = event.target.closest("[data-country]");
   if (!button) return;
-  state.selectedCountry = button.dataset.country;
-  saveState();
-  renderCountryMap();
-  renderClubMap();
+  selectCountry(button.dataset.country);
 });
 
-document.getElementById("clubMap").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-club]");
-  if (button) openBattle(button.dataset.club);
+document.getElementById("countryStage").addEventListener("click", (event) => {
+  const countryButton = event.target.closest("[data-country]");
+  if (countryButton) {
+    selectCountry(countryButton.dataset.country);
+    return;
+  }
+  const clubButton = event.target.closest("[data-club]");
+  if (clubButton) openBattle(clubButton.dataset.club);
+});
+
+document.getElementById("countryStage").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const territory = event.target.closest("[data-club]");
+  if (!territory) return;
+  event.preventDefault();
+  openBattle(territory.dataset.club);
+});
+
+document.getElementById("backToAtlas").addEventListener("click", () => {
+  renderCountryMap();
+  setMapView("atlas");
 });
 
 document.getElementById("answerForm").addEventListener("submit", (event) => {

@@ -8,11 +8,11 @@
       "name": "España",
       "league": "LaLiga",
       "flag": "🇪🇸",
-      "mapClass": "map-spain",
+      "mapPath": "M8 42 L14 24 L28 14 L43 17 L55 11 L73 16 L91 29 L87 45 L79 59 L69 71 L62 88 L47 96 L34 86 L22 83 L16 68 L7 57 Z",
       "clubs": [
-        { "id": "barcelona", "name": "Barcelona", "short": "FCB", "color": "#a61b46", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png" },
-        { "id": "real-madrid", "name": "Real Madrid", "short": "RMA", "color": "#e8e9ee", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png" },
-        { "id": "atletico", "name": "Atlético de Madrid", "short": "ATM", "color": "#df1d35", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png" }
+        { "id": "barcelona", "name": "Barcelona", "short": "FCB", "color": "#a61b46", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png", "map": [76, 45], "territoryPath": "M62 0 H100 V120 H68 L57 69 Z" },
+        { "id": "real-madrid", "name": "Real Madrid", "short": "RMA", "color": "#e8e9ee", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png", "map": [40, 43], "territoryPath": "M0 0 H62 L57 69 L30 73 L0 60 Z" },
+        { "id": "atletico", "name": "Atlético de Madrid", "short": "ATM", "color": "#df1d35", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png", "map": [39, 78], "territoryPath": "M0 60 L30 73 L57 69 L68 120 H0 Z" }
       ]
     },
     {
@@ -20,14 +20,14 @@
       "name": "Inglaterra",
       "league": "Premier League",
       "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
-      "mapClass": "map-england",
+      "mapPath": "M48 6 L63 13 L59 25 L71 35 L65 47 L74 58 L65 69 L70 81 L58 91 L52 106 L38 113 L29 104 L35 91 L26 80 L37 69 L31 56 L43 46 L38 33 L46 23 Z",
       "clubs": [
-        { "id": "chelsea", "name": "Chelsea", "short": "CHE", "color": "#1555a2", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png" },
-        { "id": "tottenham", "name": "Tottenham", "short": "TOT", "color": "#eef3fb", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png" },
-        { "id": "arsenal", "name": "Arsenal", "short": "ARS", "color": "#e32832", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png" },
-        { "id": "man-city", "name": "Manchester City", "short": "MCI", "color": "#6cbce5", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png" },
-        { "id": "man-united", "name": "Manchester United", "short": "MUN", "color": "#d71920", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png" },
-        { "id": "liverpool", "name": "Liverpool", "short": "LIV", "color": "#d7172f", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png" }
+        { "id": "chelsea", "name": "Chelsea", "short": "CHE", "color": "#1555a2", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png", "map": [39, 98], "territoryPath": "M0 84 H50 V120 H0 Z" },
+        { "id": "tottenham", "name": "Tottenham", "short": "TOT", "color": "#eef3fb", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png", "map": [40, 75], "territoryPath": "M0 66 H100 V84 H0 Z" },
+        { "id": "arsenal", "name": "Arsenal", "short": "ARS", "color": "#e32832", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png", "map": [62, 98], "territoryPath": "M50 84 H100 V120 H50 Z" },
+        { "id": "man-city", "name": "Manchester City", "short": "MCI", "color": "#6cbce5", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png", "map": [56, 35], "territoryPath": "M50 0 H100 V49 H50 Z" },
+        { "id": "man-united", "name": "Manchester United", "short": "MUN", "color": "#d71920", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png", "map": [63, 57], "territoryPath": "M48 49 H100 V66 H48 Z" },
+        { "id": "liverpool", "name": "Liverpool", "short": "LIV", "color": "#d7172f", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png", "map": [38, 45], "territoryPath": "M0 0 H50 V66 H0 Z" }
       ]
     },
     {
@@ -35,11 +35,11 @@
       "name": "Italia",
       "league": "Serie A",
       "flag": "🇮🇹",
-      "mapClass": "map-italy",
+      "mapPath": "M20 9 L43 10 L57 18 L61 31 L55 42 L65 52 L70 65 L82 75 L93 87 L88 99 L74 94 L63 82 L53 69 L42 62 L34 50 L23 44 L15 31 Z M70 105 L82 102 L91 109 L81 116 Z",
       "clubs": [
-        { "id": "juventus", "name": "Juventus", "short": "JUV", "color": "#f1f1f1", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png" },
-        { "id": "inter", "name": "Inter", "short": "INT", "color": "#1675bc", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png" },
-        { "id": "milan", "name": "AC Milan", "short": "MIL", "color": "#c9152d", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png" }
+        { "id": "juventus", "name": "Juventus", "short": "JUV", "color": "#f1f1f1", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png", "map": [52, 28], "territoryPath": "M44 0 H100 V52 L56 61 Z" },
+        { "id": "inter", "name": "Inter", "short": "INT", "color": "#1675bc", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png", "map": [28, 23], "territoryPath": "M0 0 H44 L56 61 L0 48 Z" },
+        { "id": "milan", "name": "AC Milan", "short": "MIL", "color": "#c9152d", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png", "map": [64, 77], "territoryPath": "M0 48 L56 61 L100 52 V120 H0 Z" }
       ]
     },
     {
@@ -47,10 +47,10 @@
       "name": "Alemania",
       "league": "Bundesliga",
       "flag": "🇩🇪",
-      "mapClass": "map-germany",
+      "mapPath": "M32 7 L47 13 L60 8 L69 20 L82 24 L76 39 L84 51 L75 63 L78 79 L65 86 L58 105 L43 111 L34 99 L20 94 L24 78 L14 67 L22 54 L16 40 L28 31 Z",
       "clubs": [
-        { "id": "bayern", "name": "Bayern Múnich", "short": "FCB", "color": "#df163b", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png" },
-        { "id": "dortmund", "name": "Borussia Dortmund", "short": "BVB", "color": "#f6d919", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png" }
+        { "id": "bayern", "name": "Bayern Múnich", "short": "FCB", "color": "#df163b", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png", "map": [58, 81], "territoryPath": "M0 70 L100 44 V120 H0 Z" },
+        { "id": "dortmund", "name": "Borussia Dortmund", "short": "BVB", "color": "#f6d919", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png", "map": [36, 43], "territoryPath": "M0 0 H100 V44 L0 70 Z" }
       ]
     },
     {
@@ -58,9 +58,9 @@
       "name": "Francia",
       "league": "Ligue 1",
       "flag": "🇫🇷",
-      "mapClass": "map-france",
+      "mapPath": "M30 11 L53 8 L73 20 L88 38 L82 61 L70 76 L59 96 L39 101 L22 86 L10 66 L14 43 Z",
       "clubs": [
-        { "id": "psg", "name": "Paris Saint-Germain", "short": "PSG", "color": "#17487c", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png" }
+        { "id": "psg", "name": "Paris Saint-Germain", "short": "PSG", "color": "#17487c", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png", "map": [50, 48], "territoryPath": "M0 0 H100 V120 H0 Z" }
       ]
     },
     {
@@ -68,10 +68,10 @@
       "name": "Guatemala",
       "league": "Liga Nacional",
       "flag": "🇬🇹",
-      "mapClass": "map-guatemala",
+      "mapPath": "M10 17 L37 12 L44 27 L60 22 L67 37 L88 39 L92 59 L78 67 L70 90 L50 103 L34 91 L19 95 L14 70 L5 56 Z",
       "clubs": [
-        { "id": "municipal", "name": "Municipal", "short": "MUN", "color": "#d5232f", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/7258.png" },
-        { "id": "comunicaciones", "name": "Comunicaciones", "short": "COM", "color": "#f1f2ee", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/7257.png" }
+        { "id": "municipal", "name": "Municipal", "short": "MUN", "color": "#d5232f", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/7258.png", "map": [34, 58], "territoryPath": "M0 0 H53 L65 120 H0 Z" },
+        { "id": "comunicaciones", "name": "Comunicaciones", "short": "COM", "color": "#f1f2ee", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/7257.png", "map": [68, 69], "territoryPath": "M53 0 H100 V120 H65 Z" }
       ]
     }
   ]

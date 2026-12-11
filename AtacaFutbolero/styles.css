@@ -364,8 +364,12 @@ button {
 
 .war-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(380px, 0.75fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
+}
+
+.war-layout > :is(.world-panel, .territory-panel) {
+  grid-column: 1 / -1;
 }
 
 .world-panel,
@@ -405,107 +409,482 @@ button {
 }
 
 .country-map {
-  position: relative;
-  min-height: 530px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
   margin-top: 18px;
-  overflow: hidden;
-  border: 1px solid #1e3e5e;
-  border-radius: 14px;
-  background:
-    linear-gradient(#21466435 1px, transparent 1px),
-    linear-gradient(90deg, #21466435 1px, transparent 1px),
-    radial-gradient(circle at 45% 45%, #123b5c, #06172c 70%);
-  background-size: 40px 40px, 40px 40px, auto;
-}
-
-.country-map::before,
-.country-map::after {
-  position: absolute;
-  border: 1px dashed #3c6681;
-  content: "";
-  transform: rotate(-14deg);
-}
-
-.country-map::before {
-  top: 42%;
-  left: 10%;
-  width: 70%;
-}
-
-.country-map::after {
-  top: 25%;
-  left: 37%;
-  width: 48%;
-  transform: rotate(54deg);
 }
 
 .country-node {
-  --control: #334d6b;
-  position: absolute;
-  z-index: 2;
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 9px;
-  width: 190px;
-  padding: 13px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 10px;
   color: var(--text);
-  border: 1px solid #6285a2;
-  border-left: 5px solid var(--control);
-  border-radius: 12px;
-  background: #0b203bf0;
-  box-shadow: 0 10px 30px #0005;
+  border: 1px solid #294967;
+  border-radius: 10px;
+  background: #07192f;
   text-align: left;
-  transition: transform 0.18s, border-color 0.18s;
+  transition: background 0.18s, border-color 0.18s, transform 0.18s;
 }
 
 .country-node:hover,
 .country-node.active {
   border-color: var(--gold);
-  transform: translateY(-4px);
+  background: #132e4b;
+  transform: translateY(-2px);
 }
 
 .country-node.active {
-  box-shadow: 0 0 0 3px #f5c84224, 0 14px 32px #0006;
+  box-shadow: inset 0 -3px var(--gold), 0 8px 22px #0004;
 }
 
 .country-node .flag {
-  font-size: 1.7rem;
+  font-size: 1.35rem;
 }
 
-.country-node strong,
-.country-node small {
+.country-node-copy {
+  min-width: 0;
+}
+
+.country-node-copy strong,
+.country-node-copy small {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.country-node strong {
-  font-size: 0.85rem;
+.country-node-copy strong {
+  margin-top: 2px;
+  font-size: 0.72rem;
   text-transform: uppercase;
 }
 
-.country-node small {
-  margin-top: 2px;
+.country-node-copy small {
   color: var(--muted);
-  font-size: 0.61rem;
+  font-size: 0.52rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
 }
 
 .country-score {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: 10px;
-  font-size: 0.62rem;
+  display: grid;
+  gap: 3px;
+  font-size: 0.58rem;
   font-weight: 900;
 }
 
 .country-score .score-blue { color: #68afff; }
 .country-score .score-red { color: #ff7888; }
-.country-score .score-locked { color: var(--gold); }
+.country-node.blue-control { border-left: 3px solid var(--blue); }
+.country-node.red-control { border-left: 3px solid var(--red); }
 
-.map-england { top: 8%; left: 8%; }
-.map-france { top: 38%; left: 13%; }
-.map-spain { bottom: 8%; left: 5%; }
-.map-germany { top: 16%; right: 13%; }
-.map-italy { top: 48%; right: 7%; }
-.map-guatemala { right: 34%; bottom: 7%; }
+.country-stage {
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid #244866;
+  border-radius: 16px;
+  background: #06172c;
+}
+
+.stage-toolbar {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(120px, 0.7fr) minmax(200px, 1.4fr) minmax(120px, 0.7fr);
+  align-items: stretch;
+  border-bottom: 1px solid #244866;
+  background: #0b203bf2;
+}
+
+.stage-toolbar > div {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 82px;
+  padding: 9px 16px;
+  text-align: center;
+}
+
+.stage-toolbar > div > span,
+.stage-toolbar > div > small {
+  color: var(--muted);
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.stage-toolbar > div > strong {
+  margin: 4px 0 2px;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+}
+
+.stage-toolbar > button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  color: var(--text);
+  border: 0;
+  background: transparent;
+  font-size: 1.25rem;
+  transition: background 0.18s;
+}
+
+.stage-toolbar > button:first-child { border-right: 1px solid #244866; }
+.stage-toolbar > button:last-child { border-left: 1px solid #244866; }
+.stage-toolbar > button:hover { background: #173752; }
+.stage-toolbar > button small {
+  color: var(--muted);
+  font-size: 0.55rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.map-viewport {
+  position: relative;
+  display: grid;
+  min-height: 470px;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 48%, #174563 0, #0b2945 38%, #06172c 72%);
+}
+
+.map-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.65;
+  background:
+    linear-gradient(#2a577126 1px, transparent 1px),
+    linear-gradient(90deg, #2a577126 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(circle, #000 25%, transparent 75%);
+}
+
+.map-viewport::before,
+.map-viewport::after {
+  position: absolute;
+  border: 1px dashed #3a6985;
+  border-radius: 50%;
+  content: "";
+  opacity: 0.45;
+}
+
+.map-viewport::before { width: 72%; height: 72%; }
+.map-viewport::after { width: 95%; height: 42%; }
+
+.map-watermark {
+  position: absolute;
+  right: -0.03em;
+  bottom: -0.18em;
+  color: #ffffff08;
+  font-size: clamp(4rem, 10vw, 8rem);
+  font-weight: 950;
+  letter-spacing: -0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.country-shadow {
+  fill: #020b16;
+  opacity: 0.65;
+  transform: translate(2px, 3px);
+}
+
+.map-compass {
+  position: absolute;
+  top: 25px;
+  right: 25px;
+  display: grid;
+  width: 38px;
+  height: 54px;
+  place-items: center;
+  color: var(--gold);
+  font-size: 0.6rem;
+}
+
+.map-compass i {
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(var(--gold) 50%, #567086 50%);
+  transform: rotate(18deg);
+}
+
+/* League atlas */
+.country-map {
+  display: block;
+  min-height: 610px;
+  padding: 0;
+}
+
+.league-atlas {
+  position: relative;
+  width: min(100%, 1180px);
+  min-height: 610px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid #244866;
+  border-radius: 16px;
+  background:
+    linear-gradient(#2a577126 1px, transparent 1px),
+    linear-gradient(90deg, #2a577126 1px, transparent 1px),
+    radial-gradient(circle at 50% 48%, #173d5b, #06172c 72%);
+  background-size: 38px 38px, 38px 38px, auto;
+}
+
+.atlas-backdrop {
+  position: absolute;
+  inset: 7% 8%;
+  width: 84%;
+  height: 86%;
+  opacity: 0.3;
+}
+
+.atlas-backdrop path {
+  fill: #254966;
+  stroke: #4b718d;
+  stroke-width: 1.2;
+}
+
+.atlas-title {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  color: #ffffff0b;
+  font-size: clamp(3.4rem, 7vw, 6.5rem);
+  font-weight: 950;
+  letter-spacing: -0.07em;
+  line-height: 0.8;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.atlas-title small {
+  display: block;
+  font-size: 0.16em;
+  letter-spacing: 0.12em;
+  text-align: right;
+}
+
+.atlas-country {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  color: var(--text);
+  border: 0;
+  background: transparent;
+  filter: drop-shadow(5px 8px 3px #020a14b8);
+  transition: filter 0.18s, transform 0.18s;
+}
+
+.atlas-country svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.atlas-country path {
+  stroke: #e7f4fb;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.atlas-country > span {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: none;
+}
+
+.atlas-country:hover,
+.atlas-country.active {
+  z-index: 4;
+  filter: drop-shadow(0 0 10px #f5c842aa) drop-shadow(6px 10px 3px #020a14b8);
+  transform: scale(1.08);
+}
+
+.atlas-espana { left: 21%; top: 61%; width: 132px; height: 144px; }
+.atlas-inglaterra { left: 35%; top: 10%; width: 86px; height: 144px; }
+.atlas-francia { left: 37%; top: 35%; width: 115px; height: 144px; }
+.atlas-alemania { left: 60%; top: 27%; width: 101px; height: 144px; }
+.atlas-italia { left: 64%; top: 51%; width: 99px; height: 161px; }
+.atlas-guatemala { right: 8%; bottom: 3%; width: 74px; height: 86px; }
+
+.country-node {
+  position: absolute;
+  z-index: 5;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 190px;
+  min-height: 76px;
+  padding: 11px 12px;
+  border: 1px solid #527895;
+  border-left: 5px solid #71879a;
+  border-radius: 12px;
+  background: #071a31f2;
+  box-shadow: 0 10px 22px #0006;
+}
+
+.country-node::after {
+  position: absolute;
+  top: 50%;
+  width: 45px;
+  border-top: 1px dashed #7694aa;
+  content: "";
+}
+
+.country-node .flag {
+  width: 42px;
+  height: 29px;
+  border: 1px solid #ffffff88;
+  border-radius: 2px;
+  box-shadow: 0 3px 8px #0005;
+}
+
+.flag-espana { background: linear-gradient(#aa151b 0 25%, #f1bf00 25% 75%, #aa151b 75%); }
+.flag-inglaterra {
+  background:
+    linear-gradient(90deg, transparent 42%, #d51f35 42% 58%, transparent 58%),
+    linear-gradient(transparent 39%, #d51f35 39% 61%, transparent 61%),
+    #f5f5f1;
+}
+.flag-italia { background: linear-gradient(90deg, #16834b 0 33%, #f5f5f1 33% 67%, #d52b35 67%); }
+.flag-alemania { background: linear-gradient(#161616 0 33%, #d51f35 33% 67%, #f6cf2d 67%); }
+.flag-francia { background: linear-gradient(90deg, #1d4f9c 0 33%, #f5f5f1 33% 67%, #e02b3e 67%); }
+.flag-guatemala { background: linear-gradient(90deg, #58a8d4 0 33%, #f5f5f1 33% 67%, #58a8d4 67%); }
+
+.country-node-copy strong {
+  font-size: 0.88rem;
+}
+
+.country-node-copy small {
+  margin-top: 3px;
+  font-size: 0.58rem;
+}
+
+.country-score b {
+  color: var(--gold);
+  font-size: 0.58rem;
+}
+
+.country-node.blue-control { border-left-color: var(--blue); }
+.country-node.red-control { border-left-color: var(--red); }
+.country-node.active { border-color: var(--gold); }
+
+.card-inglaterra { top: 28px; left: 22px; }
+.card-alemania { top: 45px; right: 22px; }
+.card-francia { top: 245px; left: 12px; }
+.card-italia { top: 267px; right: 12px; }
+.card-espana { bottom: 45px; left: 20px; }
+.card-guatemala { right: 20px; bottom: 30px; }
+.card-inglaterra::after,
+.card-francia::after,
+.card-espana::after { right: -45px; transform: rotate(12deg); }
+.card-alemania::after,
+.card-italia::after,
+.card-guatemala::after { left: -45px; transform: rotate(-12deg); }
+
+/* Divided country map */
+.stage-toolbar {
+  grid-template-columns: 74px minmax(0, 1fr) 74px;
+}
+
+.stage-toolbar > button small {
+  display: none;
+}
+
+.map-viewport {
+  min-height: 690px;
+}
+
+.territory-map {
+  position: relative;
+  z-index: 2;
+  width: min(90%, 800px);
+  max-height: 650px;
+  overflow: visible;
+  filter: drop-shadow(0 24px 28px #0009);
+}
+
+.territory-region {
+  --territory-fill: var(--neutral-fill, #244b68);
+  cursor: pointer;
+  outline: none;
+}
+
+.territory-region.owner-blue { --territory-fill: #1767b9; }
+.territory-region.owner-red { --territory-fill: #b82b3e; }
+.territory-region.unavailable { cursor: default; }
+
+.territory-area {
+  fill: var(--territory-fill);
+  stroke: #b4d6e7;
+  stroke-width: 1.15;
+  transition: fill 0.18s, filter 0.18s;
+  vector-effect: non-scaling-stroke;
+}
+
+.territory-region:not(.unavailable):hover .territory-area,
+.territory-region:not(.unavailable):focus .territory-area {
+  fill: color-mix(in srgb, var(--territory-fill) 65%, var(--gold));
+  stroke: var(--gold);
+  stroke-width: 2;
+  filter: brightness(1.2);
+}
+
+.territory-region:not(.unavailable):hover .region-badge-ring,
+.territory-region:not(.unavailable):focus .region-badge-ring {
+  stroke: var(--gold);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px #f5c842);
+}
+
+.territory-region.locked .territory-area {
+  filter: saturate(0.45);
+}
+
+.region-badge-ring {
+  fill: #07162d;
+  stroke: #f5f7f8;
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+}
+
+.territory-region.owner-blue .region-badge-ring { stroke: #73b7ff; }
+.territory-region.owner-red .region-badge-ring { stroke: #ff7c8c; }
+.territory-region.locked .region-badge-ring { stroke: var(--gold); stroke-dasharray: 2 1; }
+
+.region-fallback,
+.region-name,
+.region-status {
+  fill: #f5f8fb;
+  font-family: Arial, sans-serif;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #06172c;
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+  text-anchor: middle;
+}
+
+.region-fallback { font-size: 3.3px; }
+.region-name { font-size: 4px; text-transform: uppercase; }
+.region-status { fill: #d0e0e9; font-size: 2.7px; font-weight: 700; }
+
+.country-outline {
+  fill: none;
+  stroke: #8dd7f2;
+  stroke-width: 1.8;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
 
 .map-legend {
   display: flex;
@@ -542,8 +921,51 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
+.territory-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.territory-navigation button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 15px;
+  color: var(--text);
+  border: 1px solid #53738c;
+  border-radius: 9px;
+  background: #0c2944;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  transition: border-color 0.18s, transform 0.18s;
+}
+
+.territory-navigation button:hover {
+  border-color: var(--gold);
+  transform: translateX(-3px);
+}
+
+.territory-navigation button span {
+  color: var(--gold);
+  font-size: 1.1rem;
+}
+
+.territory-navigation small {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .country-header .country-flag {
-  font-size: 2.5rem;
+  font-size: 3.2rem;
 }
 
 .country-header h2,
@@ -556,6 +978,14 @@ button {
   text-transform: uppercase;
 }
 
+.league-label {
+  color: var(--cyan);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .country-header p {
   margin-top: 3px;
   color: var(--muted);
@@ -564,10 +994,10 @@ button {
 
 .club-map {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
   min-height: 430px;
-  align-content: stretch;
+  align-content: start;
   margin-top: 18px;
 }
 
@@ -575,32 +1005,25 @@ button {
   --owner: #334d6b;
   position: relative;
   display: grid;
-  min-height: 118px;
-  place-items: center;
-  align-content: center;
-  gap: 7px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 78px;
   overflow: hidden;
-  padding: 17px 10px;
+  padding: 11px 13px;
   color: var(--text);
-  border: 0;
+  border: 1px solid color-mix(in srgb, var(--owner) 70%, #566d80);
+  border-radius: 11px;
   background: linear-gradient(145deg, color-mix(in srgb, var(--owner) 45%, #10243b), #0b1d32);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--owner) 75%, #6e8599);
-  clip-path: polygon(6% 0, 94% 3%, 100% 84%, 88% 100%, 5% 94%, 0 18%);
+  box-shadow: inset 4px 0 var(--owner);
+  text-align: left;
   transition: filter 0.18s, transform 0.18s;
-}
-
-.club-territory:nth-child(2n) {
-  clip-path: polygon(3% 5%, 89% 0, 100% 18%, 95% 94%, 12% 100%, 0 80%);
-}
-
-.club-territory:nth-child(3n) {
-  clip-path: polygon(10% 0, 100% 8%, 95% 89%, 74% 100%, 0 92%, 3% 15%);
 }
 
 .club-territory:hover:not(:disabled) {
   z-index: 2;
   filter: brightness(1.2);
-  transform: scale(1.025);
+  transform: translateX(4px);
 }
 
 .club-territory.owner-blue { --owner: var(--blue); }
@@ -608,6 +1031,7 @@ button {
 .club-territory.locked { filter: saturate(0.55); }
 
 .club-badge,
+.map-badge,
 .battle-badge {
   position: relative;
   display: grid;
@@ -625,6 +1049,7 @@ button {
 }
 
 .club-badge img,
+.map-badge img,
 .battle-badge img {
   position: absolute;
   inset: 4px;
@@ -635,14 +1060,32 @@ button {
 }
 
 .club-badge b,
+.map-badge b,
 .battle-badge b {
   font-size: 0.68rem;
   font-weight: 950;
 }
 
-.club-territory > strong {
+.map-badge {
+  overflow: visible;
+  border-color: color-mix(in srgb, var(--owner) 78%, #fff);
+  box-shadow: 0 0 0 4px #06172ccc, 0 8px 18px #0008;
+}
+
+.map-badge img {
+  border-radius: 50%;
+}
+
+.territory-copy {
+  min-width: 0;
+}
+
+.territory-copy > strong {
+  display: block;
   font-size: 0.76rem;
-  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .club-status {
@@ -663,6 +1106,8 @@ button {
 }
 
 .territory-owner {
+  display: block;
+  margin-top: 4px;
   color: #dbe6ef;
   font-size: 0.58rem;
   font-weight: 800;
@@ -1008,17 +1453,52 @@ html[data-portal-theme="light"] :is(.setup-card input, .battle-answers input) {
 }
 
 html[data-portal-theme="light"] .country-map {
-  background:
-    linear-gradient(#2146641c 1px, transparent 1px),
-    linear-gradient(90deg, #2146641c 1px, transparent 1px),
-    radial-gradient(circle at 45% 45%, #d5e8ed, #edf4f6 70%);
-  background-size: 40px 40px, 40px 40px, auto;
+  background: transparent;
 }
 
 html[data-portal-theme="light"] .country-node {
   color: var(--text);
   background: #fffffff0;
   box-shadow: 0 10px 24px #2d526626;
+}
+
+html[data-portal-theme="light"] :is(.country-stage, .stage-toolbar) {
+  background: #f8fbfc;
+}
+
+html[data-portal-theme="light"] .stage-toolbar > button {
+  color: var(--text);
+}
+
+html[data-portal-theme="light"] .stage-toolbar > button:hover {
+  background: #e0edf1;
+}
+
+html[data-portal-theme="light"] .territory-navigation button {
+  color: var(--text);
+  background: #e7f1f4;
+}
+
+html[data-portal-theme="light"] .map-viewport {
+  background: radial-gradient(circle at 50% 48%, #d8ecf1 0, #c4dfe7 38%, #edf5f7 72%);
+}
+
+html[data-portal-theme="light"] .country-land {
+  fill: #9ec7d3;
+  stroke: #347b96;
+}
+
+html[data-portal-theme="light"] .map-badge {
+  box-shadow: 0 0 0 4px #edf5f7dd, 0 8px 18px #34566a45;
+}
+
+html[data-portal-theme="light"] .club-territory {
+  color: var(--text);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--owner) 22%, #fff), #edf4f6);
+}
+
+html[data-portal-theme="light"] .territory-owner {
+  color: #506b79;
 }
 
 html[data-portal-theme="light"] :is(.log-entry, .empty-log) {
@@ -1031,7 +1511,7 @@ html[data-portal-theme="light"] :is(.log-entry, .empty-log) {
   }
 
   .club-map {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     min-height: auto;
   }
 }
@@ -1099,29 +1579,72 @@ html[data-portal-theme="light"] :is(.log-entry, .empty-log) {
   }
 
   .country-map {
+    display: block;
+    min-height: auto;
+    padding: 0;
+  }
+
+  .league-atlas {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    min-height: auto;
-    padding: 10px;
+    min-height: 760px;
+    padding: 445px 10px 10px;
+    align-content: end;
   }
 
-  .country-map::before,
-  .country-map::after {
+  .atlas-backdrop {
+    inset: 15px 4% auto;
+    width: 92%;
+    height: 410px;
+  }
+
+  .atlas-title {
+    top: 385px;
+    bottom: auto;
+    font-size: 3.6rem;
+  }
+
+  .atlas-espana { left: 15%; top: 263px; width: 105px; height: 121px; }
+  .atlas-inglaterra { left: 35%; top: 20px; width: 70px; height: 121px; }
+  .atlas-francia { left: 37%; top: 134px; width: 94px; height: 121px; }
+  .atlas-alemania { left: 56%; top: 99px; width: 84px; height: 121px; }
+  .atlas-italia { left: 60%; top: 231px; width: 83px; height: 138px; }
+  .atlas-guatemala { right: 5%; top: 338px; bottom: auto; width: 58px; height: 66px; }
+
+  .country-node::after {
     display: none;
   }
 
   .country-node {
     position: static;
     width: auto;
+    min-height: 76px;
   }
 
-  .club-map {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .stage-toolbar {
+    grid-template-columns: 72px 1fr 72px;
+  }
+
+  .stage-toolbar > button small {
+    display: none;
+  }
+
+  .map-viewport {
+    min-height: 440px;
+  }
+
+  .territory-map {
+    width: min(88%, 390px);
+    max-height: 410px;
   }
 
   .battle-log-panel {
     grid-template-columns: 1fr;
+  }
+
+  .territory-navigation {
+    align-items: flex-start;
   }
 
 }
@@ -1141,17 +1664,53 @@ html[data-portal-theme="light"] :is(.log-entry, .empty-log) {
     padding: 17px;
   }
 
-  .country-map,
-  .club-map {
+  .league-atlas {
     grid-template-columns: 1fr;
+    min-height: 950px;
   }
 
   .country-node {
-    min-height: 92px;
+    min-height: 76px;
   }
 
-  .club-territory {
-    min-height: 110px;
+  .stage-toolbar {
+    grid-template-columns: 52px 1fr 52px;
+  }
+
+  .stage-toolbar > div {
+    min-height: 76px;
+    padding-inline: 7px;
+  }
+
+  .stage-toolbar > div > strong {
+    font-size: 0.92rem;
+  }
+
+  .stage-toolbar > div > small {
+    max-width: 210px;
+  }
+
+  .map-viewport {
+    min-height: 410px;
+  }
+
+  .territory-map {
+    width: min(94%, 330px);
+    max-height: 380px;
+  }
+
+  .territory-navigation {
+    display: grid;
+  }
+
+  .territory-navigation button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .map-compass {
+    top: 16px;
+    right: 12px;
   }
 
   .answer-review,

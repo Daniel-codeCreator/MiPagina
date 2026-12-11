@@ -7,7 +7,7 @@
     <title>Ataca Futbolero | Conquista los clubes</title>
     <meta name="description" content="Juego de conquista futbolera para dos jugadores." />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=1" />
+    <link rel="stylesheet" href="styles.css?v=6" />
     <link rel="stylesheet" href="../site.css?v=5" />
     <link rel="stylesheet" href="../game-theme.css?v=3" />
     <script src="../portal-theme.js?v=4"></script>
@@ -56,21 +56,25 @@
           <div id="playerRed" class="commander red"></div>
         </div>
 
-        <div class="war-layout">
-          <section class="world-panel">
+        <div id="warLayout" class="war-layout atlas-view">
+          <section id="atlasPanel" class="world-panel">
             <div class="panel-heading">
-              <div><span>MAPA GENERAL</span><h2>Frentes activos</h2></div>
+              <div><span>ATLAS DE LIGAS</span><h2>Elige un frente</h2></div>
             <p id="turnMessage"></p>
             </div>
-            <div id="countryMap" class="country-map" aria-label="Mapa de países"></div>
+            <nav id="countryMap" class="country-map" aria-label="Países y ligas disponibles"></nav>
             <div class="map-legend"><span><i class="blue-dot"></i>Jugador azul</span><span><i class="red-dot"></i>Jugador rojo</span><span><i class="neutral-dot"></i>Sin conquistar</span></div>
           </section>
 
-          <aside class="territory-panel">
+          <section id="territoryPanel" class="territory-panel" hidden>
+            <div class="territory-navigation">
+              <button id="backToAtlas" type="button"><span>←</span> Volver al atlas de ligas</button>
+              <small>Selecciona una división del mapa para atacar</small>
+            </div>
             <div id="countryHeader" class="country-header"></div>
-            <div id="clubMap" class="club-map"></div>
+            <div id="countryStage" class="country-stage" aria-live="polite"></div>
             <p class="attack-note">Un club neutral exige una respuesta exacta del atacante. Si pertenece al rival, ambos disputan el territorio. Después de tres batallas queda cerrado.</p>
-          </aside>
+          </section>
         </div>
 
         <section class="battle-log-panel">
@@ -103,7 +107,7 @@
       <div class="final-card"><span>FIN DE LA CAMPAÑA</span><h2 id="finalTitle"></h2><div id="finalScore"></div><p id="finalMessage"></p><button id="playAgain" type="button">Nueva partida</button></div>
     </div>
 
-    <script src="logic/DatosAtaca.js?v=2"></script>
-    <script src="logic/JuegoAtaca.js?v=2"></script>
+    <script src="logic/DatosAtaca.js?v=3"></script>
+    <script src="logic/JuegoAtaca.js?v=7"></script>
   </body>
 </html>

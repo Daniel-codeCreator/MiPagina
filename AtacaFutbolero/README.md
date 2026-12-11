@@ -66,6 +66,8 @@ Por ejemplo, una pregunta cuya respuesta sea `Ronaldinho` puede aceptar variante
 
 ## Paises y clubes
 
+El atlas permite elegir una liga desde un mapa regional con paises coloreados como sus banderas y fichas con el progreso de la campaña. Al abrir una liga, el atlas se reemplaza por una vista amplia del pais dividido en territorios: cada division pertenece a un club, muestra su escudo y cambia de color segun el jugador que la controla. El boton `Volver al atlas de ligas` permite regresar al selector general.
+
 | Liga | Clubes |
 | --- | --- |
 | LaLiga | Barcelona, Real Madrid y Atletico de Madrid |
