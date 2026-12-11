@@ -1,0 +1,38 @@
+{
+  "league": "Serie A",
+  "questions": {
+    "juventus": [
+      { "type": "number", "prompt": "¿En qué año se fundó la Juventus?", "answer": 1897 },
+      { "type": "text", "prompt": "¿Cuál es el apodo italiano de Juventus que significa blanquinegros?", "answer": "Bianconeri", "aliases": ["I Bianconeri", "Los Bianconeri", "Blanquinegros"] },
+      { "type": "number", "prompt": "¿Cuántas Copas de Europa o Champions había ganado Juventus hasta 2026?", "answer": 2 },
+      { "type": "text", "prompt": "¿En qué ciudad italiana juega como local la Juventus?", "answer": "Turín", "aliases": ["Turin", "Torino"] },
+      { "type": "text", "prompt": "¿De qué color eran las camisetas originales de Juventus antes del blanco y negro?", "answer": "Rosa", "aliases": ["Rosado", "Pink"] },
+      { "type": "text", "prompt": "¿Quién marcó el único gol de Juventus en la final de Copa de Europa de 1985?", "answer": "Michel Platini", "aliases": ["Platini"] },
+      { "type": "text", "prompt": "¿A qué club derrotó Juventus por penales en la final de Champions de 1996?", "answer": "Ajax", "aliases": ["AFC Ajax", "Ajax Amsterdam"] },
+      { "type": "text", "prompt": "¿Quién entrenó a Juventus en el título de Champions de 1996?", "answer": "Marcello Lippi", "aliases": ["Lippi"] },
+      { "type": "number", "prompt": "¿Cuántas ligas consecutivas ganó Juventus entre 2011/12 y 2019/20?", "answer": 9 }
+    ],
+    "inter": [
+      { "type": "number", "prompt": "¿En qué año se fundó el Inter de Milán?", "answer": 1908 },
+      { "type": "text", "prompt": "¿Cuál es el apodo italiano del Inter por sus colores negro y azul?", "answer": "Nerazzurri", "aliases": ["I Nerazzurri", "Los Nerazzurri", "Negriazules"] },
+      { "type": "number", "prompt": "¿Cuántas Copas de Europa o Champions había ganado Inter hasta 2026?", "answer": 3 },
+      { "type": "text", "prompt": "¿Qué entrenador llevó al Inter al triplete de 2010?", "answer": "José Mourinho", "aliases": ["Jose Mourinho", "Mourinho", "José Mário dos Santos Mourinho"] },
+      { "type": "text", "prompt": "¿A qué club derrotó Inter en la final de Copa de Europa de 1964?", "answer": "Real Madrid", "aliases": ["Madrid", "Real Madrid CF"] },
+      { "type": "text", "prompt": "¿Quién entrenó al famoso Grande Inter de los años sesenta?", "answer": "Helenio Herrera", "aliases": ["Herrera", "Il Mago"] },
+      { "type": "number", "prompt": "¿En qué año se convirtió Inter en el primer club italiano en ganar un triplete continental?", "answer": 2010 },
+      { "type": "text", "prompt": "¿Quién marcó los dos goles del Inter en la final de Champions de 2010?", "answer": "Diego Milito", "aliases": ["Milito", "Diego Alberto Milito"] },
+      { "type": "text", "prompt": "¿A qué club italiano derrotó Inter en la final de Copa UEFA de 1998?", "answer": "Lazio", "aliases": ["SS Lazio"] }
+    ],
+    "milan": [
+      { "type": "number", "prompt": "¿En qué año se fundó el AC Milan?", "answer": 1899 },
+      { "type": "text", "prompt": "¿Cuál es el apodo italiano del Milan por sus colores rojo y negro?", "answer": "Rossoneri", "aliases": ["I Rossoneri", "Los Rossoneri", "Rojinegros"] },
+      { "type": "number", "prompt": "¿Cuántas Copas de Europa o Champions había ganado AC Milan hasta 2026?", "answer": 7 },
+      { "type": "text", "prompt": "¿Quién es el máximo goleador histórico del AC Milan?", "answer": "Gunnar Nordahl", "aliases": ["Nordahl", "Nils Gunnar Nordahl"] },
+      { "type": "text", "prompt": "¿A qué club derrotó Milan para ganar su primera Copa de Europa en 1963?", "answer": "Benfica", "aliases": ["SL Benfica"] },
+      { "type": "text", "prompt": "¿Quién marcó los dos goles del Milan en la final de Copa de Europa de 1963?", "answer": "José Altafini", "aliases": ["Jose Altafini", "Altafini"] },
+      { "type": "text", "prompt": "¿A qué club derrotó Milan 4-0 en la final de Champions de 1994?", "answer": "Barcelona", "aliases": ["FC Barcelona", "Barça", "Barca"] },
+      { "type": "text", "prompt": "¿Quién marcó los dos goles del Milan en la final de Champions de 2007?", "answer": "Filippo Inzaghi", "aliases": ["Inzaghi", "Pippo Inzaghi"] },
+      { "type": "text", "prompt": "¿Quién entrenó al Milan en su primera Copa de Europa de 1963?", "answer": "Nereo Rocco", "aliases": ["Rocco", "El Paron"] }
+    ]
+  }
+}

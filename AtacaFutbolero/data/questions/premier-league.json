@@ -1,0 +1,71 @@
+{
+  "league": "Premier League",
+  "questions": {
+    "chelsea": [
+      { "type": "number", "prompt": "¿En qué año se fundó el Chelsea FC?", "answer": 1905 },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio del Chelsea?", "answer": "Stamford Bridge", "aliases": ["The Bridge"] },
+      { "type": "text", "prompt": "¿Cuál es el apodo tradicional del Chelsea?", "answer": "The Blues", "aliases": ["Blues", "Los Blues", "Los Azules"] },
+      { "type": "text", "prompt": "¿Quién es el máximo goleador histórico del Chelsea?", "answer": "Frank Lampard", "aliases": ["Lampard", "Frank James Lampard"] },
+      { "type": "number", "prompt": "¿En qué año ganó Chelsea su primera liga inglesa?", "answer": 1955 },
+      { "type": "text", "prompt": "¿A qué club derrotó Chelsea en la final repetida de FA Cup de 1970?", "answer": "Leeds United", "aliases": ["Leeds", "LUFC"] },
+      { "type": "text", "prompt": "¿Quién marcó el primer gol del Chelsea en la final de FA Cup de 1997?", "answer": "Roberto Di Matteo", "aliases": ["Di Matteo", "Roberto DiMatteo"] },
+      { "type": "text", "prompt": "¿Quién convirtió el penal ganador del Chelsea en la final de Champions de 2012?", "answer": "Didier Drogba", "aliases": ["Drogba"] },
+      { "type": "text", "prompt": "¿Qué club enfrentó Chelsea para ganar la Recopa de Europa de 1971?", "answer": "Real Madrid", "aliases": ["Madrid", "Real Madrid CF"] }
+    ],
+    "tottenham": [
+      { "type": "number", "prompt": "¿En qué año se fundó el Tottenham Hotspur?", "answer": 1882 },
+      { "type": "text", "prompt": "¿Cuál es el apodo más conocido del Tottenham?", "answer": "Spurs", "aliases": ["The Spurs", "Los Spurs"] },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio inaugurado por Tottenham en 2019?", "answer": "Tottenham Hotspur Stadium", "aliases": ["Tottenham Stadium", "Estadio del Tottenham Hotspur"] },
+      { "type": "text", "prompt": "¿Cómo se llamaba el estadio histórico del Tottenham antes de su actual recinto?", "answer": "White Hart Lane", "aliases": ["The Lane"] },
+      { "type": "number", "prompt": "¿En qué año ganó Tottenham la FA Cup siendo un club fuera de la Football League?", "answer": 1901 },
+      { "type": "text", "prompt": "¿Quién dirigió al Tottenham del doblete de Liga y FA Cup de 1960/61?", "answer": "Bill Nicholson", "aliases": ["Nicholson", "William Nicholson"] },
+      { "type": "text", "prompt": "¿Qué figura histórica inspiró el gallo con espuelas del escudo del Tottenham?", "answer": "Harry Hotspur", "aliases": ["Henry Percy", "Sir Henry Percy"] },
+      { "type": "text", "prompt": "¿Quién marcó el famoso gol ganador del Tottenham en la repetición de la final de FA Cup de 1981?", "answer": "Ricky Villa", "aliases": ["Ricardo Villa", "Ricardo Julio Villa"] },
+      { "type": "text", "prompt": "¿Quién fue el primer jugador negro del primer equipo del Tottenham?", "answer": "Walter Tull", "aliases": ["Walter Daniel John Tull"] }
+    ],
+    "arsenal": [
+      { "type": "number", "prompt": "¿En qué año se fundó el Arsenal?", "answer": 1886 },
+      { "type": "text", "prompt": "¿Cuál es el apodo tradicional del Arsenal?", "answer": "The Gunners", "aliases": ["Gunners", "Los Gunners", "Los Artilleros"] },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio del Arsenal inaugurado en 2006?", "answer": "Emirates Stadium", "aliases": ["The Emirates", "Estadio Emirates", "Ashburton Grove"] },
+      { "type": "text", "prompt": "¿Qué entrenador dirigió al Arsenal de los Invencibles en 2003-04?", "answer": "Arsène Wenger", "aliases": ["Arsene Wenger", "Wenger"] },
+      { "type": "text", "prompt": "¿Cuál fue el nombre original del Arsenal?", "answer": "Dial Square", "aliases": ["Dial Square FC", "Dial Square Football Club"] },
+      { "type": "text", "prompt": "¿Qué entrenador introdujo las mangas blancas del Arsenal en 1933?", "answer": "Herbert Chapman", "aliases": ["Chapman"] },
+      { "type": "text", "prompt": "¿Quién marcó el gol que dio la liga al Arsenal en Anfield en 1989?", "answer": "Michael Thomas", "aliases": ["Thomas", "Michael Lauriston Thomas"] },
+      { "type": "text", "prompt": "¿Quién fue el capitán del Arsenal campeón de Premier League en 1997/98?", "answer": "Tony Adams", "aliases": ["Adams", "Tony Alexander Adams"] },
+      { "type": "number", "prompt": "¿Cuántos partidos empató Arsenal en su liga invicta de 2003/04?", "answer": 12 }
+    ],
+    "man-city": [
+      { "type": "number", "prompt": "¿En qué año sitúa el Manchester City sus orígenes como St. Mark's?", "answer": 1880 },
+      { "type": "text", "prompt": "¿Cuál es el apodo tradicional del Manchester City?", "answer": "The Citizens", "aliases": ["Citizens", "Los Citizens", "Sky Blues", "The Sky Blues"] },
+      { "type": "text", "prompt": "¿Quién es el máximo goleador histórico del Manchester City?", "answer": "Sergio Agüero", "aliases": ["Sergio Aguero", "Kun Agüero", "Kun Aguero", "Agüero", "Aguero"] },
+      { "type": "number", "prompt": "¿En qué año ganó el Manchester City su primera Champions League?", "answer": 2023 },
+      { "type": "text", "prompt": "¿Cómo se llamaba el club inmediatamente antes de convertirse en Manchester City en 1894?", "answer": "Ardwick AFC", "aliases": ["Ardwick", "Ardwick Association Football Club"] },
+      { "type": "text", "prompt": "¿A qué club derrotó City para ganar su primer gran título en 1904?", "answer": "Bolton Wanderers", "aliases": ["Bolton"] },
+      { "type": "number", "prompt": "¿En qué año ganó Manchester City su primera liga inglesa?", "answer": 1937 },
+      { "type": "text", "prompt": "¿Quién marcó el gol del título del City contra QPR en 2012?", "answer": "Sergio Agüero", "aliases": ["Sergio Aguero", "Agüero", "Aguero", "Kun Aguero"] },
+      { "type": "text", "prompt": "¿Quién marcó de chilena el gol ganador del City en la final de Copa de la Liga de 1976?", "answer": "Dennis Tueart", "aliases": ["Tueart"] }
+    ],
+    "man-united": [
+      { "type": "number", "prompt": "¿En qué año se fundó el club que luego sería Manchester United?", "answer": 1878 },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio del Manchester United?", "answer": "Old Trafford", "aliases": ["Theatre of Dreams", "Theater of Dreams", "Teatro de los Sueños"] },
+      { "type": "text", "prompt": "¿Cuál es el apodo tradicional del Manchester United?", "answer": "The Red Devils", "aliases": ["Red Devils", "Los Diablos Rojos", "Los Red Devils"] },
+      { "type": "text", "prompt": "¿Quién es el máximo goleador histórico del Manchester United?", "answer": "Wayne Rooney", "aliases": ["Rooney", "Wayne Mark Rooney"] },
+      { "type": "text", "prompt": "¿Cuál fue el nombre original del Manchester United?", "answer": "Newton Heath", "aliases": ["Newton Heath LYR FC", "Newton Heath LYR Football Club"] },
+      { "type": "number", "prompt": "¿En qué año adoptó Newton Heath el nombre Manchester United?", "answer": 1902 },
+      { "type": "text", "prompt": "¿Quién fue el capitán del United en la final de Copa de Europa de 1968?", "answer": "Bobby Charlton", "aliases": ["Sir Bobby Charlton", "Robert Charlton"] },
+      { "type": "text", "prompt": "¿Quién marcó el gol ganador del United en la repetición de la final de FA Cup de 1990?", "answer": "Lee Martin", "aliases": ["Lee Andrew Martin"] },
+      { "type": "text", "prompt": "¿Quién marcó el gol ganador del United en la final de Champions de 1999?", "answer": "Ole Gunnar Solskjaer", "aliases": ["Solskjaer", "Ole Gunnar Solskjær", "Ole"] }
+    ],
+    "liverpool": [
+      { "type": "number", "prompt": "¿En qué año se fundó el Liverpool FC?", "answer": 1892 },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio del Liverpool?", "answer": "Anfield", "aliases": ["Anfield Road"] },
+      { "type": "number", "prompt": "¿Cuántas Copas de Europa o Champions había ganado Liverpool hasta 2026?", "answer": 6 },
+      { "type": "text", "prompt": "¿Qué entrenador dirigió al Liverpool campeón de Champions en Estambul 2005?", "answer": "Rafael Benítez", "aliases": ["Rafa Benítez", "Rafa Benitez", "Rafael Benitez", "Benítez"] },
+      { "type": "text", "prompt": "¿La salida de qué club de Anfield provocó la creación del Liverpool FC?", "answer": "Everton", "aliases": ["Everton FC"] },
+      { "type": "number", "prompt": "¿En qué año ganó Liverpool su primera liga inglesa?", "answer": 1901 },
+      { "type": "text", "prompt": "¿A qué club dirigía Bill Shankly antes de llegar al Liverpool?", "answer": "Huddersfield Town", "aliases": ["Huddersfield"] },
+      { "type": "text", "prompt": "¿Qué portero del Liverpool hizo las piernas de espagueti en la final europea de 1984?", "answer": "Bruce Grobbelaar", "aliases": ["Grobbelaar"] },
+      { "type": "text", "prompt": "¿Quién marcó el tercer gol del Liverpool en la remontada de la final de Champions de 2005?", "answer": "Xabi Alonso", "aliases": ["Alonso", "Xabier Alonso"] }
+    ]
+  }
+}

@@ -3,6 +3,7 @@
     const root = document.documentElement;
     const games = [
         "AdivinaJugador",
+        "AtacaFutbolero",
         "BastaFutbolero",
         "ChampionsLeague",
         "CruciFUT",

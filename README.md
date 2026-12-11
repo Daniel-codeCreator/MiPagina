@@ -8,6 +8,7 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 
 | Experiencia | Descripcion |
 | --- | --- |
+| Ataca Futbolero | Conquista territorial de clubes para dos jugadores con preguntas históricas. |
 | Champions League | Resultados, tabla, estadisticas, predicciones y cuadro eliminatorio 2026/27. |
 | Quiniela Mundial | Pronosticos, marcadores, rondas y desempates. |
 | Mundial Predict | Simulador conservado en el proyecto y marcado como proxima edicion en el portal. |
@@ -31,6 +32,7 @@ MiPagina/
 |-- game-theme.css             Ajustes de tema para los juegos
 |-- portal-theme.ts            Fuente TypeScript del selector de tema
 |-- portal-theme.js            JavaScript compilado usado por el navegador
+|-- AtacaFutbolero/            Conquista de clubes para dos jugadores
 |-- ChampionsLeague/           Simulador de Champions y sincronizacion ESPN
 |-- Quiniela/                  Quiniela Mundial
 |-- MundialPredict/            Simulador Mundial Predict
@@ -44,6 +46,16 @@ MiPagina/
 ```
 
 Cada carpeta contiene su propio `index.html`, estilos, datos y logica. Los juegos se pueden mantener de forma independiente y comparten solamente los recursos globales del portal.
+
+### Ataca Futbolero
+
+Es un juego local para dos participantes en la misma pantalla. La partida dura 20 minutos, cada club admite hasta tres batallas y gana quien controle mas territorios. Para conquistar un club neutral solo responde el jugador de turno y debe acertar; para quitarle un club al rival, atacante y defensor responden con sus respuestas ocultas.
+
+El corrector de nombres se ejecuta localmente. Normaliza mayusculas, tildes y puntuacion, reconoce alias registrados y tolera errores tipograficos pequenos mediante distancia de edicion. No usa un LLM ni envia las respuestas a servicios externos.
+
+Los equipos y sus escudos se configuran en `AtacaFutbolero/data/clubs.json`. Las preguntas estan separadas por competicion dentro de `AtacaFutbolero/data/questions/`: LaLiga, Premier League, Serie A, Bundesliga, Ligue 1 y Liga Nacional de Guatemala. La logica carga y combina estos JSON al iniciar el juego.
+
+Las reglas completas y la guia para ampliar el juego estan en [`AtacaFutbolero/README.md`](AtacaFutbolero/README.md).
 
 ### Flujo general
 

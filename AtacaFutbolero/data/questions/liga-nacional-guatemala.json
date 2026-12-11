@@ -1,0 +1,27 @@
+{
+  "league": "Liga Nacional de Guatemala",
+  "questions": {
+    "municipal": [
+      { "type": "number", "prompt": "¿En qué año se fundó el CSD Municipal?", "answer": 1936 },
+      { "type": "text", "prompt": "¿Cuál es el apodo tradicional de Municipal?", "answer": "Los Rojos", "aliases": ["Rojos", "Los Escarlatas", "Escarlatas", "Rojos del Municipal"] },
+      { "type": "text", "prompt": "¿Cómo se llama oficialmente el estadio de Municipal conocido como El Trébol?", "answer": "Estadio Manuel Felipe Carrera", "aliases": ["Manuel Felipe Carrera", "Estadio El Trébol", "El Trébol", "El Trebol"] },
+      { "type": "text", "prompt": "¿En qué ciudad tiene su sede el CSD Municipal?", "answer": "Ciudad de Guatemala", "aliases": ["Guatemala", "Guatemala City", "Nueva Guatemala de la Asunción"] },
+      { "type": "text", "prompt": "¿En qué temporada ganó Municipal su primera liga guatemalteca?", "answer": "1942-43", "aliases": ["1942/43", "1943"] },
+      { "type": "text", "prompt": "¿A qué club derrotó Municipal para ganar la Copa de Campeones de Concacaf de 1974?", "answer": "SV Transvaal", "aliases": ["Transvaal", "Sport Vereniging Transvaal"] },
+      { "type": "text", "prompt": "¿Qué club argentino enfrentó Municipal en la Copa Interamericana de 1974?", "answer": "Independiente", "aliases": ["CA Independiente", "Club Atlético Independiente"] },
+      { "type": "text", "prompt": "¿Quién es el máximo goleador histórico de Municipal?", "answer": "Juan Carlos Plata", "aliases": ["Plata", "El Pin Plata", "Juan Carlos El Pin Plata"] },
+      { "type": "number", "prompt": "¿Cuántos títulos del Torneo Interclubes de UNCAF ganó Municipal?", "answer": 4 }
+    ],
+    "comunicaciones": [
+      { "type": "text", "prompt": "¿Cuál es el apodo tradicional de Comunicaciones FC?", "answer": "Los Cremas", "aliases": ["Cremas", "Los Albos", "Albos", "El Crema"] },
+      { "type": "number", "prompt": "¿En qué año ganó Comunicaciones la Liga Concacaf?", "answer": 2021 },
+      { "type": "number", "prompt": "¿Cuántos campeonatos consecutivos logró Comunicaciones para ser hexacampeón?", "answer": 6 },
+      { "type": "number", "prompt": "¿En qué año ganó Comunicaciones la Copa de Campeones de Concacaf?", "answer": 1978 },
+      { "type": "text", "prompt": "¿En qué fecha se fundó oficialmente Comunicaciones?", "answer": "16 de agosto de 1949", "aliases": ["16 agosto 1949", "16/08/1949", "Agosto 16 1949"] },
+      { "type": "number", "prompt": "¿En qué año ganó Comunicaciones su primera liga guatemalteca?", "answer": 1956 },
+      { "type": "text", "prompt": "¿A qué club eliminó Comunicaciones para ganar la sección centroamericana de Concacaf en 1978?", "answer": "Deportivo Saprissa", "aliases": ["Saprissa"] },
+      { "type": "text", "prompt": "¿Quién es el máximo goleador histórico de Comunicaciones?", "answer": "Óscar Sánchez", "aliases": ["Oscar Sanchez", "El Conejo Sánchez", "El Conejo Sanchez"] },
+      { "type": "text", "prompt": "¿Qué estadio nacional ha servido tradicionalmente como casa de Comunicaciones?", "answer": "Estadio Doroteo Guamuch Flores", "aliases": ["Doroteo Guamuch Flores", "Estadio Nacional", "Estadio Mateo Flores", "Mateo Flores"] }
+    ]
+  }
+}

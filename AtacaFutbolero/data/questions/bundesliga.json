@@ -1,0 +1,27 @@
+{
+  "league": "Bundesliga",
+  "questions": {
+    "bayern": [
+      { "type": "number", "prompt": "¿En qué año se fundó el Bayern Múnich?", "answer": 1900 },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio del Bayern inaugurado en 2005?", "answer": "Allianz Arena", "aliases": ["Allianz-Arena", "Arena de Múnich", "Arena de Munich"] },
+      { "type": "number", "prompt": "¿Cuántas Copas de Europa o Champions había ganado Bayern hasta 2026?", "answer": 6 },
+      { "type": "text", "prompt": "¿Quién es el máximo goleador histórico del Bayern Múnich?", "answer": "Gerd Müller", "aliases": ["Gerd Muller", "Müller", "Muller", "Der Bomber"] },
+      { "type": "text", "prompt": "¿Qué club enfrentó Bayern en la final y repetición de Copa de Europa de 1974?", "answer": "Atlético de Madrid", "aliases": ["Atletico Madrid", "Atlético", "Atletico"] },
+      { "type": "text", "prompt": "¿Qué portero del Bayern detuvo tres penales en la tanda de la final de Champions de 2001?", "answer": "Oliver Kahn", "aliases": ["Kahn"] },
+      { "type": "text", "prompt": "¿Quién marcó el gol ganador del Bayern en la final de Champions de 2013?", "answer": "Arjen Robben", "aliases": ["Robben"] },
+      { "type": "text", "prompt": "¿Quién marcó el único gol del Bayern en la final de Champions de 2020?", "answer": "Kingsley Coman", "aliases": ["Coman"] },
+      { "type": "text", "prompt": "¿En qué temporada debutó Bayern en la Bundesliga?", "answer": "1965-66", "aliases": ["1965/66", "1965-1966"] }
+    ],
+    "dortmund": [
+      { "type": "number", "prompt": "¿En qué año se fundó el Borussia Dortmund?", "answer": 1909 },
+      { "type": "text", "prompt": "¿Cuál es el nombre histórico del estadio del Dortmund?", "answer": "Westfalenstadion", "aliases": ["Signal Iduna Park", "BVB Stadion Dortmund", "Estadio de Westfalia"] },
+      { "type": "number", "prompt": "¿Cuántas Copas de Europa o Champions había ganado Dortmund hasta 2026?", "answer": 1 },
+      { "type": "text", "prompt": "¿Qué entrenador dirigió al Borussia Dortmund campeón de Europa en 1997?", "answer": "Ottmar Hitzfeld", "aliases": ["Hitzfeld", "Otmar Hitzfeld"] },
+      { "type": "text", "prompt": "¿Qué jugador del Dortmund marcó el primer gol de la historia de la Bundesliga?", "answer": "Friedhelm Konietzka", "aliases": ["Timo Konietzka", "Konietzka"] },
+      { "type": "text", "prompt": "¿A qué club derrotó Dortmund en la final de la Recopa de Europa de 1966?", "answer": "Liverpool", "aliases": ["Liverpool FC"] },
+      { "type": "text", "prompt": "¿Cuál fue el marcador de Dortmund contra Juventus en la final de Champions de 1997?", "answer": "3-1", "aliases": ["3 a 1", "Tres a uno"] },
+      { "type": "text", "prompt": "¿Qué suplente marcó de vaselina para Dortmund en la final de Champions de 1997?", "answer": "Lars Ricken", "aliases": ["Ricken"] },
+      { "type": "text", "prompt": "¿A qué club brasileño derrotó Dortmund en la Copa Intercontinental de 1997?", "answer": "Cruzeiro", "aliases": ["Cruzeiro EC", "Cruzeiro Esporte Clube"] }
+    ]
+  }
+}

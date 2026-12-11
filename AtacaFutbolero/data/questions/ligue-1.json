@@ -1,0 +1,16 @@
+{
+  "league": "Ligue 1",
+  "questions": {
+    "psg": [
+      { "type": "number", "prompt": "¿En qué año se fundó el Paris Saint-Germain?", "answer": 1970 },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio del PSG?", "answer": "Parc des Princes", "aliases": ["Parque de los Príncipes", "Parque de los Principes", "Le Parc"] },
+      { "type": "text", "prompt": "¿Cuál es uno de los apodos tradicionales del PSG?", "answer": "Les Parisiens", "aliases": ["Parisiens", "Los Parisinos", "Parisinos"] },
+      { "type": "text", "prompt": "¿Quién es el máximo goleador histórico del Paris Saint-Germain?", "answer": "Kylian Mbappé", "aliases": ["Kylian Mbappe", "Mbappé", "Mbappe"] },
+      { "type": "text", "prompt": "¿Qué club es el rival del PSG en Le Classique?", "answer": "Olympique de Marseille", "aliases": ["Marseille", "OM"] },
+      { "type": "text", "prompt": "¿En qué temporada ganó PSG su primera liga francesa?", "answer": "1985-86", "aliases": ["1985/86", "1986"] },
+      { "type": "text", "prompt": "¿A qué club derrotó PSG en la final de Copa de Francia de 1982?", "answer": "AS Saint-Étienne", "aliases": ["Saint-Etienne", "Saint-Étienne", "ASSE"] },
+      { "type": "text", "prompt": "¿A qué club derrotó PSG en la final de la Recopa de Europa de 1996?", "answer": "Rapid Vienna", "aliases": ["Rapid Wien", "SK Rapid Wien"] },
+      { "type": "text", "prompt": "¿Quién marcó el gol ganador del PSG en la final de la Recopa de 1996?", "answer": "Bruno N'Gotty", "aliases": ["N'Gotty", "Bruno Ngotty"] }
+    ]
+  }
+}

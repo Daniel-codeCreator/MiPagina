@@ -749,6 +749,10 @@ a.feature-card:hover::before {
   --row-accent: #ffc52f;
 }
 
+.row-attack {
+  --row-accent: #ff4d60;
+}
+
 .neo-footer {
   display: flex;
   align-items: center;

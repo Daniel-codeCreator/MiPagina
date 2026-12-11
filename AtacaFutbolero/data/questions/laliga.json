@@ -1,0 +1,38 @@
+{
+  "league": "LaLiga",
+  "questions": {
+    "barcelona": [
+      { "type": "number", "prompt": "¿En qué año se fundó el FC Barcelona?", "answer": 1899 },
+      { "type": "text", "prompt": "¿Qué astro brasileño conocido como Dinho jugó en el Barcelona entre 2003 y 2008?", "answer": "Ronaldinho", "aliases": ["Ronaldino", "Ronaldiño", "Ronaldinho Gaúcho", "Ronaldinho Gaucho"] },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio histórico del Barcelona inaugurado en 1957?", "answer": "Camp Nou", "aliases": ["Nou Camp", "Spotify Camp Nou"] },
+      { "type": "text", "prompt": "¿Quién marcó el gol definitivo de la remontada 6-1 del Barcelona contra el PSG en 2017?", "answer": "Sergi Roberto", "aliases": ["Roberto", "Sergi Roberto Carnicer"] },
+      { "type": "text", "prompt": "¿Quién fundó el FC Barcelona tras publicar un anuncio para buscar jugadores?", "answer": "Joan Gamper", "aliases": ["Hans Gamper", "Hans-Max Gamper"] },
+      { "type": "number", "prompt": "¿En qué año se inauguró La Masia como residencia de jóvenes del Barcelona?", "answer": 1979 },
+      { "type": "number", "prompt": "¿Cuántos títulos importantes ganó Barcelona durante el año 2009?", "answer": 6 },
+      { "type": "text", "prompt": "¿Quién marcó el gol ganador del Barcelona en la final de la Copa de Europa de 1992?", "answer": "Ronald Koeman", "aliases": ["Koeman"] },
+      { "type": "text", "prompt": "¿Quién entrenó al Barcelona durante el triplete de 2014/15?", "answer": "Luis Enrique", "aliases": ["Luis Enrique Martínez", "Luis Enrique Martinez"] }
+    ],
+    "real-madrid": [
+      { "type": "number", "prompt": "¿En qué año se fundó oficialmente el Real Madrid?", "answer": 1902 },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio del Real Madrid?", "answer": "Santiago Bernabéu", "aliases": ["Bernabéu", "Santiago Bernabeu", "Estadio Santiago Bernabéu"] },
+      { "type": "number", "prompt": "¿Cuántas Copas de Europa o Champions había ganado el Real Madrid hasta 2026?", "answer": 15 },
+      { "type": "text", "prompt": "¿Quién es el máximo goleador histórico del Real Madrid?", "answer": "Cristiano Ronaldo", "aliases": ["Cristiano", "Cristiano Ronaldo dos Santos Aveiro", "CR7"] },
+      { "type": "number", "prompt": "¿En qué año recibió Madrid FC el título Real del rey Alfonso XIII?", "answer": 1920 },
+      { "type": "text", "prompt": "¿Quién fue el primer presidente oficial del Real Madrid?", "answer": "Juan Padrós", "aliases": ["Juan Padros", "Juan Padrós Rubio"] },
+      { "type": "text", "prompt": "¿A qué club derrotó Real Madrid en la primera final de la Copa de Europa de 1956?", "answer": "Stade de Reims", "aliases": ["Reims", "Stade Reims"] },
+      { "type": "text", "prompt": "¿Qué jugador dio su apodo a la generación de la Quinta del Buitre?", "answer": "Emilio Butragueño", "aliases": ["Butragueño", "Emilio Butragueno", "El Buitre"] },
+      { "type": "text", "prompt": "¿Quién marcó la famosa volea del Real Madrid en la final de Champions de 2002?", "answer": "Zinedine Zidane", "aliases": ["Zidane", "Zizou"] }
+    ],
+    "atletico": [
+      { "type": "number", "prompt": "¿En qué año se fundó el Atlético de Madrid?", "answer": 1903 },
+      { "type": "text", "prompt": "¿Cuál es el apodo tradicional del Atlético relacionado con los colchones?", "answer": "Los Colchoneros", "aliases": ["Colchoneros", "El Colchonero"] },
+      { "type": "text", "prompt": "¿Quién superó a Luis Aragonés como máximo goleador histórico del Atlético en 2024?", "answer": "Antoine Griezmann", "aliases": ["Griezmann", "Antoine Griezman"] },
+      { "type": "text", "prompt": "¿Cómo se llama el estadio del Atlético de Madrid inaugurado en 2017?", "answer": "Metropolitano", "aliases": ["Estadio Metropolitano", "Wanda Metropolitano", "Riyadh Air Metropolitano", "Cívitas Metropolitano"] },
+      { "type": "text", "prompt": "¿Con qué nombre se fundó originalmente el Atlético de Madrid?", "answer": "Athletic Club de Madrid", "aliases": ["Athletic de Madrid"] },
+      { "type": "number", "prompt": "¿En qué año ganó el Atlético su primera liga española?", "answer": 1940 },
+      { "type": "text", "prompt": "¿Quién entrenó al Atlético durante el doblete de Liga y Copa de 1995/96?", "answer": "Radomir Antić", "aliases": ["Radomir Antic", "Antic", "Antić"] },
+      { "type": "text", "prompt": "¿A qué club argentino derrotó Atlético para ganar la Copa Intercontinental de 1974?", "answer": "Independiente", "aliases": ["CA Independiente", "Club Atlético Independiente"] },
+      { "type": "text", "prompt": "¿Quién marcó los dos goles del Atlético en la final de Europa League de 2010?", "answer": "Diego Forlán", "aliases": ["Diego Forlan", "Forlán", "Forlan"] }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07162d" />
+    <title>Ataca Futbolero | Conquista los clubes</title>
+    <meta name="description" content="Juego de conquista futbolera para dos jugadores." />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=1" />
+    <link rel="stylesheet" href="../site.css?v=5" />
+    <link rel="stylesheet" href="../game-theme.css?v=3" />
+    <script src="../portal-theme.js?v=4"></script>
+    <script src="../site-loader.js?v=6" defer></script>
+  </head>
+  <body>
+    <a class="site-home" href="../index.html">Inicio</a>
+
+    <main class="attack-shell">
+      <header class="attack-header">
+        <div>
+          <p class="kicker"><i></i> CONTROL TERRITORIAL · 2 JUGADORES</p>
+          <h1>ATACA <span>FUTBOLERO</span></h1>
+          <p class="intro">Conquista clubes, defiende tu color y demuestra quién conoce mejor la historia del fútbol.</p>
+        </div>
+        <div class="header-code" aria-hidden="true"><span>AF</span><b>20:00</b></div>
+      </header>
+
+      <section id="setupScreen" class="setup-screen">
+        <div class="setup-copy">
+          <span class="section-number">01 / PREPARAR BATALLA</span>
+          <h2>Dos estrategas.<br />Un solo mapa.</h2>
+          <p>En un territorio neutral solo responde quien ataca. Si el club ya tiene dueño, el atacante reta al defensor.</p>
+          <div class="rules-strip">
+            <span><b>20</b> minutos</span>
+            <span><b>17</b> clubes</span>
+            <span><b>3</b> batallas por club</span>
+          </div>
+        </div>
+        <form id="setupForm" class="setup-card">
+          <label>Jugador azul<input id="playerOne" maxlength="18" autocomplete="off" placeholder="Nombre del jugador 1" required /></label>
+          <label>Jugador rojo<input id="playerTwo" maxlength="18" autocomplete="off" placeholder="Nombre del jugador 2" required /></label>
+          <button type="submit">Iniciar conquista <span>↗</span></button>
+          <small>Las respuestas se corrigen localmente. No se envían datos a ningún servicio.</small>
+        </form>
+      </section>
+
+      <section id="gameScreen" class="game-screen" hidden>
+        <div class="command-bar">
+          <div id="playerBlue" class="commander blue"></div>
+          <div class="clock">
+            <span>TIEMPO DE BATALLA</span>
+            <b id="gameClock">20:00</b>
+            <strong id="currentTurn" class="current-turn"></strong>
+          </div>
+          <div id="playerRed" class="commander red"></div>
+        </div>
+
+        <div class="war-layout">
+          <section class="world-panel">
+            <div class="panel-heading">
+              <div><span>MAPA GENERAL</span><h2>Frentes activos</h2></div>
+            <p id="turnMessage"></p>
+            </div>
+            <div id="countryMap" class="country-map" aria-label="Mapa de países"></div>
+            <div class="map-legend"><span><i class="blue-dot"></i>Jugador azul</span><span><i class="red-dot"></i>Jugador rojo</span><span><i class="neutral-dot"></i>Sin conquistar</span></div>
+          </section>
+
+          <aside class="territory-panel">
+            <div id="countryHeader" class="country-header"></div>
+            <div id="clubMap" class="club-map"></div>
+            <p class="attack-note">Un club neutral exige una respuesta exacta del atacante. Si pertenece al rival, ambos disputan el territorio. Después de tres batallas queda cerrado.</p>
+          </aside>
+        </div>
+
+        <section class="battle-log-panel">
+          <div><span>REGISTRO DE CAMPAÑA</span><h2>Últimos movimientos</h2></div>
+          <div id="battleLog" class="battle-log"></div>
+          <button id="resetGame" class="reset-button" type="button">Reiniciar partida</button>
+        </section>
+      </section>
+    </main>
+
+    <div id="battleModal" class="battle-modal" role="dialog" aria-modal="true" aria-labelledby="battleTitle" hidden>
+      <div class="battle-card">
+        <div class="battle-top"><span id="battleCountry"></span><b id="battleCount"></b></div>
+        <div id="battleClub" class="battle-club"></div>
+        <p id="battleType" class="battle-type"></p>
+        <h2 id="battleTitle"></h2>
+        <div id="answerPhase" class="answer-phase">
+          <p id="answerPlayer"></p>
+          <form id="answerForm">
+            <div id="battleAnswers" class="battle-answers"></div>
+            <button type="submit">Bloquear respuestas</button>
+          </form>
+          <small>El corrector tolera tildes, variantes conocidas y errores tipográficos pequeños.</small>
+        </div>
+        <div id="battleResult" class="battle-result" hidden></div>
+      </div>
+    </div>
+
+    <div id="finalModal" class="final-modal" role="dialog" aria-modal="true" aria-labelledby="finalTitle" hidden>
+      <div class="final-card"><span>FIN DE LA CAMPAÑA</span><h2 id="finalTitle"></h2><div id="finalScore"></div><p id="finalMessage"></p><button id="playAgain" type="button">Nueva partida</button></div>
+    </div>
+
+    <script src="logic/DatosAtaca.js?v=2"></script>
+    <script src="logic/JuegoAtaca.js?v=2"></script>
+  </body>
+</html>

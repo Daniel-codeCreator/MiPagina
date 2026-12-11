@@ -1,0 +1,78 @@
+{
+  "durationMinutes": 20,
+  "maxBattlesPerClub": 3,
+  "questionsPerClub": 9,
+  "countries": [
+    {
+      "id": "espana",
+      "name": "España",
+      "league": "LaLiga",
+      "flag": "🇪🇸",
+      "mapClass": "map-spain",
+      "clubs": [
+        { "id": "barcelona", "name": "Barcelona", "short": "FCB", "color": "#a61b46", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png" },
+        { "id": "real-madrid", "name": "Real Madrid", "short": "RMA", "color": "#e8e9ee", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png" },
+        { "id": "atletico", "name": "Atlético de Madrid", "short": "ATM", "color": "#df1d35", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png" }
+      ]
+    },
+    {
+      "id": "inglaterra",
+      "name": "Inglaterra",
+      "league": "Premier League",
+      "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "mapClass": "map-england",
+      "clubs": [
+        { "id": "chelsea", "name": "Chelsea", "short": "CHE", "color": "#1555a2", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png" },
+        { "id": "tottenham", "name": "Tottenham", "short": "TOT", "color": "#eef3fb", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png" },
+        { "id": "arsenal", "name": "Arsenal", "short": "ARS", "color": "#e32832", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png" },
+        { "id": "man-city", "name": "Manchester City", "short": "MCI", "color": "#6cbce5", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png" },
+        { "id": "man-united", "name": "Manchester United", "short": "MUN", "color": "#d71920", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png" },
+        { "id": "liverpool", "name": "Liverpool", "short": "LIV", "color": "#d7172f", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png" }
+      ]
+    },
+    {
+      "id": "italia",
+      "name": "Italia",
+      "league": "Serie A",
+      "flag": "🇮🇹",
+      "mapClass": "map-italy",
+      "clubs": [
+        { "id": "juventus", "name": "Juventus", "short": "JUV", "color": "#f1f1f1", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png" },
+        { "id": "inter", "name": "Inter", "short": "INT", "color": "#1675bc", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/110.png" },
+        { "id": "milan", "name": "AC Milan", "short": "MIL", "color": "#c9152d", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/103.png" }
+      ]
+    },
+    {
+      "id": "alemania",
+      "name": "Alemania",
+      "league": "Bundesliga",
+      "flag": "🇩🇪",
+      "mapClass": "map-germany",
+      "clubs": [
+        { "id": "bayern", "name": "Bayern Múnich", "short": "FCB", "color": "#df163b", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png" },
+        { "id": "dortmund", "name": "Borussia Dortmund", "short": "BVB", "color": "#f6d919", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png" }
+      ]
+    },
+    {
+      "id": "francia",
+      "name": "Francia",
+      "league": "Ligue 1",
+      "flag": "🇫🇷",
+      "mapClass": "map-france",
+      "clubs": [
+        { "id": "psg", "name": "Paris Saint-Germain", "short": "PSG", "color": "#17487c", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png" }
+      ]
+    },
+    {
+      "id": "guatemala",
+      "name": "Guatemala",
+      "league": "Liga Nacional",
+      "flag": "🇬🇹",
+      "mapClass": "map-guatemala",
+      "clubs": [
+        { "id": "municipal", "name": "Municipal", "short": "MUN", "color": "#d5232f", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/7258.png" },
+        { "id": "comunicaciones", "name": "Comunicaciones", "short": "COM", "color": "#f1f2ee", "crest": "https://a.espncdn.com/i/teamlogos/soccer/500/7257.png" }
+      ]
+    }
+  ]
+}
