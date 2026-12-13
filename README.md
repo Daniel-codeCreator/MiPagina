@@ -27,8 +27,10 @@ El proyecto es una aplicacion web estatica. No utiliza un framework de interfaz,
 ```text
 MiPagina/
 |-- index.html                 Portal principal
-|-- site.css                   Estilos compartidos del portal
-|-- site-loader.js             Cargador comun de las paginas
+|-- portal.css                 Estilos del portal principal
+|-- portal.js                  Interacciones del portal (filtros, juego aleatorio y animaciones)
+|-- site.css                   Estilos compartidos de las paginas de juego
+|-- site-loader.js             Cargador comun de las paginas de juego
 |-- game-theme.css             Ajustes de tema para los juegos
 |-- portal-theme.ts            Fuente TypeScript del selector de tema
 |-- portal-theme.js            JavaScript compilado usado por el navegador

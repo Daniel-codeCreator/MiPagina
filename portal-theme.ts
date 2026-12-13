@@ -41,7 +41,7 @@ type PortalTheme = "dark" | "light";
     toggle.setAttribute("aria-pressed", String(light));
     document
       .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-      ?.setAttribute("content", light ? "#edf4f2" : "#05080d");
+      ?.setAttribute("content", light ? "#f2f7ee" : "#050b08");
   };
 
   const initializeToggle = (): void => {
