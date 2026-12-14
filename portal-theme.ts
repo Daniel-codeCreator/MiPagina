@@ -12,6 +12,7 @@ type PortalTheme = "dark" | "light";
     "GridFut",
     "MundialPredict",
     "Mundo11",
+    "ParchisFUT",
     "Quiniela",
     "TatQuiz",
   ] as const;

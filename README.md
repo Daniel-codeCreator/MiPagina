@@ -8,6 +8,7 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 
 | Experiencia | Descripcion |
 | --- | --- |
+| ParchísFUT | Parchís para dos a cuatro jugadores con preguntas de fútbol antes de cada tirada. |
 | Ataca Futbolero | Conquista territorial de clubes para dos jugadores con preguntas históricas. |
 | Champions League | Resultados, tabla, estadisticas, predicciones y cuadro eliminatorio 2026/27. |
 | Quiniela Mundial | Pronosticos, marcadores, rondas y desempates. |
@@ -35,6 +36,7 @@ MiPagina/
 |-- portal-theme.ts            Fuente TypeScript del selector de tema
 |-- portal-theme.js            JavaScript compilado usado por el navegador
 |-- AtacaFutbolero/            Conquista de clubes para dos jugadores
+|-- ParchisFUT/                Parchís futbolero para dos a cuatro jugadores
 |-- ChampionsLeague/           Simulador de Champions y sincronizacion ESPN
 |-- Quiniela/                  Quiniela Mundial
 |-- MundialPredict/            Simulador Mundial Predict
@@ -58,6 +60,12 @@ El corrector de nombres se ejecuta localmente. Normaliza mayusculas, tildes y pu
 Los equipos y sus escudos se configuran en `AtacaFutbolero/data/clubs.json`. Las preguntas estan separadas por competicion dentro de `AtacaFutbolero/data/questions/`: LaLiga, Premier League, Serie A, Bundesliga, Ligue 1 y Liga Nacional de Guatemala. La logica carga y combina estos JSON al iniciar el juego.
 
 Las reglas completas y la guia para ampliar el juego estan en [`AtacaFutbolero/README.md`](AtacaFutbolero/README.md).
+
+### ParchísFUT
+
+Juego local para dos, tres o cuatro participantes. Cada jugador elige un nombre y un color exclusivo, controla cuatro fichas, lanza el dado y debe responder correctamente una pregunta de opcion multiple para utilizar la tirada. La partida incluye salida con cinco, casillas seguras, capturas, llegada exacta y movimiento animado.
+
+Las preguntas se administran en `ParchisFUT/data/questions.json`. Las reglas completas estan en [`ParchisFUT/README.md`](ParchisFUT/README.md).
 
 ### Flujo general
 

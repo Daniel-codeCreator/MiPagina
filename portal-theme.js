@@ -11,6 +11,7 @@
         "GridFut",
         "MundialPredict",
         "Mundo11",
+        "ParchisFUT",
         "Quiniela",
         "TatQuiz",
     ];

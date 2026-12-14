@@ -1,0 +1,404 @@
+{
+  "questions": [
+    {
+      "id": "mundial-01",
+      "category": "Mundiales",
+      "question": "¿Qué selección ganó el Mundial de 2022?",
+      "options": ["Argentina", "Francia", "Croacia", "Brasil"],
+      "answer": 0,
+      "explanation": "Argentina venció a Francia en la final disputada en Catar."
+    },
+    {
+      "id": "mundial-02",
+      "category": "Mundiales",
+      "question": "¿Qué selección ha ganado más Copas del Mundo masculinas?",
+      "options": ["Alemania", "Brasil", "Italia", "Argentina"],
+      "answer": 1,
+      "explanation": "Brasil fue campeón en 1958, 1962, 1970, 1994 y 2002."
+    },
+    {
+      "id": "mundial-03",
+      "category": "Mundiales",
+      "question": "¿Quién ganó el Mundial de Sudáfrica 2010?",
+      "options": ["Países Bajos", "Alemania", "España", "Uruguay"],
+      "answer": 2,
+      "explanation": "España ganó su primer Mundial con un gol de Andrés Iniesta."
+    },
+    {
+      "id": "mundial-04",
+      "category": "Mundiales",
+      "question": "¿Contra qué selección marcó Maradona la Mano de Dios?",
+      "options": ["Italia", "Brasil", "Alemania", "Inglaterra"],
+      "answer": 3,
+      "explanation": "Ocurrió ante Inglaterra en los cuartos de final de México 1986."
+    },
+    {
+      "id": "mundial-05",
+      "category": "Mundiales",
+      "question": "¿Qué selección fue campeona del Mundial de 2014?",
+      "options": ["Alemania", "Argentina", "Brasil", "España"],
+      "answer": 0,
+      "explanation": "Alemania derrotó a Argentina con un gol de Mario Götze."
+    },
+    {
+      "id": "mundial-06",
+      "category": "Mundiales",
+      "question": "¿En qué país se disputó el primer Mundial en 1930?",
+      "options": ["Argentina", "Uruguay", "Brasil", "Italia"],
+      "answer": 1,
+      "explanation": "Uruguay organizó y ganó la primera Copa del Mundo."
+    },
+    {
+      "id": "mundial-07",
+      "category": "Mundiales",
+      "question": "¿Qué selección ganó el Mundial de 1998?",
+      "options": ["Brasil", "Italia", "Francia", "Alemania"],
+      "answer": 2,
+      "explanation": "Francia fue campeona como anfitriona tras vencer a Brasil."
+    },
+    {
+      "id": "mundial-08",
+      "category": "Mundiales",
+      "question": "¿Quién anotó el gol de España en la final del Mundial 2010?",
+      "options": ["David Villa", "Xavi", "Fernando Torres", "Andrés Iniesta"],
+      "answer": 3,
+      "explanation": "Iniesta marcó en la prórroga frente a Países Bajos."
+    },
+    {
+      "id": "champions-01",
+      "category": "Champions League",
+      "question": "¿Qué club ha ganado más Copas de Europa masculinas?",
+      "options": ["AC Milan", "Real Madrid", "Liverpool", "Bayern Múnich"],
+      "answer": 1,
+      "explanation": "Real Madrid encabeza el palmarés histórico de la competición."
+    },
+    {
+      "id": "champions-02",
+      "category": "Champions League",
+      "question": "¿Qué club remontó un 3-0 ante el Milan en la final de 2005?",
+      "options": ["Liverpool", "Chelsea", "Manchester United", "Arsenal"],
+      "answer": 0,
+      "explanation": "Liverpool empató 3-3 y ganó la final de Estambul por penaltis."
+    },
+    {
+      "id": "champions-03",
+      "category": "Champions League",
+      "question": "¿Qué club completó el triplete en 2009 con Pep Guardiola?",
+      "options": ["Inter", "Bayern Múnich", "Barcelona", "Manchester United"],
+      "answer": 2,
+      "explanation": "Barcelona ganó Liga, Copa del Rey y Champions en 2008/09."
+    },
+    {
+      "id": "champions-04",
+      "category": "Champions League",
+      "question": "¿Qué equipo ganó la Champions de 2012 en Múnich?",
+      "options": ["Bayern Múnich", "Real Madrid", "Barcelona", "Chelsea"],
+      "answer": 3,
+      "explanation": "Chelsea venció al Bayern por penaltis en su propio estadio."
+    },
+    {
+      "id": "champions-05",
+      "category": "Champions League",
+      "question": "¿En qué año conquistó Real Madrid la llamada Décima?",
+      "options": ["2012", "2014", "2016", "2018"],
+      "answer": 1,
+      "explanation": "Real Madrid ganó su décima Copa de Europa en 2014."
+    },
+    {
+      "id": "champions-06",
+      "category": "Champions League",
+      "question": "¿Qué club ganó el triplete europeo en 2010 con José Mourinho?",
+      "options": ["Inter de Milán", "Juventus", "AC Milan", "Porto"],
+      "answer": 0,
+      "explanation": "Inter ganó Serie A, Copa Italia y Champions en 2009/10."
+    },
+    {
+      "id": "players-01",
+      "category": "Jugadores",
+      "question": "¿Con qué selección ganó Lionel Messi el Mundial de 2022?",
+      "options": ["Uruguay", "España", "Argentina", "Italia"],
+      "answer": 2,
+      "explanation": "Messi fue capitán de Argentina en Catar 2022."
+    },
+    {
+      "id": "players-02",
+      "category": "Jugadores",
+      "question": "¿De qué país es Cristiano Ronaldo?",
+      "options": ["Brasil", "España", "Italia", "Portugal"],
+      "answer": 3,
+      "explanation": "Cristiano Ronaldo nació en Madeira, Portugal."
+    },
+    {
+      "id": "players-03",
+      "category": "Jugadores",
+      "question": "¿Qué leyenda brasileña fue conocida como O Rei?",
+      "options": ["Pelé", "Ronaldo", "Romário", "Zico"],
+      "answer": 0,
+      "explanation": "Pelé es recordado mundialmente como O Rei."
+    },
+    {
+      "id": "players-04",
+      "category": "Jugadores",
+      "question": "¿Qué jugador francés marcó dos goles en la final del Mundial 1998?",
+      "options": ["Thierry Henry", "Zinedine Zidane", "David Trezeguet", "Patrick Vieira"],
+      "answer": 1,
+      "explanation": "Zidane marcó dos goles de cabeza contra Brasil."
+    },
+    {
+      "id": "players-05",
+      "category": "Jugadores",
+      "question": "¿En qué posición jugaba principalmente Gianluigi Buffon?",
+      "options": ["Defensa", "Delantero", "Portero", "Mediocampista"],
+      "answer": 2,
+      "explanation": "Buffon fue uno de los porteros más destacados de Italia."
+    },
+    {
+      "id": "players-06",
+      "category": "Jugadores",
+      "question": "¿Con qué selección juega Luka Modrić?",
+      "options": ["Serbia", "Eslovenia", "Bosnia", "Croacia"],
+      "answer": 3,
+      "explanation": "Modrić es capitán y referente histórico de Croacia."
+    },
+    {
+      "id": "players-07",
+      "category": "Jugadores",
+      "question": "¿Qué futbolista era conocido como Dinho?",
+      "options": ["Ronaldinho", "Rivaldo", "Kaká", "Robinho"],
+      "answer": 0,
+      "explanation": "Ronaldinho fue una de las grandes figuras de Brasil y Barcelona."
+    },
+    {
+      "id": "players-08",
+      "category": "Jugadores",
+      "question": "¿De qué país es Erling Haaland?",
+      "options": ["Suecia", "Noruega", "Dinamarca", "Finlandia"],
+      "answer": 1,
+      "explanation": "Haaland representa a la selección de Noruega."
+    },
+    {
+      "id": "clubs-01",
+      "category": "Clubes",
+      "question": "¿En qué país juega el Bayern Múnich?",
+      "options": ["Austria", "Suiza", "Alemania", "Bélgica"],
+      "answer": 2,
+      "explanation": "Bayern Múnich compite en la Bundesliga alemana."
+    },
+    {
+      "id": "clubs-02",
+      "category": "Clubes",
+      "question": "¿En qué ciudad tiene su sede la Juventus?",
+      "options": ["Roma", "Milán", "Nápoles", "Turín"],
+      "answer": 3,
+      "explanation": "Juventus es uno de los principales clubes de Turín."
+    },
+    {
+      "id": "clubs-03",
+      "category": "Clubes",
+      "question": "¿Cómo se llama el estadio del Liverpool?",
+      "options": ["Anfield", "Old Trafford", "Stamford Bridge", "Emirates Stadium"],
+      "answer": 0,
+      "explanation": "Liverpool juega como local en Anfield."
+    },
+    {
+      "id": "clubs-04",
+      "category": "Clubes",
+      "question": "¿Qué club argentino juega en La Bombonera?",
+      "options": ["River Plate", "Boca Juniors", "Racing Club", "Independiente"],
+      "answer": 1,
+      "explanation": "La Bombonera es el estadio de Boca Juniors."
+    },
+    {
+      "id": "clubs-05",
+      "category": "Clubes",
+      "question": "¿En qué ciudad juega el Paris Saint-Germain?",
+      "options": ["Lyon", "Marsella", "París", "Mónaco"],
+      "answer": 2,
+      "explanation": "El PSG representa a la capital francesa."
+    },
+    {
+      "id": "clubs-06",
+      "category": "Clubes",
+      "question": "¿Qué club alemán es conocido por sus colores amarillo y negro?",
+      "options": ["Bayern Múnich", "Schalke 04", "Bayer Leverkusen", "Borussia Dortmund"],
+      "answer": 3,
+      "explanation": "Borussia Dortmund es identificado con el amarillo y negro."
+    },
+    {
+      "id": "clubs-07",
+      "category": "Clubes",
+      "question": "¿Qué dos clubes de Milán comparten el estadio de San Siro?",
+      "options": ["AC Milan e Inter", "Juventus y Torino", "Roma y Lazio", "Napoli y Salernitana"],
+      "answer": 0,
+      "explanation": "AC Milan e Inter comparten el histórico estadio de Milán."
+    },
+    {
+      "id": "clubs-08",
+      "category": "Clubes",
+      "question": "¿Cuál es el apodo de River Plate?",
+      "options": ["Xeneize", "Millonario", "Ciclón", "Academia"],
+      "answer": 1,
+      "explanation": "River Plate es conocido como el Millonario."
+    },
+    {
+      "id": "guatemala-01",
+      "category": "Fútbol guatemalteco",
+      "question": "¿Qué club guatemalteco es conocido como los Rojos?",
+      "options": ["Comunicaciones", "Antigua GFC", "Municipal", "Xelajú MC"],
+      "answer": 2,
+      "explanation": "Municipal es conocido popularmente como los Rojos."
+    },
+    {
+      "id": "guatemala-02",
+      "category": "Fútbol guatemalteco",
+      "question": "¿Qué club guatemalteco es conocido como los Cremas?",
+      "options": ["Municipal", "Guastatoya", "Marquense", "Comunicaciones"],
+      "answer": 3,
+      "explanation": "Comunicaciones es conocido como los Cremas."
+    },
+    {
+      "id": "rules-01",
+      "category": "Reglas",
+      "question": "¿Cuántos jugadores tiene cada equipo en cancha al comenzar un partido?",
+      "options": ["11", "10", "9", "12"],
+      "answer": 0,
+      "explanation": "Un equipo comienza con once futbolistas, incluido el portero."
+    },
+    {
+      "id": "rules-02",
+      "category": "Reglas",
+      "question": "¿Cuánto dura un partido reglamentario sin contar el añadido?",
+      "options": ["80 minutos", "90 minutos", "100 minutos", "120 minutos"],
+      "answer": 1,
+      "explanation": "Se juegan dos tiempos de 45 minutos."
+    },
+    {
+      "id": "rules-03",
+      "category": "Reglas",
+      "question": "¿Qué tarjeta indica una expulsión?",
+      "options": ["Azul", "Amarilla", "Roja", "Verde"],
+      "answer": 2,
+      "explanation": "La tarjeta roja obliga al futbolista a abandonar el partido."
+    },
+    {
+      "id": "rules-04",
+      "category": "Reglas",
+      "question": "¿A qué distancia aproximada de la portería se lanza un penalti?",
+      "options": ["5 metros", "9 metros", "15 metros", "11 metros"],
+      "answer": 3,
+      "explanation": "El punto de penalti está a 11 metros de la línea de gol."
+    },
+    {
+      "id": "rules-05",
+      "category": "Reglas",
+      "question": "¿Quién puede tocar deliberadamente el balón con las manos dentro de su área?",
+      "options": ["El portero", "El capitán", "Cualquier defensa", "El delantero"],
+      "answer": 0,
+      "explanation": "El portero puede usar las manos dentro de su propia área penal."
+    },
+    {
+      "id": "rules-06",
+      "category": "Reglas",
+      "question": "¿Cómo se reanuda el juego si el balón cruza la línea de fondo tocado por un defensa?",
+      "options": ["Saque de banda", "Saque de esquina", "Balón a tierra", "Tiro libre"],
+      "answer": 1,
+      "explanation": "Se concede un saque de esquina al equipo atacante."
+    },
+    {
+      "id": "rules-07",
+      "category": "Reglas",
+      "question": "¿Qué significa la sigla VAR?",
+      "options": ["Valoración Arbitral Rápida", "Video Automático de Repetición", "Árbitro Asistente de Video", "Revisión Avanzada del Resultado"],
+      "answer": 2,
+      "explanation": "VAR corresponde al árbitro asistente de video."
+    },
+    {
+      "id": "rules-08",
+      "category": "Reglas",
+      "question": "¿Con qué parte del cuerpo no se sanciona fuera de juego por estar adelantada?",
+      "options": ["Cabeza", "Pie", "Hombro", "Brazo"],
+      "answer": 3,
+      "explanation": "Los brazos y manos no cuentan para determinar el fuera de juego."
+    },
+    {
+      "id": "leagues-01",
+      "category": "Ligas y torneos",
+      "question": "¿En qué continente se disputa la Copa Libertadores?",
+      "options": ["Sudamérica", "Europa", "Asia", "África"],
+      "answer": 0,
+      "explanation": "La Copa Libertadores es el principal torneo de clubes de CONMEBOL."
+    },
+    {
+      "id": "leagues-02",
+      "category": "Ligas y torneos",
+      "question": "¿En qué país se juega la Premier League?",
+      "options": ["Escocia", "Inglaterra", "Irlanda", "Gales"],
+      "answer": 1,
+      "explanation": "La Premier League es la máxima categoría de Inglaterra."
+    },
+    {
+      "id": "leagues-03",
+      "category": "Ligas y torneos",
+      "question": "¿Cuál es la máxima liga de Italia?",
+      "options": ["Ligue 1", "LaLiga", "Serie A", "Bundesliga"],
+      "answer": 2,
+      "explanation": "La Serie A es la principal competición italiana."
+    },
+    {
+      "id": "leagues-04",
+      "category": "Ligas y torneos",
+      "question": "¿En qué país se disputa la Bundesliga?",
+      "options": ["Bélgica", "Austria", "Países Bajos", "Alemania"],
+      "answer": 3,
+      "explanation": "La Bundesliga es la máxima categoría del fútbol alemán."
+    },
+    {
+      "id": "leagues-05",
+      "category": "Ligas y torneos",
+      "question": "¿Qué confederación organiza la Eurocopa?",
+      "options": ["UEFA", "FIFA", "CONMEBOL", "CONCACAF"],
+      "answer": 0,
+      "explanation": "La UEFA organiza la Eurocopa de selecciones."
+    },
+    {
+      "id": "leagues-06",
+      "category": "Ligas y torneos",
+      "question": "¿A qué confederación pertenece Guatemala?",
+      "options": ["CONMEBOL", "CONCACAF", "UEFA", "AFC"],
+      "answer": 1,
+      "explanation": "Guatemala compite dentro de la CONCACAF."
+    },
+    {
+      "id": "selections-01",
+      "category": "Selecciones",
+      "question": "¿Qué selección es conocida como la Roja?",
+      "options": ["Italia", "Alemania", "España", "Brasil"],
+      "answer": 2,
+      "explanation": "La selección española es conocida como la Roja."
+    },
+    {
+      "id": "selections-02",
+      "category": "Selecciones",
+      "question": "¿Qué selección viste tradicionalmente de color naranja?",
+      "options": ["Bélgica", "Dinamarca", "Suiza", "Países Bajos"],
+      "answer": 3,
+      "explanation": "El naranja es el color tradicional de Países Bajos."
+    },
+    {
+      "id": "selections-03",
+      "category": "Selecciones",
+      "question": "¿Qué selección es conocida como la Canarinha?",
+      "options": ["Brasil", "Colombia", "Ecuador", "Australia"],
+      "answer": 0,
+      "explanation": "La selección brasileña recibe el apodo de Canarinha."
+    },
+    {
+      "id": "selections-04",
+      "category": "Selecciones",
+      "question": "¿Qué selección ganó la Eurocopa de 2016?",
+      "options": ["Francia", "Portugal", "España", "Italia"],
+      "answer": 1,
+      "explanation": "Portugal venció a Francia en la final de 2016."
+    }
+  ]
+}

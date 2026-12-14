@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07130d" />
+    <title>ParchísFUT | Pregunta, lanza y avanza</title>
+    <meta
+      name="description"
+      content="Parchís futbolero para dos a cuatro jugadores con preguntas de fútbol."
+    />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=Manrope:wght@400;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="../site.css?v=5" />
+    <link rel="stylesheet" href="../game-theme.css?v=3" />
+    <script src="../portal-theme.js?v=6"></script>
+    <script src="../site-loader.js?v=6" defer></script>
+  </head>
+  <body>
+    <a class="site-home" href="../index.html">Inicio</a>
+
+    <main class="pf-shell">
+      <header class="pf-header">
+        <div>
+          <p class="pf-kicker"><i></i> JUEGO DE MESA · 2 A 4 JUGADORES</p>
+          <h1>PARCHÍS<span>FUT</span></h1>
+          <p class="pf-intro">
+            Lanza el dado, responde y decide qué futbolista avanza. Lleva tus cuatro
+            fichas al estadio antes que tus rivales.
+          </p>
+        </div>
+        <div class="header-die" aria-hidden="true"><span>⚄</span><b>QUIZ + DADO</b></div>
+      </header>
+
+      <div class="pf-rules-toolbar">
+        <button id="openRules" class="pf-rules-button" type="button" aria-haspopup="dialog" aria-controls="rulesModal">
+          <span>📖</span>
+          Cómo jugar
+        </button>
+      </div>
+
+      <section id="setupScreen" class="setup-screen">
+        <div class="setup-rules">
+          <span class="section-tag">01 / ARMA LOS EQUIPOS</span>
+          <h2>Elige nombre.<br />Defiende tu color.</h2>
+          <p>
+            Cada participante controla cuatro fichas. Los colores no se repiten y el
+            orden de los jugadores se define aquí.
+          </p>
+          <div class="quick-rules">
+            <article><b>1-6</b><span>sacan ficha</span></article>
+            <article><b>4</b><span>fichas por jugador</span></article>
+            <article><b>1º</b><span>en llegar gana</span></article>
+          </div>
+        </div>
+
+        <form id="setupForm" class="setup-card">
+          <fieldset class="player-count">
+            <legend>Número de jugadores</legend>
+            <div>
+              <button class="active" type="button" data-player-count="2">2</button>
+              <button type="button" data-player-count="3">3</button>
+              <button type="button" data-player-count="4">4</button>
+            </div>
+          </fieldset>
+          <div id="playerSetup" class="player-setup"></div>
+          <button class="start-button" type="submit">
+            Entrar al estadio <span>↗</span>
+          </button>
+          <small>Las preguntas se cargan desde un banco JSON y se corrigen localmente.</small>
+        </form>
+      </section>
+
+      <section id="gameScreen" class="game-screen" hidden>
+        <div class="match-bar">
+          <div>
+            <span>PARTIDA EN CURSO</span>
+            <strong id="turnTitle"></strong>
+          </div>
+          <div id="turnOrder" class="turn-order"></div>
+          <button id="resetGame" type="button">Reiniciar</button>
+        </div>
+
+        <div class="game-layout">
+          <section class="board-panel" aria-label="Tablero de ParchísFUT">
+            <div class="board-heading">
+              <div><span>CANCHA CENTRAL</span><h2>Camino al estadio</h2></div>
+              <p>Selecciona directamente una ficha iluminada.</p>
+            </div>
+            <div id="board" class="board"></div>
+            <div class="board-legend">
+              <span><i class="safe-symbol">★</i> Casilla segura</span>
+              <span><i class="goal-symbol">◆</i> Llegada exacta</span>
+            </div>
+          </section>
+
+          <aside class="control-panel">
+            <div id="activePlayer" class="active-player"></div>
+            <div class="dice-zone">
+              <span>MARCADOR DEL DADO</span>
+              <div id="dice" class="dice" aria-live="polite">?</div>
+              <p id="phaseMessage"></p>
+              <button id="questionButton" type="button">Lanzar el dado</button>
+            </div>
+            <div id="pieceChoices" class="piece-choices"></div>
+            <div class="rules-card">
+              <span>REGLAS DE CANCHA</span>
+              <ul>
+                <li>Si aciertas, puedes sacar una ficha de casa con cualquier número.</li>
+                <li>Una captura devuelve la ficha rival a su casa.</li>
+                <li>Las casillas con estrella son seguras.</li>
+                <li>La llegada al estadio necesita una tirada exacta.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+
+        <section class="match-log-panel">
+          <div><span>RELATO DEL PARTIDO</span><h2>Últimas jugadas</h2></div>
+          <div id="matchLog" class="match-log"></div>
+        </section>
+      </section>
+    </main>
+
+    <div
+      id="questionModal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="questionTitle"
+      hidden
+    >
+      <div class="question-card">
+        <div class="question-top">
+          <span id="questionCategory"></span>
+          <b id="questionPlayer"></b>
+        </div>
+        <p id="questionRule" class="question-rule">ACERTA PARA CONSERVAR LA TIRADA</p>
+        <h2 id="questionTitle"></h2>
+        <form id="questionForm">
+          <div id="questionOptions" class="question-options"></div>
+          <button id="confirmAnswer" type="submit">Confirmar respuesta</button>
+        </form>
+        <div id="questionFeedback" class="question-feedback" hidden></div>
+      </div>
+    </div>
+
+    <div
+      id="winnerModal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="winnerTitle"
+      hidden
+    >
+      <div class="winner-card">
+        <span>FINAL DEL PARTIDO</span>
+        <div id="winnerColor" class="winner-color"></div>
+        <h2 id="winnerTitle"></h2>
+        <p>Fue el primero en llevar sus cuatro fichas al estadio central.</p>
+        <button id="playAgain" type="button">Nueva partida</button>
+      </div>
+    </div>
+
+    <script src="logic/ParchisFUT.js?v=4"></script>
+    <script src="logic/rules.js?v=1"></script>
+
+    <dialog id="rulesModal" class="pf-rules-modal"
+        aria-labelledby="rulesTitle">
+
+  <div class="pf-rules-content">
+
+    <header class="pf-rules-header">
+      <div>
+        <span>REGLAMENTO OFICIAL</span>
+
+        <h2 id="rulesTitle">
+          CÓMO JUGAR <strong>PARCHÍSFUT</strong>
+        </h2>
+      </div>
+
+      <button
+        id="closeRules"
+        class="pf-rules-close"
+        type="button"
+        aria-label="Cerrar reglamento"
+      >
+        ✕
+      </button>
+    </header>
+
+    <p class="pf-rules-intro">
+      Demuestra tus conocimientos de fútbol y lleva
+      tus cuatro fichas al estadio antes que tus rivales.
+    </p>
+
+    <div class="pf-rules-list">
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">👥</span>
+        <div>
+          <h3>01. Preparación de la partida</h3>
+          <p>
+            Pueden participar entre 2 y 4 jugadores.
+            Cada participante debe elegir un nombre
+            y un color diferente. Todos comienzan
+            con cuatro fichas en casa.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">🎲</span>
+        <div>
+          <h3>02. Lanzamiento del dado</h3>
+          <p>
+            Durante tu turno debes lanzar el dado.
+            Puedes obtener un número del 1 al 6.
+            Después deberás responder una pregunta
+            de fútbol si tienes movimientos disponibles.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">🧠</span>
+        <div>
+          <h3>03. Preguntas de fútbol</h3>
+          <p>
+            Si respondes correctamente, conservas
+            la tirada y puedes mover una ficha.
+            Si respondes incorrectamente, pierdes
+            el turno sin realizar ningún movimiento.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">🏠</span>
+        <div>
+          <h3>04. Salida de casa</h3>
+          <p>
+            Puedes sacar una ficha con cualquier
+            número del dado, siempre que hayas
+            respondido correctamente.
+          </p>
+          <p>
+            La ficha se coloca en la casilla de
+            salida de su color. No avanza casillas
+            adicionales durante ese movimiento.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">👟</span>
+        <div>
+          <h3>05. Movimiento de las fichas</h3>
+          <p>
+            Las fichas disponibles para moverse
+            aparecerán iluminadas. Selecciona una
+            directamente en el tablero o desde
+            el panel de tus cuatro fichas.
+          </p>
+          <p>
+            La ficha avanzará tantas casillas como
+            indique el dado.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">⚔️</span>
+        <div>
+          <h3>06. Captura de fichas rivales</h3>
+          <p>
+            Si tu ficha termina su movimiento en
+            una casilla normal ocupada por una
+            ficha rival, la capturas y esta
+            regresa a su casa.
+          </p>
+
+          <div class="pf-rule-example">
+            <div class="pf-demo-cell">
+              <i class="pf-demo-piece red"></i>
+              <i class="pf-demo-piece blue"></i>
+            </div>
+
+            <span class="pf-demo-arrow">➜</span>
+
+            <div class="pf-demo-cell">
+              <i class="pf-demo-piece blue"></i>
+            </div>
+          </div>
+
+          <p class="pf-example-text">
+            Ejemplo: la ficha azul cae sobre la roja.
+            La ficha roja regresa a casa.
+          </p>
+
+          <p>
+            Si hay varias fichas rivales en esa
+            casilla, todas serán capturadas.
+            Pasar sobre una ficha sin detenerse
+            en su casilla no produce una captura.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">⭐</span>
+        <div>
+          <h3>07. Casillas seguras</h3>
+          <p>
+            Las casillas identificadas con una
+            estrella protegen a las fichas
+            contra las capturas.
+          </p>
+
+          <div class="pf-rule-example">
+            <div class="pf-demo-cell safe">
+              <span>★</span>
+              <i class="pf-demo-piece red"></i>
+              <i class="pf-demo-piece blue"></i>
+            </div>
+          </div>
+
+          <p>
+            Las fichas de diferentes jugadores
+            pueden compartir una casilla segura
+            sin regresar a casa.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">🤝</span>
+        <div>
+          <h3>08. Fichas del mismo color</h3>
+          <p>
+            Dos o más fichas del mismo jugador
+            pueden compartir una casilla.
+            No se capturan entre ellas y no
+            forman barreras que impidan el paso.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">🔄</span>
+        <div>
+          <h3>09. Cambio de turno</h3>
+          <p>
+            Después de mover una ficha, responder
+            incorrectamente o terminar un turno
+            sin movimientos disponibles, continúa
+            el siguiente jugador.
+          </p>
+          <p>
+            Sacar un 6, capturar una ficha rival
+            o llegar al estadio no concede
+            turnos adicionales ni casillas de regalo.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">🏁</span>
+        <div>
+          <h3>10. Recta final y llegada</h3>
+          <p>
+            Después de recorrer las 52 casillas
+            del circuito, cada ficha entra en
+            el camino final de su propio color.
+          </p>
+          <p>
+            Para llegar al estadio central debes
+            obtener el número exacto que te falta.
+            Si el dado supera esa distancia,
+            no podrás mover esa ficha.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">🚫</span>
+        <div>
+          <h3>11. Sin movimientos disponibles</h3>
+          <p>
+            Si ninguna de tus fichas puede utilizar
+            el número obtenido, no tendrás que
+            responder una pregunta y deberás
+            terminar tu turno.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule pf-rule-winner">
+        <span class="pf-rule-icon">🏆</span>
+        <div>
+          <h3>12. ¿Cómo ganar?</h3>
+          <p>
+            El primer jugador que consiga llevar
+            sus cuatro fichas al estadio central
+            será el ganador de ParchísFUT.
+          </p>
+          <p>
+            Las fichas que llegan al estadio ya
+            no pueden moverse ni ser capturadas.
+            La partida termina inmediatamente
+            cuando un jugador completa sus cuatro fichas.
+          </p>
+        </div>
+      </article>
+
+      <article class="pf-rule">
+        <span class="pf-rule-icon">💾</span>
+        <div>
+          <h3>13. Guardado de la partida</h3>
+          <p>
+            El progreso de la partida se guarda
+            automáticamente en el navegador.
+            Puedes continuar jugando al regresar
+            desde el mismo navegador, siempre que
+            no hayas eliminado los datos guardados.
+          </p>
+        </div>
+      </article>
+
+    </div>
+
+    <footer class="pf-rules-footer">
+      <button id="acceptRules" type="button">
+        ¡Entendido, a jugar! ➜
+      </button>
+    </footer>
+
+  </div>
+</dialog>
+
+  </body>
+</html>

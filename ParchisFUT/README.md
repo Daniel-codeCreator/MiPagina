@@ -1,0 +1,30 @@
+# ParchísFUT
+
+Juego local de Parchís futbolero para dos, tres o cuatro participantes en la misma pantalla.
+
+## Flujo del turno
+
+1. El jugador activo lanza un dado de seis caras.
+2. El juego muestra una pregunta de fútbol con cuatro opciones.
+3. Si falla, pierde el turno y no utiliza la tirada.
+4. Si acierta, el juego ilumina las fichas que pueden avanzar ese resultado.
+5. El jugador elige manualmente cuál de sus cuatro fichas quiere mover.
+
+La ficha se desplaza visualmente casilla por casilla hasta completar el movimiento.
+
+## Reglas
+
+- Cada color tiene cuatro fichas.
+- Se necesita un 5 para sacar una ficha de casa.
+- La llegada al estadio requiere una tirada exacta.
+- Las casillas iniciales y las casillas con estrella son seguras.
+- Caer sobre una ficha rival fuera de una casilla segura la devuelve a casa.
+- Gana el primer jugador que lleva sus cuatro fichas al estadio.
+
+## Datos
+
+Las preguntas están en `data/questions.json`. Cada objeto contiene una categoría, el enunciado, cuatro opciones y el índice de la respuesta correcta.
+
+La partida se guarda en `localStorage` con la clave `parchis_fut_partida_v1`.
+
+Los archivos JSON se cargan mediante `fetch`, por lo que el proyecto debe abrirse desde un servidor HTTP y no directamente con `file://`.
