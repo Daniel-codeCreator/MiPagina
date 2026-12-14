@@ -15,7 +15,7 @@ La ficha se desplaza visualmente casilla por casilla hasta completar el movimien
 ## Reglas
 
 - Cada color tiene cuatro fichas.
-- Se necesita un 5 para sacar una ficha de casa.
+- Después de acertar, cualquier resultado del dado permite sacar una ficha de casa.
 - La llegada al estadio requiere una tirada exacta.
 - Las casillas iniciales y las casillas con estrella son seguras.
 - Caer sobre una ficha rival fuera de una casilla segura la devuelve a casa.

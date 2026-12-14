@@ -16,7 +16,7 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=Manrope:wght@400;600;700;800&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=5" />
     <link rel="stylesheet" href="../site.css?v=5" />
     <link rel="stylesheet" href="../game-theme.css?v=3" />
     <script src="../portal-theme.js?v=6"></script>
@@ -39,7 +39,7 @@
       </header>
 
       <div class="pf-rules-toolbar">
-        <button id="openRules" class="pf-rules-button" type="button" aria-haspopup="dialog" aria-controls="rulesModal">
+        <button id="openRules" class="pf-rules-button" data-open-rules type="button" aria-haspopup="dialog" aria-controls="rulesModal">
           <span>📖</span>
           Cómo jugar
         </button>
@@ -84,7 +84,10 @@
             <strong id="turnTitle"></strong>
           </div>
           <div id="turnOrder" class="turn-order"></div>
-          <button id="resetGame" type="button">Reiniciar</button>
+          <div class="match-actions">
+            <button class="match-rules-button" data-open-rules type="button" aria-haspopup="dialog" aria-controls="rulesModal">Reglas</button>
+            <button id="resetGame" type="button">Reiniciar</button>
+          </div>
         </div>
 
         <div class="game-layout">
@@ -109,15 +112,6 @@
               <button id="questionButton" type="button">Lanzar el dado</button>
             </div>
             <div id="pieceChoices" class="piece-choices"></div>
-            <div class="rules-card">
-              <span>REGLAS DE CANCHA</span>
-              <ul>
-                <li>Si aciertas, puedes sacar una ficha de casa con cualquier número.</li>
-                <li>Una captura devuelve la ficha rival a su casa.</li>
-                <li>Las casillas con estrella son seguras.</li>
-                <li>La llegada al estadio necesita una tirada exacta.</li>
-              </ul>
-            </div>
           </aside>
         </div>
 
@@ -168,11 +162,8 @@
       </div>
     </div>
 
-    <script src="logic/ParchisFUT.js?v=4"></script>
-    <script src="logic/rules.js?v=1"></script>
-
     <dialog id="rulesModal" class="pf-rules-modal"
-        aria-labelledby="rulesTitle">
+        aria-labelledby="rulesTitle" aria-describedby="rulesIntro">
 
   <div class="pf-rules-content">
 
@@ -195,7 +186,7 @@
       </button>
     </header>
 
-    <p class="pf-rules-intro">
+    <p id="rulesIntro" class="pf-rules-intro">
       Demuestra tus conocimientos de fútbol y lleva
       tus cuatro fichas al estadio antes que tus rivales.
     </p>
@@ -443,6 +434,9 @@
 
   </div>
 </dialog>
+
+    <script src="logic/ParchisFUT.js?v=4"></script>
+    <script src="logic/rules.js?v=2"></script>
 
   </body>
 </html>

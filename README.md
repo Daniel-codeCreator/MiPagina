@@ -63,7 +63,7 @@ Las reglas completas y la guia para ampliar el juego estan en [`AtacaFutbolero/R
 
 ### ParchísFUT
 
-Juego local para dos, tres o cuatro participantes. Cada jugador elige un nombre y un color exclusivo, controla cuatro fichas, lanza el dado y debe responder correctamente una pregunta de opcion multiple para utilizar la tirada. La partida incluye salida con cinco, casillas seguras, capturas, llegada exacta y movimiento animado.
+Juego local para dos, tres o cuatro participantes. Cada jugador elige un nombre y un color exclusivo, controla cuatro fichas, lanza el dado y debe responder correctamente una pregunta de opcion multiple para utilizar la tirada. Cualquier resultado permite sacar una ficha después de acertar; la partida también incluye casillas seguras, capturas, llegada exacta y movimiento animado.
 
 Las preguntas se administran en `ParchisFUT/data/questions.json`. Las reglas completas estan en [`ParchisFUT/README.md`](ParchisFUT/README.md).
 

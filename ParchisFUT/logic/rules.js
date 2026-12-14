@@ -1,44 +1,55 @@
-// ==========================================
-// MODAL DE REGLAS - PARCHISFUT
-// ==========================================
-
 document.addEventListener("DOMContentLoaded", () => {
+  const rulesModal = document.getElementById("rulesModal");
+  const openButtons = [...document.querySelectorAll("[data-open-rules]")];
+  const closeButton = document.getElementById("closeRules");
+  const acceptButton = document.getElementById("acceptRules");
+  if (!rulesModal || !openButtons.length || !closeButton || !acceptButton) return;
 
-    const rulesModal = document.getElementById("rulesModal");
-    const openRules = document.getElementById("openRules");
-    const closeRules = document.getElementById("closeRules");
-    const acceptRules = document.getElementById("acceptRules");
+  let previousFocus = null;
 
-    function showRules() {
-
-        if (!rulesModal.open) {
-            rulesModal.showModal();
-        }
-
+  function markRulesSeen() {
+    try {
+      sessionStorage.setItem("parchis_fut_reglas_v1", "seen");
+    } catch {
+      // El reglamento sigue disponible si el almacenamiento esta bloqueado.
     }
+  }
 
-    function hideRules() {
+  function showRules(trigger) {
+    if (rulesModal.open) return;
+    previousFocus = trigger || document.activeElement;
+    rulesModal.showModal();
+    markRulesSeen();
+    window.setTimeout(() => closeButton.focus(), 0);
+  }
 
-        if (rulesModal.open) {
-            rulesModal.close();
-        }
+  function hideRules() {
+    if (rulesModal.open) rulesModal.close();
+  }
 
-    }
+  openButtons.forEach((button) => {
+    button.addEventListener("click", () => showRules(button));
+  });
+  closeButton.addEventListener("click", hideRules);
+  acceptButton.addEventListener("click", hideRules);
 
-    openRules.addEventListener("click", showRules);
+  rulesModal.addEventListener("click", (event) => {
+    if (event.target === rulesModal) hideRules();
+  });
+  rulesModal.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    hideRules();
+  });
+  rulesModal.addEventListener("close", () => {
+    if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    previousFocus = null;
+  });
 
-    closeRules.addEventListener("click", hideRules);
-
-    acceptRules.addEventListener("click", hideRules);
-
-    // Cerrar al presionar fuera del modal
-
-    rulesModal.addEventListener("click", (event) => {
-
-        if (event.target === rulesModal) {
-            hideRules();
-        }
-
-    });
-
+  let rulesSeen = false;
+  try {
+    rulesSeen = sessionStorage.getItem("parchis_fut_reglas_v1") === "seen";
+  } catch {
+    rulesSeen = false;
+  }
+  if (!rulesSeen) window.setTimeout(() => showRules(openButtons[0]), 250);
 });

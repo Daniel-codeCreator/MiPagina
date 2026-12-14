@@ -422,15 +422,29 @@ button {
   font-size: 0.48rem;
 }
 
-.match-bar > button {
+.match-actions {
+  display: flex;
+  gap: 7px;
+  justify-content: flex-end;
+}
+
+.match-actions button {
   padding: 9px 12px;
-  color: #ff8998;
-  border: 1px solid #84404c;
   border-radius: 8px;
   background: transparent;
   font-size: 0.6rem;
   font-weight: 900;
   text-transform: uppercase;
+}
+
+.match-rules-button {
+  color: var(--pf-lime);
+  border: 1px solid #577342;
+}
+
+#resetGame {
+  color: #ff8998;
+  border: 1px solid #84404c;
 }
 
 .game-layout {
@@ -1179,7 +1193,7 @@ html[data-portal-theme="light"] .question-options label > span { color: var(--pf
   .setup-index { display: none; }
   .color-picker { grid-column: auto; }
   .match-bar { grid-template-columns: 1fr; }
-  .match-bar > button { justify-self: start; }
+  .match-actions { justify-self: start; }
   .question-card { padding: 22px 17px; }
 }
 
