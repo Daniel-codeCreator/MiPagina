@@ -1,5 +1,5 @@
 async function iniciarParchisFUT() {
-  const response = await fetch("data/questions.json?v=1");
+  const response = await fetch("data/questions.json?v=3");
   if (!response.ok) throw new Error("No se pudo cargar el banco de preguntas");
   const questionData = await response.json();
   const questions = questionData.questions || [];
@@ -70,6 +70,9 @@ async function iniciarParchisFUT() {
       }));
       saved.usedQuestions = Array.isArray(saved.usedQuestions)
         ? saved.usedQuestions
+        : [];
+      saved.recentQuestions = Array.isArray(saved.recentQuestions)
+        ? saved.recentQuestions.slice(-2)
         : [];
       saved.log = Array.isArray(saved.log) ? saved.log : [];
       saved.phase = ["answer", "choose", "blocked"].includes(saved.phase) && saved.roll ? saved.phase : "roll";
@@ -395,6 +398,7 @@ async function iniciarParchisFUT() {
       phase: "roll",
       roll: null,
       usedQuestions: [],
+      recentQuestions: [],
       log: [],
       winner: null,
     };
@@ -409,10 +413,14 @@ async function iniciarParchisFUT() {
       .filter((index) => !game.usedQuestions.includes(index));
     if (!available.length) {
       game.usedQuestions = [];
-      available = questions.map((_, index) => index);
+      available = questions
+        .map((_, index) => index)
+        .filter((index) => !game.recentQuestions.includes(index));
     }
     const index = available[Math.floor(Math.random() * available.length)];
     game.usedQuestions.push(index);
+    game.recentQuestions.push(index);
+    game.recentQuestions = game.recentQuestions.slice(-2);
     saveGame();
     return { ...questions[index], index };
   }
@@ -710,4 +718,3 @@ iniciarParchisFUT().catch((error) => {
   console.error("No se pudo iniciar ParchísFUT", error);
   document.getElementById("setupScreen").innerHTML = `<div class="data-error"><span>ERROR DE DATOS</span><h2>No se pudieron cargar las preguntas.</h2><p>Abre el proyecto mediante un servidor HTTP y vuelve a intentarlo.</p><button type="button" onclick="location.reload()">Reintentar</button></div>`;
 });
-

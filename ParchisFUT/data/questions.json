@@ -3,10 +3,10 @@
     {
       "id": "mundial-01",
       "category": "Mundiales",
-      "question": "¿Qué selección ganó el Mundial de 2022?",
-      "options": ["Argentina", "Francia", "Croacia", "Brasil"],
+      "question": "¿Qué selección derrotó a Argentina en su debut del Mundial de 2022?",
+      "options": ["Arabia Saudita", "México", "Polonia", "Países Bajos"],
       "answer": 0,
-      "explanation": "Argentina venció a Francia en la final disputada en Catar."
+      "explanation": "Arabia Saudita remontó y ganó 2-1 en la primera jornada del grupo C."
     },
     {
       "id": "mundial-02",
@@ -115,18 +115,18 @@
     {
       "id": "players-01",
       "category": "Jugadores",
-      "question": "¿Con qué selección ganó Lionel Messi el Mundial de 2022?",
-      "options": ["Uruguay", "España", "Argentina", "Italia"],
+      "question": "¿Contra qué selección marcó Lionel Messi su primer gol en una fase eliminatoria de un Mundial?",
+      "options": ["Francia", "Países Bajos", "Australia", "Croacia"],
       "answer": 2,
-      "explanation": "Messi fue capitán de Argentina en Catar 2022."
+      "explanation": "Messi anotó ante Australia en los octavos de final de Catar 2022."
     },
     {
       "id": "players-02",
       "category": "Jugadores",
-      "question": "¿De qué país es Cristiano Ronaldo?",
-      "options": ["Brasil", "España", "Italia", "Portugal"],
+      "question": "¿Contra qué selección logró Cristiano Ronaldo un triplete en el Mundial de 2018?",
+      "options": ["Marruecos", "Uruguay", "Irán", "España"],
       "answer": 3,
-      "explanation": "Cristiano Ronaldo nació en Madeira, Portugal."
+      "explanation": "Cristiano marcó los tres goles de Portugal en el empate 3-3 ante España."
     },
     {
       "id": "players-03",
@@ -399,6 +399,546 @@
       "options": ["Francia", "Portugal", "España", "Italia"],
       "answer": 1,
       "explanation": "Portugal venció a Francia en la final de 2016."
+    },
+    {
+      "id": "mundial-09",
+      "category": "Mundiales",
+      "question": "¿Quién fue el primer futbolista en marcar un triplete en una final de la Copa del Mundo?",
+      "options": ["Geoff Hurst", "Pelé", "Gerd Müller", "Kylian Mbappé"],
+      "answer": 0,
+      "explanation": "Geoff Hurst marcó tres goles para Inglaterra en la final de 1966."
+    },
+    {
+      "id": "mundial-10",
+      "category": "Mundiales",
+      "question": "¿Qué selección africana fue la primera en alcanzar una semifinal de la Copa del Mundo?",
+      "options": ["Camerún", "Marruecos", "Senegal", "Ghana"],
+      "answer": 1,
+      "explanation": "Marruecos alcanzó las semifinales en Catar 2022."
+    },
+    {
+      "id": "mundial-11",
+      "category": "Mundiales",
+      "question": "¿Quién marcó el gol más rápido en la historia de los Mundiales masculinos?",
+      "options": ["Clint Dempsey", "Bryan Robson", "Hakan Şükür", "Pelé"],
+      "answer": 2,
+      "explanation": "Hakan Şükür anotó para Turquía a los 11 segundos contra Corea del Sur en 2002."
+    },
+    {
+      "id": "mundial-12",
+      "category": "Mundiales",
+      "question": "¿Qué selección protagonizó el Maracanazo al vencer a Brasil en 1950?",
+      "options": ["Argentina", "Italia", "Alemania Federal", "Uruguay"],
+      "answer": 3,
+      "explanation": "Uruguay ganó 2-1 el partido decisivo disputado en el Maracaná."
+    },
+    {
+      "id": "mundial-13",
+      "category": "Mundiales",
+      "question": "¿Quién recibió el Balón de Oro del Mundial de 1982?",
+      "options": ["Paolo Rossi", "Zico", "Karl-Heinz Rummenigge", "Sócrates"],
+      "answer": 0,
+      "explanation": "Paolo Rossi fue la figura de la Italia campeona y también terminó como máximo goleador."
+    },
+    {
+      "id": "mundial-14",
+      "category": "Mundiales",
+      "question": "¿Qué selección es la única que disputó todas las ediciones del Mundial masculino hasta 2022?",
+      "options": ["Alemania", "Brasil", "Italia", "Argentina"],
+      "answer": 1,
+      "explanation": "Brasil participó en cada edición celebrada desde 1930 hasta 2022."
+    },
+    {
+      "id": "champions-07",
+      "category": "Champions League",
+      "question": "¿Qué club ganó la primera edición bajo la denominación UEFA Champions League en 1992/93?",
+      "options": ["AC Milan", "Barcelona", "Olympique de Marsella", "Ajax"],
+      "answer": 2,
+      "explanation": "Olympique de Marsella venció al AC Milan en la final de 1993."
+    },
+    {
+      "id": "champions-08",
+      "category": "Champions League",
+      "question": "¿Qué equipo perdió la final de 1999 tras recibir dos goles en el tiempo añadido?",
+      "options": ["Juventus", "Valencia", "Barcelona", "Bayern Múnich"],
+      "answer": 3,
+      "explanation": "Manchester United remontó ante Bayern Múnich con goles de Sheringham y Solskjær."
+    },
+    {
+      "id": "champions-09",
+      "category": "Champions League",
+      "question": "¿A qué club derrotó el Porto de José Mourinho en la final de 2004?",
+      "options": ["Mónaco", "Deportivo La Coruña", "Chelsea", "Arsenal"],
+      "answer": 0,
+      "explanation": "Porto venció 3-0 al Mónaco en Gelsenkirchen."
+    },
+    {
+      "id": "champions-10",
+      "category": "Champions League",
+      "question": "¿Qué entrenador ganó tres Champions consecutivas entre 2016 y 2018?",
+      "options": ["Carlo Ancelotti", "Zinedine Zidane", "Pep Guardiola", "José Mourinho"],
+      "answer": 1,
+      "explanation": "Zinedine Zidane logró las tres con el Real Madrid."
+    },
+    {
+      "id": "champions-11",
+      "category": "Champions League",
+      "question": "¿Qué club terminó con diez jugadores y perdió la final de Champions de 2006?",
+      "options": ["Valencia", "Manchester United", "Arsenal", "Bayer Leverkusen"],
+      "answer": 2,
+      "explanation": "Arsenal sufrió la expulsión de Jens Lehmann y perdió 2-1 ante Barcelona."
+    },
+    {
+      "id": "champions-12",
+      "category": "Champions League",
+      "question": "¿Qué club ganó la Copa de Europa de 1991 tras una tanda de penaltis?",
+      "options": ["Benfica", "Sampdoria", "Steaua de Bucarest", "Estrella Roja de Belgrado"],
+      "answer": 3,
+      "explanation": "Estrella Roja venció al Olympique de Marsella en la tanda de penaltis."
+    },
+    {
+      "id": "players-09",
+      "category": "Jugadores",
+      "question": "¿Quién es el único portero que ha ganado el Balón de Oro?",
+      "options": ["Lev Yashin", "Dino Zoff", "Gianluigi Buffon", "Manuel Neuer"],
+      "answer": 0,
+      "explanation": "Lev Yashin recibió el Balón de Oro en 1963."
+    },
+    {
+      "id": "players-10",
+      "category": "Jugadores",
+      "question": "¿Qué futbolista dio nombre al penalti picado por el centro conocido como Panenka?",
+      "options": ["Josef Masopust", "Antonín Panenka", "Pavel Nedvěd", "Zbigniew Boniek"],
+      "answer": 1,
+      "explanation": "Antonín Panenka ejecutó así el penalti decisivo de la Eurocopa de 1976."
+    },
+    {
+      "id": "players-11",
+      "category": "Jugadores",
+      "question": "¿Cuántos goles marcó Ronaldo Nazário para ganar la Bota de Oro del Mundial de 2002?",
+      "options": ["6", "7", "8", "9"],
+      "answer": 2,
+      "explanation": "Ronaldo marcó ocho goles, incluidos dos en la final contra Alemania."
+    },
+    {
+      "id": "players-12",
+      "category": "Jugadores",
+      "question": "¿Qué país representó George Weah a nivel internacional?",
+      "options": ["Ghana", "Nigeria", "Camerún", "Liberia"],
+      "answer": 3,
+      "explanation": "George Weah representó a Liberia y ganó el Balón de Oro en 1995."
+    },
+    {
+      "id": "players-13",
+      "category": "Jugadores",
+      "question": "¿En qué club desarrolló Paolo Maldini toda su carrera profesional?",
+      "options": ["AC Milan", "Inter de Milán", "Juventus", "Lazio"],
+      "answer": 0,
+      "explanation": "Maldini jugó exclusivamente para el AC Milan entre 1985 y 2009."
+    },
+    {
+      "id": "players-14",
+      "category": "Jugadores",
+      "question": "¿Qué jugador ganó la Champions con Ajax, Real Madrid y AC Milan?",
+      "options": ["Edgar Davids", "Clarence Seedorf", "Patrick Kluivert", "Frank Rijkaard"],
+      "answer": 1,
+      "explanation": "Clarence Seedorf es el único que la ganó con tres clubes distintos."
+    },
+    {
+      "id": "history-01",
+      "category": "Historia",
+      "question": "¿Qué selección ganó la primera Eurocopa, disputada en 1960?",
+      "options": ["Yugoslavia", "España", "Unión Soviética", "Checoslovaquia"],
+      "answer": 2,
+      "explanation": "La Unión Soviética venció a Yugoslavia en la final."
+    },
+    {
+      "id": "history-02",
+      "category": "Historia",
+      "question": "¿Qué país ganó el primer Campeonato Sudamericano, antecedente de la Copa América, en 1916?",
+      "options": ["Argentina", "Brasil", "Chile", "Uruguay"],
+      "answer": 3,
+      "explanation": "Uruguay se proclamó campeón invicto en la edición inaugural."
+    },
+    {
+      "id": "history-03",
+      "category": "Historia",
+      "question": "¿Quién fue el primer ganador del Balón de Oro en 1956?",
+      "options": ["Stanley Matthews", "Alfredo Di Stéfano", "Raymond Kopa", "Ferenc Puskás"],
+      "answer": 0,
+      "explanation": "El inglés Stanley Matthews recibió la primera edición del premio."
+    },
+    {
+      "id": "history-04",
+      "category": "Historia",
+      "question": "¿A qué selección reemplazó Dinamarca antes de ganar la Eurocopa de 1992?",
+      "options": ["Checoslovaquia", "Yugoslavia", "Unión Soviética", "Alemania Oriental"],
+      "answer": 1,
+      "explanation": "Dinamarca entró en lugar de Yugoslavia y terminó conquistando el torneo."
+    },
+    {
+      "id": "history-05",
+      "category": "Historia",
+      "question": "¿A qué selección derrotó Grecia en la final de la Eurocopa de 2004?",
+      "options": ["Francia", "República Checa", "Portugal", "España"],
+      "answer": 2,
+      "explanation": "Grecia venció 1-0 a la anfitriona Portugal con gol de Charisteas."
+    },
+    {
+      "id": "history-06",
+      "category": "Historia",
+      "question": "¿Qué tribunal dictó en 1995 la sentencia del caso Bosman?",
+      "options": ["Tribunal Europeo de Derechos Humanos", "Tribunal Supremo de Bélgica", "Tribunal de Arbitraje Deportivo", "Tribunal de Justicia de la Unión Europea"],
+      "answer": 3,
+      "explanation": "El tribunal europeo falló a favor de la libre circulación de futbolistas comunitarios."
+    },
+    {
+      "id": "rules-09",
+      "category": "Reglas",
+      "question": "¿Cuál es el número mínimo de jugadores con el que un equipo puede continuar un partido?",
+      "options": ["7", "8", "9", "10"],
+      "answer": 0,
+      "explanation": "Un partido no puede comenzar ni continuar si un equipo tiene menos de siete jugadores."
+    },
+    {
+      "id": "rules-10",
+      "category": "Reglas",
+      "question": "¿Qué número tiene la regla del fuera de juego en las Reglas de Juego de IFAB?",
+      "options": ["Regla 10", "Regla 11", "Regla 12", "Regla 13"],
+      "answer": 1,
+      "explanation": "El fuera de juego está definido en la Regla 11."
+    },
+    {
+      "id": "rules-11",
+      "category": "Reglas",
+      "question": "¿Qué se concede si un jugador introduce directamente un saque de banda en la portería rival?",
+      "options": ["Gol", "Repetición del saque", "Saque de meta", "Tiro libre indirecto"],
+      "answer": 2,
+      "explanation": "No se puede marcar directamente de saque de banda; se concede saque de meta."
+    },
+    {
+      "id": "rules-12",
+      "category": "Reglas",
+      "question": "Al ejecutarse un penalti, ¿qué exige la regla sobre la posición del guardameta?",
+      "options": ["Ambos pies detrás de la línea", "Ambos pies sobre la línea", "Un pie fuera del área pequeña", "Al menos parte de un pie sobre o detrás de la línea"],
+      "answer": 3,
+      "explanation": "Hasta el golpeo, el guardameta debe mantener al menos parte de un pie tocando, alineado con o detrás de la línea de meta."
+    },
+    {
+      "id": "guatemala-03",
+      "category": "Fútbol guatemalteco",
+      "question": "¿En qué año ganó Guatemala el Campeonato de Naciones de la CONCACAF?",
+      "options": ["1967", "1963", "1973", "1981"],
+      "answer": 0,
+      "explanation": "Guatemala conquistó el torneo regional de selecciones en 1967."
+    },
+    {
+      "id": "guatemala-04",
+      "category": "Fútbol guatemalteco",
+      "question": "¿Cuál era el nombre anterior del Estadio Nacional Doroteo Guamuch Flores?",
+      "options": ["Estadio de la Revolución", "Estadio Mateo Flores", "Estadio Olímpico Nacional", "Estadio de la Reforma"],
+      "answer": 1,
+      "explanation": "Fue conocido como Estadio Mateo Flores antes de adoptar el nombre completo del atleta guatemalteco."
+    },
+    {
+      "id": "mundial-15", "category": "Mundiales",
+      "question": "¿En qué Mundial se decidió por primera vez el título mediante una tanda de penaltis?",
+      "options": ["Estados Unidos 1994", "Italia 1990", "Francia 1998", "Corea-Japón 2002"], "answer": 0,
+      "explanation": "Brasil derrotó a Italia por penaltis tras empatar 0-0 en la final de 1994."
+    },
+    {
+      "id": "mundial-16", "category": "Mundiales",
+      "question": "¿Qué selección africana fue la primera en alcanzar los cuartos de final de un Mundial masculino?",
+      "options": ["Argelia", "Camerún", "Senegal", "Ghana"], "answer": 1,
+      "explanation": "Camerún llegó a los cuartos de final de Italia 1990."
+    },
+    {
+      "id": "mundial-17", "category": "Mundiales",
+      "question": "¿Quién marcó 13 goles en el Mundial de 1958, récord para una sola edición?",
+      "options": ["Sándor Kocsis", "Gerd Müller", "Just Fontaine", "Eusébio"], "answer": 2,
+      "explanation": "Just Fontaine anotó 13 goles con Francia en Suecia 1958."
+    },
+    {
+      "id": "mundial-18", "category": "Mundiales",
+      "question": "¿Quién fue el primer jugador expulsado con tarjeta roja en un Mundial?",
+      "options": ["Antonio Rattín", "Zinedine Zidane", "David Beckham", "Carlos Caszely"], "answer": 3,
+      "explanation": "El chileno Carlos Caszely recibió la primera tarjeta roja mundialista en 1974."
+    },
+    {
+      "id": "mundial-19", "category": "Mundiales",
+      "question": "¿Qué selección asiática fue la primera en disputar los cuartos de final de un Mundial masculino?",
+      "options": ["Corea del Norte", "Corea del Sur", "Japón", "Arabia Saudita"], "answer": 0,
+      "explanation": "Corea del Norte alcanzó los cuartos de final en Inglaterra 1966."
+    },
+    {
+      "id": "mundial-20", "category": "Mundiales",
+      "question": "¿Qué selección venció a la campeona defensora Francia en el partido inaugural del Mundial de 2002?",
+      "options": ["Dinamarca", "Senegal", "Uruguay", "Corea del Sur"], "answer": 1,
+      "explanation": "Senegal derrotó 1-0 a Francia con un gol de Papa Bouba Diop."
+    },
+    {
+      "id": "mundial-21", "category": "Mundiales",
+      "question": "¿Qué selección llegó al Mundial de 1950 como campeona defensora?",
+      "options": ["Uruguay", "Brasil", "Italia", "Alemania"], "answer": 2,
+      "explanation": "Italia defendía el título obtenido en 1938, antes de la interrupción causada por la Segunda Guerra Mundial."
+    },
+    {
+      "id": "mundial-22", "category": "Mundiales",
+      "question": "¿Qué anfitrión fue el primero en quedar eliminado en la fase de grupos de un Mundial masculino?",
+      "options": ["Estados Unidos", "Japón", "Suiza", "Sudáfrica"], "answer": 3,
+      "explanation": "Sudáfrica quedó eliminada en la fase de grupos del Mundial de 2010."
+    },
+    {
+      "id": "champions-13", "category": "Champions League",
+      "question": "¿Qué club se convirtió en 1967 en el primer campeón británico de la Copa de Europa?",
+      "options": ["Celtic", "Manchester United", "Liverpool", "Nottingham Forest"], "answer": 0,
+      "explanation": "Celtic venció al Inter en Lisboa con el equipo conocido como los Lisbon Lions."
+    },
+    {
+      "id": "champions-14", "category": "Champions League",
+      "question": "¿Qué club ganó la única final de la Copa de Europa que necesitó un partido de desempate?",
+      "options": ["Ajax", "Bayern Múnich", "Benfica", "Liverpool"], "answer": 1,
+      "explanation": "Bayern empató con Atlético de Madrid y ganó 4-0 el desempate de 1974."
+    },
+    {
+      "id": "champions-15", "category": "Champions League",
+      "question": "¿Qué portero detuvo los cuatro lanzamientos del Barcelona en la tanda de la final de 1986?",
+      "options": ["Rinat Dasáyev", "Jean-Marie Pfaff", "Helmuth Duckadam", "Walter Zenga"], "answer": 2,
+      "explanation": "Duckadam detuvo cuatro penaltis y dio la Copa de Europa al Steaua de Bucarest."
+    },
+    {
+      "id": "champions-16", "category": "Champions League",
+      "question": "¿Qué dos clubes disputaron en 2000 la primera final de Copa de Europa entre equipos del mismo país?",
+      "options": ["Juventus y AC Milan", "Liverpool y Manchester United", "Barcelona y Real Madrid", "Real Madrid y Valencia"], "answer": 3,
+      "explanation": "Real Madrid venció 3-0 al Valencia en la final de 2000."
+    },
+    {
+      "id": "champions-17", "category": "Champions League",
+      "question": "¿Qué club recibió siete goles del Real Madrid en la final de la Copa de Europa de 1960?",
+      "options": ["Eintracht Fráncfort", "Stade de Reims", "Fiorentina", "Partizan"], "answer": 0,
+      "explanation": "Real Madrid derrotó 7-3 al Eintracht Fráncfort en Glasgow."
+    },
+    {
+      "id": "champions-18", "category": "Champions League",
+      "question": "¿Qué club puso fin en 1961 a la racha de cinco Copas de Europa consecutivas del Real Madrid?",
+      "options": ["Inter de Milán", "Benfica", "AC Milan", "Feyenoord"], "answer": 1,
+      "explanation": "Benfica conquistó la edición de 1961 tras vencer al Barcelona en la final."
+    },
+    {
+      "id": "champions-19", "category": "Champions League",
+      "question": "¿Qué club retuvo la Copa de Europa en 1980 al vencer al Hamburgo en la final?",
+      "options": ["Aston Villa", "Liverpool", "Nottingham Forest", "Ipswich Town"], "answer": 2,
+      "explanation": "Nottingham Forest ganó 1-0 y obtuvo su segunda Copa de Europa consecutiva."
+    },
+    {
+      "id": "libertadores-01", "category": "Copa Libertadores",
+      "question": "¿Qué club ganó la primera edición de la Copa Libertadores en 1960?",
+      "options": ["Olimpia", "Nacional", "Santos", "Peñarol"], "answer": 3,
+      "explanation": "Peñarol derrotó a Olimpia en la final de la edición inaugural."
+    },
+    {
+      "id": "libertadores-02", "category": "Copa Libertadores",
+      "question": "¿Qué club se convirtió en 1989 en el primer campeón colombiano de la Copa Libertadores?",
+      "options": ["Atlético Nacional", "América de Cali", "Deportivo Cali", "Millonarios"], "answer": 0,
+      "explanation": "Atlético Nacional venció a Olimpia por penaltis en la final de 1989."
+    },
+    {
+      "id": "libertadores-03", "category": "Copa Libertadores",
+      "question": "¿Qué club fue el primer representante de Ecuador en ganar la Copa Libertadores?",
+      "options": ["Barcelona de Guayaquil", "LDU Quito", "Emelec", "Independiente del Valle"], "answer": 1,
+      "explanation": "LDU Quito conquistó la Libertadores de 2008 ante Fluminense."
+    },
+    {
+      "id": "libertadores-04", "category": "Copa Libertadores",
+      "question": "¿Qué club colombiano derrotó por penaltis a Boca Juniors en la final de la Libertadores de 2004?",
+      "options": ["Deportivo Cali", "Junior", "Once Caldas", "América de Cali"], "answer": 2,
+      "explanation": "Once Caldas ganó la tanda después de dos empates en la final."
+    },
+    {
+      "id": "libertadores-05", "category": "Copa Libertadores",
+      "question": "¿Qué club ganó en Lima la primera final de Libertadores disputada a partido único?",
+      "options": ["River Plate", "Palmeiras", "Boca Juniors", "Flamengo"], "answer": 3,
+      "explanation": "Flamengo remontó ante River Plate y ganó 2-1 la final de 2019."
+    },
+    {
+      "id": "libertadores-06", "category": "Copa Libertadores",
+      "question": "¿Qué club fue el primer representante mexicano en disputar una final de Copa Libertadores?",
+      "options": ["Cruz Azul", "América", "Guadalajara", "Tigres UANL"], "answer": 0,
+      "explanation": "Cruz Azul disputó la final de 2001 contra Boca Juniors."
+    },
+    {
+      "id": "libertadores-07", "category": "Copa Libertadores",
+      "question": "¿Qué club ganó tres Copas Libertadores consecutivas entre 1968 y 1970?",
+      "options": ["Independiente", "Estudiantes de La Plata", "Peñarol", "Nacional"], "answer": 1,
+      "explanation": "Estudiantes se proclamó campeón en 1968, 1969 y 1970."
+    },
+    {
+      "id": "history-07", "category": "Historia",
+      "question": "¿Qué selección ganó la única final de Eurocopa que tuvo que repetirse?",
+      "options": ["Yugoslavia", "Checoslovaquia", "Italia", "Alemania Federal"], "answer": 2,
+      "explanation": "Italia empató con Yugoslavia y ganó 2-0 la repetición de la final de 1968."
+    },
+    {
+      "id": "history-08", "category": "Historia",
+      "question": "¿Quién marcó nueve goles en la Eurocopa de 1984?",
+      "options": ["Marco van Basten", "Gerd Müller", "Alan Shearer", "Michel Platini"], "answer": 3,
+      "explanation": "Platini anotó nueve goles en cinco partidos para la campeona Francia."
+    },
+    {
+      "id": "history-09", "category": "Historia",
+      "question": "¿Quién marcó el primer gol de oro en una final de Eurocopa?",
+      "options": ["Oliver Bierhoff", "David Trezeguet", "Marco van Basten", "Horst Hrubesch"], "answer": 0,
+      "explanation": "Bierhoff decidió la final de 1996 entre Alemania y República Checa."
+    },
+    {
+      "id": "history-10", "category": "Historia",
+      "question": "¿En qué edición se amplió por primera vez a ocho selecciones la fase final de la Eurocopa?",
+      "options": ["Francia 1984", "Italia 1980", "Alemania Federal 1988", "Bélgica 1972"], "answer": 1,
+      "explanation": "La Eurocopa de 1980 fue la primera fase final con ocho selecciones."
+    },
+    {
+      "id": "history-11", "category": "Historia",
+      "question": "¿Qué delantero falló tres penaltis en un mismo partido de la Copa América de 1999?",
+      "options": ["Iván Zamorano", "Ronaldo Nazário", "Martín Palermo", "Marcelo Salas"], "answer": 2,
+      "explanation": "Martín Palermo falló tres penaltis para Argentina ante Colombia."
+    },
+    {
+      "id": "history-12", "category": "Historia",
+      "question": "¿Qué selección sustituyó a Argentina en la Copa América de 2001 y terminó tercera?",
+      "options": ["Costa Rica", "México", "Canadá", "Honduras"], "answer": 3,
+      "explanation": "Honduras aceptó la invitación de última hora y obtuvo el tercer puesto."
+    },
+    {
+      "id": "history-13", "category": "Historia",
+      "question": "¿Qué selección llegó a la final de la Copa América de 2011 sin ganar sus cinco partidos anteriores?",
+      "options": ["Paraguay", "Perú", "Venezuela", "Uruguay"], "answer": 0,
+      "explanation": "Paraguay empató los cinco partidos y avanzó dos veces por penaltis antes de la final."
+    },
+    {
+      "id": "history-14", "category": "Historia",
+      "question": "¿Qué selecciones disputaron el primer partido internacional oficial, jugado en 1872?",
+      "options": ["Inglaterra y Gales", "Escocia e Inglaterra", "Escocia e Irlanda", "Inglaterra e Irlanda"], "answer": 1,
+      "explanation": "Escocia e Inglaterra empataron 0-0 en Partick en 1872."
+    },
+    {
+      "id": "clubs-09", "category": "Clubes",
+      "question": "¿Qué club fundado en 1857 es reconocido por la FIFA como el club de fútbol más antiguo?",
+      "options": ["Notts County", "Hallam FC", "Sheffield FC", "Stoke City"], "answer": 2,
+      "explanation": "Sheffield FC fue fundado en Inglaterra en 1857."
+    },
+    {
+      "id": "players-15", "category": "Jugadores",
+      "question": "¿Quién marcó el primer gol de oro en la historia de los Mundiales?",
+      "options": ["David Trezeguet", "Roberto Baggio", "Dennis Bergkamp", "Laurent Blanc"], "answer": 3,
+      "explanation": "Laurent Blanc decidió el Francia-Paraguay de octavos de final en 1998."
+    },
+    {
+      "id": "players-16", "category": "Jugadores",
+      "question": "¿Quién fue la primera persona en ganar el Mundial masculino como jugador y después como entrenador?",
+      "options": ["Mário Zagallo", "Franz Beckenbauer", "Didier Deschamps", "César Luis Menotti"], "answer": 0,
+      "explanation": "Zagallo fue campeón como jugador en 1958 y 1962 y como técnico en 1970."
+    },
+    {
+      "id": "clubs-10", "category": "Clubes",
+      "question": "¿Cuál fue el nombre original del club que posteriormente se convirtió en Manchester United?",
+      "options": ["Manchester Central", "Newton Heath", "Ardwick", "Royal Engineers"], "answer": 1,
+      "explanation": "El club nació en 1878 como Newton Heath LYR Football Club."
+    },
+    {
+      "id": "players-17", "category": "Jugadores",
+      "question": "¿Qué delantero utilizó el peculiar dorsal 1+8 en el Inter de Milán?",
+      "options": ["Álvaro Recoba", "Roberto Baggio", "Iván Zamorano", "Christian Vieri"], "answer": 2,
+      "explanation": "Zamorano añadió un signo más entre el 1 y el 8 tras ceder el dorsal 9."
+    },
+    {
+      "id": "rules-13", "category": "Reglas",
+      "question": "¿Desde cuál de estas reanudaciones sí puede producirse directamente una infracción de fuera de juego?",
+      "options": ["Un saque de meta", "Un saque de banda", "Un saque de esquina", "Un tiro libre"], "answer": 3,
+      "explanation": "No existe fuera de juego directo desde saque de meta, banda o esquina, pero sí desde un tiro libre."
+    },
+    {
+      "id": "rules-14", "category": "Reglas",
+      "question": "¿Cuáles son las dimensiones interiores reglamentarias de una portería de fútbol?",
+      "options": ["7.32 m de ancho y 2.44 m de alto", "7.50 m de ancho y 2.50 m de alto", "7.32 m de ancho y 2.50 m de alto", "7.00 m de ancho y 2.44 m de alto"], "answer": 0,
+      "explanation": "La portería mide 7.32 metros entre postes y 2.44 metros hasta el travesaño."
+    },
+    {
+      "id": "rules-15", "category": "Reglas",
+      "question": "¿A qué distancia mínima deben situarse normalmente los adversarios en un tiro libre?",
+      "options": ["8.15 metros", "9.15 metros", "10 metros", "11 metros"], "answer": 1,
+      "explanation": "Los adversarios deben permanecer al menos a 9.15 metros del balón."
+    },
+    {
+      "id": "rules-16", "category": "Reglas",
+      "question": "¿Qué reanudación se concede si un saque inicial entra directamente en la portería del propio ejecutor?",
+      "options": ["Saque de meta", "Repetición del saque inicial", "Saque de esquina", "Tiro libre indirecto"], "answer": 2,
+      "explanation": "Un gol directo en propia puerta desde el saque inicial produce un saque de esquina."
+    },
+    {
+      "id": "rules-17", "category": "Reglas",
+      "question": "¿Qué se concede si un balón a tierra entra directamente en la portería rival sin tocar al menos a dos jugadores?",
+      "options": ["Gol", "Repetición del balón a tierra", "Tiro libre indirecto", "Saque de meta"], "answer": 3,
+      "explanation": "Para que el gol sea válido, el balón debe tocar al menos a dos jugadores."
+    },
+    {
+      "id": "rules-18", "category": "Reglas",
+      "question": "¿Qué circunferencia debe tener un balón reglamentario al comienzo del partido?",
+      "options": ["Entre 68 y 70 centímetros", "Entre 64 y 66 centímetros", "Entre 70 y 72 centímetros", "Entre 72 y 74 centímetros"], "answer": 0,
+      "explanation": "La Regla 2 fija una circunferencia de entre 68 y 70 centímetros."
+    },
+    {
+      "id": "rules-19", "category": "Reglas",
+      "question": "¿Cómo se reanuda el juego si el balón toca al árbitro, permanece en el campo y cambia la posesión de equipo?",
+      "options": ["Tiro libre indirecto", "Balón a tierra", "Saque de banda", "El juego continúa"], "answer": 1,
+      "explanation": "El cambio de posesión tras tocar al árbitro obliga a detener y reanudar con balón a tierra."
+    },
+    {
+      "id": "rules-20", "category": "Reglas",
+      "question": "¿Qué se concede si un tiro libre indirecto entra directamente en la portería adversaria?",
+      "options": ["Gol", "Saque de esquina", "Saque de meta", "Repetición del tiro libre"], "answer": 2,
+      "explanation": "No puede marcarse directamente de tiro libre indirecto, por lo que se concede saque de meta."
+    },
+    {
+      "id": "guatemala-05", "category": "Fútbol guatemalteco",
+      "question": "¿Qué club guatemalteco ganó la Copa de Campeones de la CONCACAF de 1974?",
+      "options": ["Comunicaciones", "Aurora", "Xelajú MC", "Municipal"], "answer": 3,
+      "explanation": "Municipal se proclamó campeón de la principal competición regional de clubes en 1974."
+    },
+    {
+      "id": "guatemala-06", "category": "Fútbol guatemalteco",
+      "question": "¿A qué selección derrotó Guatemala en su primer partido del torneo olímpico de fútbol de 1968?",
+      "options": ["Checoslovaquia", "Tailandia", "Bulgaria", "Hungría"], "answer": 0,
+      "explanation": "Guatemala venció 1-0 a Checoslovaquia en su debut olímpico."
+    },
+    {
+      "id": "guatemala-07", "category": "Fútbol guatemalteco",
+      "question": "¿En qué año ganó Guatemala la Copa de Naciones de la UNCAF?",
+      "options": ["1997", "2001", "2005", "2009"], "answer": 1,
+      "explanation": "Guatemala conquistó el torneo centroamericano de selecciones en 2001."
+    },
+    {
+      "id": "guatemala-08", "category": "Fútbol guatemalteco",
+      "question": "¿Qué selección eliminó a Guatemala en los cuartos de final del torneo olímpico de 1968?",
+      "options": ["Bulgaria", "México", "Hungría", "Japón"], "answer": 2,
+      "explanation": "Hungría venció 1-0 a Guatemala y posteriormente obtuvo la medalla de oro."
+    },
+    {
+      "id": "guatemala-09", "category": "Fútbol guatemalteco",
+      "question": "¿Qué club guatemalteco compartió el título de la Copa de Campeones de la CONCACAF de 1978?",
+      "options": ["Municipal", "Aurora", "Suchitepéquez", "Comunicaciones"], "answer": 3,
+      "explanation": "Comunicaciones compartió el título con Leones Negros UdeG y Defence Force."
+    },
+    {
+      "id": "guatemala-10", "category": "Fútbol guatemalteco",
+      "question": "¿Contra qué selección disputó Guatemala su primer partido internacional en 1921?",
+      "options": ["Honduras", "El Salvador", "Costa Rica", "México"], "answer": 0,
+      "explanation": "Guatemala disputó su primer encuentro internacional frente a Honduras."
+    },
+    {
+      "id": "guatemala-11", "category": "Fútbol guatemalteco",
+      "question": "¿Con qué club disputó Juan Carlos Plata toda su carrera en la Liga Nacional de Guatemala?",
+      "options": ["Comunicaciones", "Municipal", "Aurora", "Xelajú MC"], "answer": 1,
+      "explanation": "Juan Carlos Plata desarrolló toda su carrera de liga con Municipal."
     }
   ]
 }

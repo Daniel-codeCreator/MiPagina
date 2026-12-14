@@ -28,7 +28,7 @@
     const applyTheme = (theme, toggle, label) => {
         const light = theme === "light";
         root.dataset.portalTheme = theme;
-        label.textContent = light ? "Modo oscuro" : "Modo claro";
+        label.textContent = light ? "Modo claro" : "Modo oscuro";
         toggle.setAttribute("aria-label", light ? "Activar modo oscuro" : "Activar modo claro");
         toggle.setAttribute("aria-pressed", String(light));
         document

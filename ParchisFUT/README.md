@@ -23,7 +23,7 @@ La ficha se desplaza visualmente casilla por casilla hasta completar el movimien
 
 ## Datos
 
-Las preguntas están en `data/questions.json`. Cada objeto contiene una categoría, el enunciado, cuatro opciones y el índice de la respuesta correcta.
+El banco contiene 130 preguntas en `data/questions.json`. Cada objeto incluye una categoría, el enunciado, cuatro opciones y el índice de la respuesta correcta. El juego recorre todo el banco sin repetir preguntas y, al comenzar un nuevo ciclo, excluye las dos preguntas mostradas más recientemente.
 
 La partida se guarda en `localStorage` con la clave `parchis_fut_partida_v1`.
 
