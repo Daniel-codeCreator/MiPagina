@@ -141,7 +141,7 @@ Abre la direccion local que muestre el comando.
 
 ## Desarrollo
 
-Node.js solo es necesario para modificar y recompilar el selector de tema escrito en TypeScript.
+Node.js es necesario para recompilar el selector de tema y PenalFUT, ambos escritos en TypeScript, y para preparar el paquete de despliegue de Netlify.
 
 Instala exactamente las dependencias registradas:
 
@@ -149,13 +149,25 @@ Instala exactamente las dependencias registradas:
 npm ci
 ```
 
-Compila `portal-theme.ts`:
+Compila únicamente `portal-theme.ts`:
 
 ```bash
 npm run build:theme
 ```
 
-El resultado se escribe en `portal-theme.js`. Este archivo compilado esta versionado porque GitHub Pages lo sirve directamente.
+PenalFUT se puede compilar de forma independiente con:
+
+```bash
+npm run build:penal
+```
+
+Para compilar todo y generar el sitio listo para Netlify:
+
+```bash
+npm run build
+```
+
+Los archivos JavaScript compilados están versionados porque GitHub Pages los sirve directamente desde la raíz. El build completo también crea `dist/`, pero esa carpeta se regenera y está excluida de Git.
 
 ## Servicios externos
 
@@ -177,13 +189,35 @@ Los endpoints de ESPN usados por el proyecto son publicos y no requieren token, 
 
 ## Publicacion
 
-El repositorio esta preparado para publicarse como sitio estatico en GitHub Pages. La raiz del repositorio contiene la pagina principal, por lo que no se requiere un comando de construccion para desplegar el sitio.
+### GitHub Pages
+
+La raíz del repositorio contiene la página principal y los archivos JavaScript compilados. GitHub Pages puede publicar directamente esa raíz sin ejecutar un comando de construcción.
+
+### Netlify
+
+Netlify usa la configuración versionada en `netlify.toml`:
+
+```toml
+[build]
+  command = "npm run build"
+  publish = "dist"
+```
+
+El comando `npm run build` realiza tres pasos:
+
+1. Compila `portal-theme.ts` en `portal-theme.js`.
+2. Compila `PenalFUT/PenalFUT.ts` en `PenalFUT/PenalFUT.js`.
+3. Ejecuta `prepare-dist.mjs`, que limpia y vuelve a crear `dist/` con el portal, los juegos y los recursos estáticos necesarios.
+
+La carpeta `dist/` está incluida en `.gitignore` porque es un resultado del build. Netlify la genera nuevamente en cada despliegue.
+
+Esta preparación se añadió porque Netlify estaba configurado para publicar `dist`, pero el build anterior solo compilaba JavaScript en sus carpetas originales. La compilación terminaba, pero el despliegue fallaba con `Deploy directory 'dist' does not exist`. Ahora el directorio publicado siempre se crea antes de la etapa de despliegue.
 
 Antes de publicar cambios en el tema se recomienda ejecutar:
 
 ```bash
 npm ci
-npm run build:theme
+npm run build
 npm audit
 ```
 
