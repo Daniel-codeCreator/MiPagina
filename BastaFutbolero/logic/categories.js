@@ -1,3 +1,5 @@
+import { obtenerClub } from "./clubs.js?v=1";
+
 export const TEMATICAS = {
   futbol: {
     nombre: "Fútbol",
@@ -19,6 +21,15 @@ export const TEMATICAS = {
   },
 };
 
+export const CATEGORIAS_CLUBES = [
+  "Máxima leyenda",
+  "Mejor jugador actual",
+  "Máximo goleador histórico",
+  "Jugador con más títulos",
+  "Fichaje más caro",
+  "DT más exitoso",
+];
+
 export const LETRAS = "ABCDEFGHILMNOPRSTUV".split("");
 
 export function elegirLetra(anterior = "") {
@@ -32,4 +43,40 @@ export function normalizarRespuesta(valor = "") {
     .toLocaleUpperCase("es")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
+}
+
+export function modoDeSala(room) {
+  return room?.mode === "clubs" ? "clubs" : "letters";
+}
+
+export function categoriasDeSala(room) {
+  if (modoDeSala(room) === "clubs") return CATEGORIAS_CLUBES;
+  return (TEMATICAS[room?.theme] || TEMATICAS.futbol).categorias;
+}
+
+export function contextoDeRonda(room) {
+  if (modoDeSala(room) === "clubs") {
+    const club = obtenerClub(room?.clubId);
+    return {
+      label: "CLUB",
+      value: club?.nombre || "Club por definir",
+      marker: club?.codigo || "FC",
+      placeholder: "Escribe un nombre",
+    };
+  }
+  const letter = room?.letter || "—";
+  return {
+    label: "LETRA",
+    value: letter,
+    marker: letter,
+    placeholder: `Empieza con ${letter}`,
+  };
+}
+
+export function respuestaElegible(room, valor = "") {
+  const normalized = normalizarRespuesta(valor);
+  if (!normalized) return false;
+  return modoDeSala(room) === "clubs"
+    ? true
+    : normalized.startsWith(room?.letter || "");
 }

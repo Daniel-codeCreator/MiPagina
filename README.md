@@ -8,6 +8,7 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 
 | Experiencia | Descripcion |
 | --- | --- |
+| PenalFUT | Tanda arcade de cinco penaltis con dirección, altura, potencia y portero adaptativo. |
 | ParchísFUT | Parchís para dos a cuatro jugadores con preguntas de fútbol antes de cada tirada. |
 | Ataca Futbolero | Conquista territorial de clubes para dos jugadores con preguntas históricas. |
 | Champions League | Resultados, tabla, estadisticas, predicciones y cuadro eliminatorio 2026/27. |
@@ -18,7 +19,7 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 | Tat Quiz | Trivia de futbol para partidas rapidas. |
 | Grid Fut | Cuadricula de conexiones entre clubes, paises y jugadores. |
 | CruciFUT | Crucigrama futbolero basado en pistas. |
-| Basta Futbolero | Juego por categorias con salas locales o multijugador mediante Firebase. |
+| Basta Futbolero | Basta por letras o por clubes con salas locales y multijugador mediante Firebase. |
 | Mundo11 | Juego de palabras para adivinar apellidos de futbolistas. |
 
 ## Arquitectura
@@ -35,6 +36,7 @@ MiPagina/
 |-- game-theme.css             Ajustes de tema para los juegos
 |-- portal-theme.ts            Fuente TypeScript del selector de tema
 |-- portal-theme.js            JavaScript compilado usado por el navegador
+|-- PenalFUT/                  Tanda de penaltis con cámara arcade
 |-- AtacaFutbolero/            Conquista de clubes para dos jugadores
 |-- ParchisFUT/                Parchís futbolero para dos a cuatro jugadores
 |-- ChampionsLeague/           Simulador de Champions y sincronizacion ESPN
@@ -50,6 +52,10 @@ MiPagina/
 ```
 
 Cada carpeta contiene su propio `index.html`, estilos, datos y logica. Los juegos se pueden mantener de forma independiente y comparten solamente los recursos globales del portal.
+
+### PenalFUT
+
+Reto individual de cinco penaltis. Cada disparo se construye eligiendo dirección, altura y potencia; el portero adapta su anticipación a las tendencias de la tanda. La lógica fuente está escrita en TypeScript y la escena arcade detrás del lanzador se dibuja con Canvas 2D. Más información en [`PenalFUT/README.md`](PenalFUT/README.md).
 
 ### Ataca Futbolero
 
@@ -88,7 +94,7 @@ La sincronizacion de ESPN usa datos de respaldo y cache local. Si el servicio no
 
 ### Basta Futbolero
 
-El juego funciona entre pestanas del mismo navegador usando almacenamiento local. Para salas entre dispositivos utiliza Firebase Authentication anonimo y Realtime Database.
+El juego funciona entre pestanas del mismo navegador usando almacenamiento local. Permite jugar el Basta tradicional por letras o una modalidad por clubes con seis categorías históricas. Para salas entre dispositivos utiliza Firebase Authentication anonimo y Realtime Database.
 
 La configuracion se encuentra en `BastaFutbolero/logic/firebase-config.js`. La clave web identifica el proyecto de Firebase y no sustituye las reglas de seguridad. Si se conecta otro proyecto, deben configurarse Authentication, Realtime Database y sus reglas. Hay instrucciones adicionales en [`BastaFutbolero/README.md`](BastaFutbolero/README.md).
 

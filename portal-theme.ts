@@ -12,6 +12,7 @@ type PortalTheme = "dark" | "light";
     "GridFut",
     "MundialPredict",
     "Mundo11",
+    "PenalFUT",
     "ParchisFUT",
     "Quiniela",
     "TatQuiz",

@@ -1,4 +1,12 @@
-import { TEMATICAS, elegirLetra, normalizarRespuesta } from "./categories.js";
+import {
+  categoriasDeSala,
+  contextoDeRonda,
+  elegirLetra,
+  modoDeSala,
+  normalizarRespuesta,
+  respuestaElegible,
+} from "./categories.js?v=2";
+import { elegirClub } from "./clubs.js?v=1";
 import { crearServicioSalas } from "./room-service.js";
 
 const MAX_JUGADORES = 5;
@@ -87,10 +95,12 @@ async function createRoom(name) {
       code,
       hostId: state.playerId,
       status: "lobby",
+      mode: "letters",
       theme: "futbol",
       duration: 90,
       round: 0,
       letter: "",
+      clubId: "",
       players: {
         [state.playerId]: { name, score: 0, joinedAt: now() },
       },
@@ -167,6 +177,10 @@ function renderLobby() {
       button.dataset.theme === state.room.theme,
     );
   });
+  const mode = modoDeSala(state.room);
+  document.querySelectorAll("[data-mode]").forEach((button) => {
+    button.classList.toggle("selected", button.dataset.mode === mode);
+  });
   document.querySelectorAll("[data-duration]").forEach((button) => {
     button.classList.toggle(
       "selected",
@@ -174,15 +188,21 @@ function renderLobby() {
     );
   });
   const host = isHost();
+  $("#modeOptions").disabled = !host;
+  $("#themeOptions").hidden = mode === "clubs";
   $("#themeOptions").disabled = !host;
   $("#durationOptions").disabled = !host;
   $("#startRound").hidden = !host;
   $("#startRound").disabled = players.length < 2;
+  $("#modeDescription").textContent =
+    mode === "clubs"
+      ? "Un club aleatorio y seis categorías históricas. El anfitrión revisa las respuestas."
+      : "Una letra aleatoria y categorías de fútbol o del Basta clásico.";
   $("#hostHelp").textContent = host
     ? players.length < 2
       ? "Necesitas al menos dos jugadores para empezar."
       : "Todos están listos. Puedes iniciar la ronda."
-    : "El anfitrión elegirá la temática y comenzará la ronda.";
+    : "El anfitrión elegirá la modalidad y comenzará la ronda.";
 }
 
 async function updateSetting(key, value) {
@@ -204,7 +224,14 @@ async function startRound() {
       if (Object.keys(room.players || {}).length < 2) return room;
       room.status = "playing";
       room.round = (room.round || 0) + 1;
-      room.letter = elegirLetra(room.letter);
+      if (modoDeSala(room) === "clubs") {
+        const club = elegirClub(room.clubId);
+        room.clubId = club.id;
+        room.letter = "";
+      } else {
+        room.letter = elegirLetra(room.letter);
+        room.clubId = "";
+      }
       room.startedAt = now();
       room.endsAt = room.startedAt + room.duration * 1000;
       room.stopAt = null;
@@ -222,19 +249,25 @@ async function startRound() {
 function renderGame() {
   showScreen("gameScreen");
   $("#roundNumber").textContent = state.room.round;
-  $("#roundLetter").textContent = state.room.letter;
+  const context = contextoDeRonda(state.room);
+  $("#roundPromptLabel").textContent = context.label;
+  $("#roundPrompt").textContent = context.value;
+  $("#roundPromptCard").classList.toggle(
+    "club-prompt",
+    modoDeSala(state.room) === "clubs",
+  );
   $("#stopNotice").hidden = !state.room.stopAt;
-  const key = `${state.code}-${state.room.round}`;
+  const key = `${state.code}-${state.room.round}-${modoDeSala(state.room)}-${state.room.clubId || state.room.letter}`;
   if (state.roundKey !== key) {
     state.roundKey = key;
     state.draft = {};
     state.submitting = false;
-    const categories = TEMATICAS[state.room.theme].categorias;
+    const categories = categoriasDeSala(state.room);
     $("#answersForm").style.setProperty("--category-count", categories.length);
     $("#answersForm").innerHTML = categories
       .map(
         (category) =>
-          `<label class="answer-field"><span>${escapeHtml(category)}</span><input data-answer="${escapeHtml(category)}" autocomplete="off" maxlength="40" placeholder="Empieza con ${state.room.letter}" /><b>${state.room.letter}</b></label>`,
+          `<label class="answer-field"><span>${escapeHtml(category)}</span><input data-answer="${escapeHtml(category)}" autocomplete="off" maxlength="40" placeholder="${escapeHtml(context.placeholder)}" /><b>${escapeHtml(context.marker)}</b></label>`,
       )
       .join("");
     $("#answersForm input")?.focus();
@@ -305,19 +338,19 @@ async function callBasta() {
 }
 
 function scoreRound(room) {
-  const categories = TEMATICAS[room.theme].categorias;
+  const categories = categoriasDeSala(room);
   const players = Object.keys(room.players || {});
   const scores = Object.fromEntries(players.map((id) => [id, 0]));
   const breakdown = Object.fromEntries(players.map((id) => [id, {}]));
   categories.forEach((category) => {
     const values = players
-      .map((id) => normalizarRespuesta(room.answers?.[id]?.values?.[category]))
-      .map((value, index) =>
-        value.startsWith(room.letter) &&
-        room.validations?.[players[index]]?.[category] === true
-          ? value
-          : "",
-      );
+      .map((id, index) => {
+        const rawValue = room.answers?.[id]?.values?.[category] || "";
+        return respuestaElegible(room, rawValue) &&
+          room.validations?.[players[index]]?.[category] === true
+          ? normalizarRespuesta(rawValue)
+          : "";
+      });
     const counts = values.map((value) =>
       value
         ? values.filter((other) => equivalentAnswers(value, other)).length
@@ -361,18 +394,16 @@ async function finalizeRound() {
   await state.service.mutate(state.code, (room) => {
     if (!room || room.status !== "playing" || now() < deadline(room))
       return room;
-    const categories = TEMATICAS[room.theme].categorias;
+    const categories = categoriasDeSala(room);
     room.validations = Object.fromEntries(
       Object.keys(room.players || {}).map((id) => [
         id,
         Object.fromEntries(
           categories.map((category) => {
-            const value = normalizarRespuesta(
-              room.answers?.[id]?.values?.[category],
-            );
+            const value = room.answers?.[id]?.values?.[category] || "";
             return [
               category,
-              value && value.startsWith(room.letter) ? "pending" : false,
+              respuestaElegible(room, value) ? "pending" : false,
             ];
           }),
         ),
@@ -386,7 +417,9 @@ async function finalizeRound() {
 function renderReview() {
   stopTimer();
   showScreen("reviewScreen");
-  const categories = TEMATICAS[state.room.theme].categorias;
+  const categories = categoriasDeSala(state.room);
+  const context = contextoDeRonda(state.room);
+  $("#reviewTarget").textContent = `${context.label}: ${context.value}`;
   const players = Object.entries(state.room.players || {});
   const host = isHost();
   const pending = players.reduce(
@@ -415,11 +448,10 @@ function renderReview() {
             <b class="review-player">${escapeHtml(player.name)}</b>
             ${categories
               .map((category, categoryIndex) => {
-                const value =
-                  state.room.answers?.[id]?.values?.[category]?.trim() || "—";
-                const eligible = normalizarRespuesta(value).startsWith(
-                  state.room.letter,
-                );
+                const rawValue =
+                  state.room.answers?.[id]?.values?.[category]?.trim() || "";
+                const value = rawValue || "—";
+                const eligible = respuestaElegible(state.room, rawValue);
                 const decision = state.room.validations?.[id]?.[category];
                 const status =
                   decision === "pending"
@@ -440,15 +472,13 @@ function renderReview() {
 }
 
 async function setValidation(playerId, categoryIndex, valid) {
-  const category = TEMATICAS[state.room.theme].categorias[categoryIndex];
-  if (!category) return;
   await state.service.mutate(state.code, (room) => {
     if (!room || room.status !== "review" || room.hostId !== state.playerId)
       return room;
-    const value = normalizarRespuesta(
-      room.answers?.[playerId]?.values?.[category],
-    );
-    if (!value.startsWith(room.letter)) return room;
+    const category = categoriasDeSala(room)[categoryIndex];
+    if (!category) return room;
+    const value = room.answers?.[playerId]?.values?.[category] || "";
+    if (!respuestaElegible(room, value)) return room;
     room.validations[playerId][category] = valid;
     return room;
   });
@@ -462,7 +492,7 @@ async function confirmReview() {
     await state.service.mutate(state.code, (room) => {
       if (!room || room.status !== "review" || room.hostId !== state.playerId)
         return room;
-      const categories = TEMATICAS[room.theme].categorias;
+      const categories = categoriasDeSala(room);
       const hasPending = Object.keys(room.players || {}).some((id) =>
         categories.some(
           (category) => room.validations?.[id]?.[category] === "pending",
@@ -490,7 +520,9 @@ async function confirmReview() {
 function renderResults() {
   stopTimer();
   showScreen("resultsScreen");
-  const categories = TEMATICAS[state.room.theme].categorias;
+  const categories = categoriasDeSala(state.room);
+  const context = contextoDeRonda(state.room);
+  $("#resultsTarget").textContent = `${context.label}: ${context.value}`;
   const players = Object.entries(state.room.players || {});
   $("#roundResults").innerHTML = categories
     .map(
@@ -595,6 +627,10 @@ $("#copyCode").addEventListener("click", async () => {
 $("#themeOptions").addEventListener("click", (event) => {
   const button = event.target.closest("[data-theme]");
   if (button) updateSetting("theme", button.dataset.theme);
+});
+$("#modeOptions").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-mode]");
+  if (button) updateSetting("mode", button.dataset.mode);
 });
 $("#durationOptions").addEventListener("click", (event) => {
   const button = event.target.closest("[data-duration]");

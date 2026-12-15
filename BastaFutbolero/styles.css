@@ -255,8 +255,12 @@ fieldset {
   padding: 0;
   border: 0;
 }
-fieldset:first-of-type {
+#modeOptions,
+#themeOptions {
   grid-template-columns: 1fr 1fr;
+}
+fieldset[hidden] {
+  display: none;
 }
 legend {
   margin-bottom: 8px;
@@ -280,6 +284,13 @@ fieldset button.selected {
 fieldset:disabled button {
   cursor: default;
   opacity: 0.65;
+}
+.mode-description {
+  min-height: 42px;
+  margin: -7px 0 16px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
 }
 .settings-card > small {
   display: block;
@@ -316,12 +327,19 @@ fieldset:disabled button {
 .round-top b {
   font-size: 1.5rem;
 }
-.letter-card {
+.prompt-card {
   border-color: var(--lime) !important;
 }
-.letter-card b {
+.prompt-card b {
   color: var(--lime);
   font-size: 2.3rem;
+  text-align: center;
+}
+.prompt-card.club-prompt b {
+  padding: 0 10px;
+  font-size: clamp(1rem, 2.6vw, 1.65rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 .stop-notice {
   margin-bottom: 14px;
@@ -410,6 +428,14 @@ fieldset:disabled button {
 }
 .review-heading span {
   color: var(--muted);
+}
+.round-context {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--cyan);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .review-board {
   padding-bottom: 10px;
@@ -520,6 +546,9 @@ fieldset:disabled button {
 }
 .results-heading {
   margin-bottom: 24px;
+}
+.results-heading > span {
+  color: var(--muted);
 }
 .round-results {
   display: grid;

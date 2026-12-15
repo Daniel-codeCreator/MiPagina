@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07120d" />
+    <title>PenalFUT | Domina la tanda</title>
+    <meta name="description" content="Tanda de penaltis estilo arcade con dirección, altura, potencia y un portero adaptativo." />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../site.css?v=5" />
+    <link rel="stylesheet" href="../game-theme.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=1" />
+    <script src="../portal-theme.js?v=8"></script>
+    <script src="../site-loader.js?v=6" defer></script>
+  </head>
+  <body>
+    <a class="site-home" href="../index.html">Inicio</a>
+
+    <main class="penal-shell">
+      <header class="penal-header">
+        <div>
+          <p class="eyebrow"><i></i> ARCADE DE PENALTIS · 5 DISPAROS</p>
+          <h1>PENAL<span>FUT</span></h1>
+          <p>Lee al portero, construye el disparo en tres decisiones y convierte la tanda.</p>
+        </div>
+        <div class="header-badge" aria-hidden="true"><b>11 m</b><span>PUNTO DE PENALTI</span></div>
+      </header>
+
+      <section id="startScreen" class="start-card" aria-labelledby="startTitle">
+        <div class="start-copy">
+          <span class="section-code">PF / 01</span>
+          <h2 id="startTitle">Elige a tu rival</h2>
+          <p>El portero estudia tus tiros anteriores. Repetir una dirección lo vuelve más fácil de anticipar.</p>
+        </div>
+        <div class="difficulty-grid" role="radiogroup" aria-label="Dificultad del portero">
+          <button type="button" role="radio" aria-checked="false" data-difficulty="rookie">
+            <span>01</span><strong>Canterano</strong><small>Reacción lenta y menor alcance</small>
+          </button>
+          <button class="selected" type="button" role="radio" aria-checked="true" data-difficulty="pro">
+            <span>02</span><strong>Profesional</strong><small>Estudia tus tendencias</small>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-difficulty="elite">
+            <span>03</span><strong>Élite</strong><small>Anticipación y máximo alcance</small>
+          </button>
+        </div>
+        <button id="startGame" class="primary-action" type="button">Entrar al área <span>→</span></button>
+      </section>
+
+      <section id="gameScreen" class="game-screen" hidden aria-label="Tanda de penaltis">
+        <div class="match-strip">
+          <div><small>DISPARO</small><strong><span id="shotNumber">1</span> / 5</strong></div>
+          <div class="score"><small>MARCADOR</small><strong><span id="goalCount">0</span> GOLES</strong></div>
+          <div class="keeper-read"><small>LECTURA DEL PORTERO</small><strong id="keeperHint">Sin datos</strong></div>
+        </div>
+
+        <div class="game-grid">
+          <div class="stadium-panel">
+            <canvas id="penaltyCanvas" width="720" height="720" role="button" tabindex="0" aria-label="Vista arcade. Pulsa para fijar la dirección del disparo"></canvas>
+            <div class="stadium-overlay" aria-hidden="true">
+              <span>ESTADIO JMF</span><b id="canvasStatus">PREPARA EL DISPARO</b>
+            </div>
+          </div>
+
+          <aside class="control-card">
+            <div class="steps" aria-label="Preparación del disparo">
+              <span class="active" data-step-indicator="direction"><b>1</b> Dirección</span>
+              <span data-step-indicator="height"><b>2</b> Altura</span>
+              <span data-step-indicator="power"><b>3</b> Potencia</span>
+            </div>
+
+            <div id="directionStep" class="decision-step">
+              <p class="step-kicker">PASO 01</p>
+              <h2>Fija la dirección</h2>
+              <p class="timing-help">Observa el punto que se mueve dentro de la portería y pulsa sobre la cancha cuando llegue al lado deseado.</p>
+            </div>
+
+            <div id="heightStep" class="decision-step" hidden>
+              <p class="step-kicker">PASO 02</p>
+              <h2>Fija la altura</h2>
+              <p class="timing-help">El indicador ahora sube y baja. Pulsa cuando alcance la altura que quieres para el disparo.</p>
+            </div>
+
+            <div id="powerStep" class="decision-step" hidden>
+              <p class="step-kicker">PASO 03</p>
+              <h2>Fija la potencia</h2>
+              <div class="power-readout"><strong id="powerValue">70</strong><span>%</span><small id="powerLabel">Firme</small></div>
+              <input id="powerRange" type="range" min="35" max="100" value="70" aria-label="Potencia del disparo" hidden />
+              <p class="power-warning">Más potencia reduce el tiempo del portero, pero también la precisión.</p>
+            </div>
+
+            <div id="resultStep" class="decision-step result-step" hidden>
+              <p class="step-kicker">RESULTADO</p>
+              <strong id="resultTitle">¡Gol!</strong>
+              <p id="resultDetail"></p>
+              <button id="nextShot" class="primary-action" type="button">Siguiente penalti <span>→</span></button>
+            </div>
+
+            <div id="summaryStep" class="decision-step summary-step" hidden>
+              <p class="step-kicker">TANDA FINALIZADA</p>
+              <strong id="summaryScore">0 / 5</strong>
+              <h2 id="summaryTitle">Fin de la tanda</h2>
+              <p id="summaryText"></p>
+              <button id="restartGame" class="primary-action" type="button">Jugar otra tanda <span>↻</span></button>
+            </div>
+
+            <div id="arcadeConsole" class="arcade-console" aria-hidden="true">
+              <div class="aim-display">
+                <span>Dirección</span>
+                <div class="mini-goal"><i id="aimMarker"></i></div>
+              </div>
+              <div class="arcade-meter height-meter">
+                <span>Altura</span>
+                <div><i id="heightMarker"></i></div>
+              </div>
+              <div class="arcade-meter power-meter">
+                <span>Potencia</span>
+                <div><i id="powerFill"></i></div>
+              </div>
+            </div>
+            <button id="shootButton" class="shoot-button lock-button" type="button">Fijar dirección</button>
+
+            <div class="shot-plan" aria-live="polite">
+              <span>PLAN</span>
+              <b id="planDirection">Dirección: —</b>
+              <b id="planHeight">Altura: —</b>
+              <b id="planPower">Potencia: —</b>
+            </div>
+          </aside>
+        </div>
+
+        <div class="shot-history" aria-label="Historial de la tanda">
+          <span>HISTORIAL</span>
+          <div id="historySlots"></div>
+        </div>
+        <p id="liveResult" class="sr-only" aria-live="assertive"></p>
+      </section>
+    </main>
+
+    <script src="PenalFUT.js?v=1"></script>
+  </body>
+</html>
