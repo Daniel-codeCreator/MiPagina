@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#07120d" />
     <title>PenalFUT | Domina la tanda</title>
-    <meta name="description" content="Tanda de penaltis arcade contra la CPU: lanza, controla al portero y llega hasta la muerte súbita." />
+    <meta name="description" content="Tanda de penaltis arcade contra la CPU o en línea 1v1: lanza, controla al portero y llega hasta la muerte súbita." />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../site.css?v=5" />
     <link rel="stylesheet" href="../game-theme.css?v=3" />
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=10" />
     <script src="../portal-theme.js?v=8"></script>
     <script src="../site-loader.js?v=6" defer></script>
   </head>
@@ -33,9 +33,13 @@
         <div class="start-copy">
           <span class="section-code">PF / 01</span>
           <h2 id="startTitle">Elige a tu rival</h2>
-          <p>La CPU estudia tus lanzamientos y también intentará engañarte cuando te toque defender la portería.</p>
+          <p id="startDescription">La CPU estudia tus lanzamientos y también intentará engañarte cuando te toque defender la portería.</p>
         </div>
-        <div class="difficulty-grid" role="radiogroup" aria-label="Dificultad del portero">
+        <div class="mode-selector" role="radiogroup" aria-label="Modo de juego">
+          <button class="selected" type="button" role="radio" aria-checked="true" data-game-mode="cpu">Contra CPU</button>
+          <button type="button" role="radio" aria-checked="false" data-game-mode="online">En línea</button>
+        </div>
+        <div id="difficultyOptions" class="difficulty-grid" role="radiogroup" aria-label="Dificultad del portero">
           <button type="button" role="radio" aria-checked="false" data-difficulty="rookie">
             <span>01</span><strong>Canterano</strong><small>Portero lento y lanzador impreciso</small>
           </button>
@@ -46,13 +50,29 @@
             <span>03</span><strong>Élite</strong><small>Gran precisión y máximo alcance</small>
           </button>
         </div>
-        <button id="startGame" class="primary-action" type="button">Entrar al área <span>→</span></button>
+        <button id="startGame" class="primary-action start-cpu-action" type="button">Entrar al área <span>→</span></button>
+        <div id="onlineSetup" class="online-setup" hidden>
+          <label>Tu nombre <input id="onlineName" type="text" maxlength="18" autocomplete="nickname" placeholder="Nombre" /></label>
+          <button id="createOnlineRoom" class="primary-action" type="button">Crear sala</button>
+          <span>O</span>
+          <label>Código <input id="onlineCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123" /></label>
+          <button id="joinOnlineRoom" class="secondary-action" type="button">Unirse</button>
+          <p id="onlineMessage" class="online-message" aria-live="polite">Conecta con otro jugador mediante Firebase.</p>
+        </div>
+        <div id="onlineLobby" class="online-lobby" hidden>
+          <p class="section-code">SALA</p>
+          <strong id="onlineRoomCode" class="room-code">------</strong>
+          <p id="onlineLobbyStatus">Esperando rival...</p>
+          <div id="onlinePlayers" class="online-players"></div>
+          <button id="startOnlineGame" class="primary-action" type="button" hidden>Iniciar tanda <span>→</span></button>
+          <button id="leaveOnlineLobby" class="secondary-action" type="button">Salir</button>
+        </div>
       </section>
 
       <section id="gameScreen" class="game-screen" hidden aria-label="Tanda de penaltis">
         <div class="shootout-board" aria-label="Marcador de la tanda de penaltis">
           <section id="playerBoard" class="team-score player-team active">
-            <div><small>LOCAL</small><strong>TÚ</strong></div>
+            <div><small id="playerSeatLabel">LOCAL</small><strong id="playerNameLabel">TÚ</strong></div>
             <div id="playerPenaltyMarks" class="penalty-marks" aria-label="Tus lanzamientos"></div>
           </section>
           <div class="score-center">
@@ -61,7 +81,7 @@
             <span id="roundDisplay">RONDA 1 / 5</span>
           </div>
           <section id="rivalBoard" class="team-score rival-team">
-            <div><small>VISITANTE</small><strong>CPU</strong></div>
+            <div><small id="rivalSeatLabel">VISITANTE</small><strong id="rivalNameLabel">CPU</strong></div>
             <div id="rivalPenaltyMarks" class="penalty-marks" aria-label="Lanzamientos de la CPU"></div>
           </section>
         </div>
@@ -117,6 +137,12 @@
               <button id="nextShot" class="primary-action" type="button">Siguiente penalti <span>→</span></button>
               </div>
 
+              <div id="waitingStep" class="decision-step waiting-step" hidden>
+              <p class="step-kicker">ELECCIÓN ENVIADA</p>
+              <h2>Esperando al rival</h2>
+              <p id="waitingText">Tu elección está guardada. El penalti se resolverá cuando ambos hayan terminado.</p>
+              </div>
+
               <div id="summaryStep" class="decision-step summary-step" hidden>
               <p class="step-kicker">TANDA FINALIZADA</p>
               <strong id="summaryScore">0 - 0</strong>
@@ -152,9 +178,11 @@
         </div>
 
         <p id="liveResult" class="sr-only" aria-live="assertive"></p>
+        <button id="leaveOnlineGame" class="leave-online-game secondary-action" type="button" hidden>Salir de la sala</button>
       </section>
     </main>
 
-    <script src="PenalFUT.js?v=8"></script>
+    <script type="module" src="servicio-salas.js?v=1"></script>
+    <script src="PenalFUT.js?v=9"></script>
   </body>
 </html>

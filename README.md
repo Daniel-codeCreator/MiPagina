@@ -8,7 +8,7 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 
 | Experiencia | Descripcion |
 | --- | --- |
-| PenalFUT | Tanda arcade contra la CPU para lanzar, atajar y disputar muerte súbita. |
+| PenalFUT | Tanda arcade contra la CPU o en línea 1v1 para lanzar, atajar y disputar muerte súbita. |
 | ParchísFUT | Parchís para dos a cuatro jugadores con preguntas de fútbol antes de cada tirada. |
 | Ataca Futbolero | Conquista territorial de clubes para dos jugadores con preguntas históricas. |
 | Champions League | Resultados, tabla, estadisticas, predicciones y cuadro eliminatorio 2026/27. |
@@ -55,7 +55,9 @@ Cada carpeta contiene su propio `index.html`, estilos, datos y logica. Los juego
 
 ### PenalFUT
 
-Tanda completa contra la CPU. El jugador alterna entre construir sus disparos y controlar las estiradas del portero; se aplican cierre anticipado después de resultados inalcanzables y muerte súbita tras un empate en cinco rondas. La lógica fuente está escrita en TypeScript y la escena arcade se dibuja con Canvas 2D. Más información en [`PenalFUT/README.md`](PenalFUT/README.md).
+Tanda completa contra la CPU o en línea 1v1. El jugador alterna entre construir sus disparos y controlar las estiradas del portero; se aplican cierre anticipado después de resultados inalcanzables y muerte súbita tras un empate en cinco rondas. La lógica fuente está escrita en TypeScript y la escena arcade se dibuja con Canvas 2D.
+
+El modo en línea reutiliza la configuración, Authentication anónima y Realtime Database de Basta Futbolero. Las salas se guardan bajo `bastaRooms/PF-{CODIGO}` para ser compatibles con las reglas desplegadas actuales; el prefijo no se muestra al usuario. Solo se sincronizan elecciones, fase y resultado determinista, no animaciones. Es un modo casual sin autoridad de servidor, Cloud Functions ni detección automática al cerrar la pestaña. Más información en [`PenalFUT/README.md`](PenalFUT/README.md).
 
 ### Ataca Futbolero
 
@@ -174,7 +176,7 @@ Los archivos JavaScript compilados están versionados porque GitHub Pages los si
 | Servicio | Uso | Obligatorio |
 | --- | --- | --- |
 | ESPN | Marcadores y estadisticas de Champions. | No; existe fallback local. |
-| Firebase | Salas de Basta entre dispositivos. | No; hay modo local. |
+| Firebase | Salas de Basta y modo en línea 1v1 de PenalFUT entre dispositivos. | No; los demás modos siguen disponibles. |
 | UEFA, FotMob y FlagCDN | Escudos y banderas. | No; la interfaz dispone de alternativas visuales. |
 | Google Fonts | Tipografias de algunas paginas. | No; el navegador usa fuentes de respaldo. |
 
@@ -185,7 +187,7 @@ Los endpoints de ESPN usados por el proyecto son publicos y no requieren token, 
 - Las predicciones, partidas, estadisticas locales y preferencias de tema se guardan en el navegador.
 - Borrar los datos del sitio en el navegador elimina ese progreso local.
 - Champions no envia predicciones personales a ESPN.
-- Basta Futbolero solo usa Firebase para las salas entre dispositivos.
+- Basta Futbolero y PenalFUT solo usan Firebase para sus salas entre dispositivos.
 
 ## Publicacion
 

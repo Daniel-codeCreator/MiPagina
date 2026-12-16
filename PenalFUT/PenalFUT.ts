@@ -2,18 +2,73 @@ type Direccion = "left" | "center" | "right";
 type AlturaDisparo = "low" | "middle" | "high";
 type Dificultad = "rookie" | "pro" | "elite";
 type ResultadoDisparo = "goal" | "saved" | "miss";
-type Paso = "direction" | "height" | "power" | "defend" | "result" | "summary";
+type Paso = "direction" | "height" | "power" | "defend" | "result" | "waiting" | "summary";
 type Lado = "player" | "rival";
 type AccionSiguiente = "shoot" | "save" | "finish";
+type ModoJuego = "cpu" | "online";
+type Asiento = "home" | "away";
 
 interface Window {
   PENALFUT_TIEMPO_PORTERO_MS?: number;
+  PENALFUT_SERVICIO_PROMESA?: Promise<ServicioSalas>;
 }
 
 interface EleccionDisparo {
   direccion: Direccion;
   altura: AlturaDisparo;
   potencia: number;
+}
+
+interface EleccionPortero extends Punto {}
+
+interface JugadorSala {
+  nombre: string;
+  asiento: Asiento;
+  unidoEn: number;
+}
+
+interface ResultadoSala {
+  resultado: ResultadoDisparo;
+  balon: Punto;
+  portero: Punto;
+  potencia: number;
+  resueltoEn: number;
+}
+
+interface DisparoSala {
+  tiradorId: string;
+  porteroId: string;
+  eleccionDisparo?: EleccionDisparo;
+  eleccionPortero?: EleccionPortero;
+  resultado?: ResultadoSala;
+  reproducidoPor?: Record<string, boolean>;
+}
+
+interface SalaPenalFUT {
+  game: "penalfut";
+  code: string;
+  hostId: string;
+  status: "lobby" | "playing" | "finished";
+  players: Record<string, JugadorSala>;
+  creadaEn: number;
+  match?: {
+    indiceDisparo: number;
+    fase: "choosing" | "result";
+    tiradorId: string;
+    porteroId: string;
+  };
+  shots?: Record<string, DisparoSala>;
+  abandonoId?: string;
+}
+
+interface ServicioSalas {
+  uid: string;
+  ahora(): number;
+  obtener(codigo: string): Promise<SalaPenalFUT | null>;
+  crear(codigo: string, sala: SalaPenalFUT): Promise<boolean>;
+  mutar(codigo: string, actualizador: (sala: SalaPenalFUT | null) => SalaPenalFUT | null | undefined): Promise<SalaPenalFUT | null>;
+  escuchar(codigo: string, alCambiar: (sala: SalaPenalFUT | null) => void, alError: (error: Error) => void): () => void;
+  cerrar(): void;
 }
 
 interface RegistroDisparo extends EleccionDisparo {
@@ -75,6 +130,7 @@ interface ConfiguracionDificultad {
     power: elemento("powerStep"),
     defend: elemento("defendStep"),
     result: elemento("resultStep"),
+    waiting: elemento("waitingStep"),
     summary: elemento("summaryStep"),
   };
   const marcadorRonda = elemento("roundDisplay");
@@ -108,6 +164,19 @@ interface ConfiguracionDificultad {
   const guantesPortero = elemento("keeperGloves");
   const cuentaRegresivaPortero = elemento("keeperCountdown");
   const valorCuentaRegresivaPortero = elemento("keeperCountdownValue");
+  const opcionesDificultad = elemento("difficultyOptions");
+  const configuracionOnline = elemento("onlineSetup");
+  const lobbyOnline = elemento("onlineLobby");
+  const mensajeOnline = elemento("onlineMessage");
+  const entradaNombreOnline = elemento<HTMLInputElement>("onlineName");
+  const entradaCodigoOnline = elemento<HTMLInputElement>("onlineCode");
+  const botonIniciarCPU = elemento<HTMLButtonElement>("startGame");
+  const botonIniciarOnline = elemento<HTMLButtonElement>("startOnlineGame");
+  const botonSalirPartidaOnline = elemento<HTMLButtonElement>("leaveOnlineGame");
+  const nombreJugadorMarcador = elemento("playerNameLabel");
+  const nombreRivalMarcador = elemento("rivalNameLabel");
+  const asientoJugadorMarcador = elemento("playerSeatLabel");
+  const asientoRivalMarcador = elemento("rivalSeatLabel");
 
   let dificultad: Dificultad = "pro";
   let pasoActual: Paso = "direction";
@@ -129,6 +198,15 @@ interface ConfiguracionDificultad {
   let animando = false;
   let moviendoGuantes = false;
   let fotogramaCuentaRegresivaPortero = 0;
+  let modoJuego: ModoJuego = "cpu";
+  let servicioSalas: ServicioSalas | null = null;
+  let salaOnline: SalaPenalFUT | null = null;
+  let codigoSalaOnline = "";
+  let desuscribirSala: (() => void) | null = null;
+  let indiceOnlineAnimado = -1;
+  let enviandoEleccionOnline = false;
+  let procesandoSalaOnline = false;
+  let indiceOnlinePreparado = -1;
 
   function elementoAleatorio<T>(elementos: readonly T[]): T {
     return elementos[Math.floor(Math.random() * elementos.length)];
@@ -140,6 +218,297 @@ interface ConfiguracionDificultad {
     valores.forEach((valor) => conteos.set(valor, (conteos.get(valor) ?? 0) + 1));
     const maximo = Math.max(...conteos.values());
     return elementoAleatorio([...conteos].filter(([, conteo]) => conteo === maximo).map(([valor]) => valor));
+  }
+
+  function limpiarNombre(valor: string): string {
+    return valor.trim().replace(/\s+/g, " ").slice(0, 18);
+  }
+
+  function codigoAleatorio(): string {
+    const caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    return Array.from({ length: 6 }, () => caracteres[Math.floor(Math.random() * caracteres.length)]).join("");
+  }
+
+  async function obtenerServicioSalas(): Promise<ServicioSalas> {
+    if (servicioSalas) return servicioSalas;
+    if (!window.PENALFUT_SERVICIO_PROMESA) throw new Error("El servicio en línea todavía no está disponible.");
+    servicioSalas = await window.PENALFUT_SERVICIO_PROMESA;
+    return servicioSalas;
+  }
+
+  function mostrarMensajeOnline(mensaje: string, esError = false): void {
+    mensajeOnline.textContent = mensaje;
+    mensajeOnline.classList.toggle("error", esError);
+  }
+
+  function asientoDe(uid: string, sala = salaOnline): Asiento | null {
+    return sala?.players?.[uid]?.asiento ?? null;
+  }
+
+  function jugadorPorAsiento(asiento: Asiento, sala = salaOnline): [string, JugadorSala] | null {
+    const entrada = Object.entries(sala?.players ?? {}).find(([, jugador]) => jugador.asiento === asiento);
+    return entrada ?? null;
+  }
+
+  function configurarMarcadorOnline(sala: SalaPenalFUT): void {
+    if (!servicioSalas) return;
+    const asientoLocal = asientoDe(servicioSalas.uid, sala);
+    const asientoContrario: Asiento = asientoLocal === "home" ? "away" : "home";
+    const rival = jugadorPorAsiento(asientoContrario, sala);
+    nombreJugadorMarcador.textContent = "TÚ";
+    nombreRivalMarcador.textContent = rival?.[1].nombre ?? "RIVAL";
+    asientoJugadorMarcador.textContent = asientoLocal === "home" ? "LOCAL" : "VISITANTE";
+    asientoRivalMarcador.textContent = asientoContrario === "home" ? "LOCAL" : "VISITANTE";
+  }
+
+  function conectarSala(codigo: string): void {
+    if (!servicioSalas) return;
+    desuscribirSala?.();
+    codigoSalaOnline = codigo;
+    desuscribirSala = servicioSalas.escuchar(codigo, sincronizarSalaOnline, () => {
+      mostrarMensajeOnline("Se perdió la conexión con la sala. Inténtalo de nuevo.", true);
+    });
+  }
+
+  async function crearSalaOnline(): Promise<void> {
+    const nombre = limpiarNombre(entradaNombreOnline.value);
+    if (!nombre) return mostrarMensajeOnline("Escribe tu nombre para crear la sala.", true);
+    mostrarMensajeOnline("Conectando con Firebase...");
+    try {
+      const servicio = await obtenerServicioSalas();
+      for (let intento = 0; intento < 8; intento += 1) {
+        const codigo = codigoAleatorio();
+        const sala: SalaPenalFUT = {
+          game: "penalfut",
+          code: codigo,
+          hostId: servicio.uid,
+          status: "lobby",
+          players: {
+            [servicio.uid]: { nombre, asiento: "home", unidoEn: servicio.ahora() },
+          },
+          creadaEn: servicio.ahora(),
+        };
+        if (await servicio.crear(codigo, sala)) {
+          conectarSala(codigo);
+          return;
+        }
+      }
+      throw new Error("No se pudo generar un código libre. Inténtalo otra vez.");
+    } catch (error) {
+      mostrarMensajeOnline(error instanceof Error ? error.message : "No se pudo crear la sala.", true);
+    }
+  }
+
+  async function unirseSalaOnline(): Promise<void> {
+    const nombre = limpiarNombre(entradaNombreOnline.value);
+    const codigo = entradaCodigoOnline.value.trim().toUpperCase();
+    if (!nombre) return mostrarMensajeOnline("Escribe tu nombre para unirte.", true);
+    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(codigo)) return mostrarMensajeOnline("Introduce un código válido de 6 caracteres.", true);
+    mostrarMensajeOnline("Buscando sala...");
+    try {
+      const servicio = await obtenerServicioSalas();
+      const existente = await servicio.obtener(codigo);
+      if (!existente || existente.game !== "penalfut") throw new Error("La sala no existe.");
+      if (existente.status !== "lobby") throw new Error("La partida ya comenzó.");
+      if (!existente.players?.[servicio.uid] && Object.keys(existente.players ?? {}).length >= 2) throw new Error("La sala ya está llena.");
+      const sala = await servicio.mutar(codigo, (actual) => {
+        if (!actual || actual.game !== "penalfut" || actual.status !== "lobby") return actual;
+        actual.players ||= {};
+        if (!actual.players[servicio.uid] && Object.keys(actual.players).length < 2) {
+          actual.players[servicio.uid] = { nombre, asiento: "away", unidoEn: servicio.ahora() };
+        }
+        return actual;
+      });
+      if (!sala?.players?.[servicio.uid]) throw new Error("No fue posible entrar: la sala se llenó o comenzó.");
+      conectarSala(codigo);
+    } catch (error) {
+      mostrarMensajeOnline(error instanceof Error ? error.message : "No se pudo entrar en la sala.", true);
+    }
+  }
+
+  function renderizarLobbyOnline(sala: SalaPenalFUT): void {
+    configuracionOnline.hidden = true;
+    opcionesDificultad.hidden = true;
+    botonIniciarCPU.hidden = true;
+    lobbyOnline.hidden = false;
+    elemento("onlineRoomCode").textContent = sala.code;
+    const jugadores = Object.entries(sala.players ?? {}).sort(([, a], [, b]) => a.unidoEn - b.unidoEn);
+    elemento("onlineLobbyStatus").textContent = jugadores.length === 2 ? "Dos jugadores conectados. Listos para empezar." : "Esperando al segundo jugador...";
+    const lista = elemento("onlinePlayers");
+    lista.replaceChildren(...jugadores.map(([uid, jugador]) => {
+      const fila = document.createElement("div");
+      fila.className = "online-player";
+      const nombre = document.createElement("strong");
+      nombre.textContent = jugador.nombre;
+      const estado = document.createElement("small");
+      estado.textContent = uid === sala.hostId ? "ANFITRIÓN · LOCAL" : "LISTO · VISITANTE";
+      fila.append(nombre, estado);
+      return fila;
+    }));
+    const anfitrion = servicioSalas?.uid === sala.hostId;
+    botonIniciarOnline.hidden = !anfitrion;
+    botonIniciarOnline.disabled = jugadores.length !== 2;
+  }
+
+  async function iniciarPartidaOnline(): Promise<void> {
+    if (!servicioSalas || !codigoSalaOnline) return;
+    botonIniciarOnline.disabled = true;
+    try {
+      await servicioSalas.mutar(codigoSalaOnline, (sala) => {
+        if (!sala || sala.status !== "lobby" || sala.hostId !== servicioSalas?.uid) return sala;
+        const local = jugadorPorAsiento("home", sala);
+        const visitante = jugadorPorAsiento("away", sala);
+        if (!local || !visitante || Object.keys(sala.players).length !== 2) return sala;
+        sala.status = "playing";
+        sala.match = { indiceDisparo: 0, fase: "choosing", tiradorId: local[0], porteroId: visitante[0] };
+        sala.shots = { "0": { tiradorId: local[0], porteroId: visitante[0] } };
+        return sala;
+      });
+    } catch {
+      botonIniciarOnline.disabled = false;
+      elemento("onlineLobbyStatus").textContent = "No se pudo iniciar. Revisa la conexión.";
+    }
+  }
+
+  function cargarRegistrosOnline(sala: SalaPenalFUT): void {
+    if (!servicioSalas) return;
+    registros = [];
+    registrosRival = [];
+    Object.entries(sala.shots ?? {})
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .forEach(([, disparo]) => {
+        if (!disparo.eleccionDisparo || !disparo.resultado) return;
+        const registro = { ...disparo.eleccionDisparo, resultado: disparo.resultado.resultado };
+        (disparo.tiradorId === servicioSalas?.uid ? registros : registrosRival).push(registro);
+      });
+  }
+
+  function prepararDisparoOnline(sala: SalaPenalFUT): void {
+    if (!servicioSalas || !sala.match) return;
+    const indice = sala.match.indiceDisparo;
+    const disparo = sala.shots?.[String(indice)];
+    if (!disparo) return;
+    ladoActivo = disparo.tiradorId === servicioSalas.uid ? "player" : "rival";
+    rondaTanda = Math.floor(indice / 2) + 1;
+    cargarRegistrosOnline(sala);
+    renderizarHistorial();
+    actualizarMarcador();
+    if (indiceOnlinePreparado !== indice) {
+      indiceOnlinePreparado = indice;
+      enviandoEleccionOnline = false;
+      reiniciarEleccion();
+    }
+    const eleccionPropiaExiste = ladoActivo === "player" ? Boolean(disparo.eleccionDisparo) : Boolean(disparo.eleccionPortero);
+    if (eleccionPropiaExiste && !disparo.resultado) {
+      detenerCuentaRegresivaPortero();
+      mostrarPaso("waiting");
+      elemento("waitingText").textContent = "Tu elección está guardada. El penalti se resolverá cuando el rival termine.";
+    }
+    if (disparo.eleccionDisparo && disparo.eleccionPortero && !disparo.resultado) void resolverDisparoOnline(indice);
+  }
+
+  function sincronizarSalaOnline(sala: SalaPenalFUT | null): void {
+    if (!sala) {
+      if (codigoSalaOnline) mostrarMensajeOnline("La sala fue cerrada por el anfitrión.", true);
+      volverInicioOnline();
+      return;
+    }
+    if (sala.game !== "penalfut") return;
+    salaOnline = sala;
+    if (sala.status === "lobby") {
+      pantallaInicio.hidden = false;
+      pantallaJuego.hidden = true;
+      renderizarLobbyOnline(sala);
+      return;
+    }
+    if (!sala.players?.[servicioSalas?.uid ?? ""] && !sala.abandonoId) {
+      mostrarMensajeOnline("Ya no perteneces a esta sala.", true);
+      volverInicioOnline();
+      return;
+    }
+    configurarMarcadorOnline(sala);
+    pantallaInicio.hidden = true;
+    pantallaJuego.hidden = false;
+    botonSalirPartidaOnline.hidden = false;
+    if (sala.status === "finished") {
+      cargarRegistrosOnline(sala);
+      renderizarHistorial();
+      actualizarMarcador();
+      mostrarResumen();
+      return;
+    }
+    if (!sala.match) return;
+    const disparo = sala.shots?.[String(sala.match.indiceDisparo)];
+    if (disparo?.resultado) reproducirResultadoOnline(sala.match.indiceDisparo, disparo);
+    else prepararDisparoOnline(sala);
+  }
+
+  function semillaDeterminista(texto: string): number {
+    let valor = 2166136261;
+    for (let indice = 0; indice < texto.length; indice += 1) {
+      valor ^= texto.charCodeAt(indice);
+      valor = Math.imul(valor, 16777619);
+    }
+    return valor >>> 0;
+  }
+
+  function aleatorioDeterminista(semillaInicial: number): () => number {
+    let semilla = semillaInicial || 1;
+    return () => {
+      semilla ^= semilla << 13;
+      semilla ^= semilla >>> 17;
+      semilla ^= semilla << 5;
+      return (semilla >>> 0) / 4294967296;
+    };
+  }
+
+  function calcularDisparoOnline(codigo: string, indice: number, disparo: DisparoSala): Omit<ResultadoSala, "resueltoEn"> {
+    const eleccion = disparo.eleccionDisparo as EleccionDisparo;
+    const portero = disparo.eleccionPortero as EleccionPortero;
+    const textoSemilla = `${codigo}|${indice}|${eleccion.direccion}|${eleccion.altura}|${eleccion.potencia}|${portero.x.toFixed(4)}|${portero.y.toFixed(4)}`;
+    const azar = aleatorioDeterminista(semillaDeterminista(textoSemilla));
+    const xBase = eleccion.direccion === "left" ? -0.72 : eleccion.direccion === "right" ? 0.72 : 0;
+    const yBase = eleccion.altura === "high" ? 0.2 : eleccion.altura === "middle" ? 0.5 : 0.78;
+    const imprecision = 0.07 + Math.max(0, eleccion.potencia - 82) * 0.008;
+    const balon: Punto = {
+      x: xBase + (azar() - 0.5) * imprecision * 2,
+      y: yBase + (azar() - 0.5) * imprecision * 1.3,
+    };
+    const probabilidadFallo = Math.max(0, eleccion.potencia - 90) * 0.012 + (eleccion.altura === "high" ? 0.025 : 0);
+    const fallado = azar() < probabilidadFallo || Math.abs(balon.x) > 0.95 || balon.y < 0.045;
+    if (fallado) {
+      if (eleccion.altura === "high" && azar() < 0.5) balon.y = -0.08;
+      else balon.x = Math.sign(xBase || (azar() - 0.5)) * 1.08;
+    }
+    const bonificacionLentitud = Math.max(0, 50 - eleccion.potencia) / 180;
+    const parado = !fallado
+      && Math.abs(balon.x - portero.x) < 0.43 + bonificacionLentitud
+      && Math.abs(balon.y - portero.y) < 0.38 + bonificacionLentitud;
+    return {
+      resultado: fallado ? "miss" : parado ? "saved" : "goal",
+      balon: { x: Number(balon.x.toFixed(4)), y: Number(balon.y.toFixed(4)) },
+      portero: { x: Number(portero.x.toFixed(4)), y: Number(portero.y.toFixed(4)) },
+      potencia: eleccion.potencia,
+    };
+  }
+
+  async function resolverDisparoOnline(indice: number): Promise<void> {
+    if (!servicioSalas || !codigoSalaOnline || procesandoSalaOnline) return;
+    procesandoSalaOnline = true;
+    try {
+      await servicioSalas.mutar(codigoSalaOnline, (sala) => {
+        if (!sala || sala.status !== "playing" || sala.match?.indiceDisparo !== indice || sala.match.fase !== "choosing") return sala;
+        const disparo = sala.shots?.[String(indice)];
+        if (!disparo?.eleccionDisparo || !disparo.eleccionPortero || disparo.resultado) return sala;
+        disparo.resultado = { ...calcularDisparoOnline(sala.code, indice, disparo), resueltoEn: servicioSalas?.ahora() ?? Date.now() };
+        sala.match.fase = "result";
+        return sala;
+      });
+    } catch {
+      elemento("waitingText").textContent = "No se pudo resolver el penalti. Esperando reconexión...";
+    } finally {
+      procesandoSalaOnline = false;
+    }
   }
 
   function actualizarPotencia(): void {
@@ -215,7 +584,8 @@ interface ConfiguracionDificultad {
       if (restante <= 0) {
         fotogramaCuentaRegresivaPortero = 0;
         cuentaRegresivaPortero.hidden = true;
-        realizarDisparoRival();
+        if (modoJuego === "online") void enviarEleccionPorteroOnline();
+        else realizarDisparoRival();
         return;
       }
       fotogramaCuentaRegresivaPortero = requestAnimationFrame(actualizarCuenta);
@@ -332,7 +702,7 @@ interface ConfiguracionDificultad {
     direccionPlan.textContent = "Dirección: —";
     alturaPlan.textContent = "Altura: —";
     actualizarPotencia();
-    potenciaPlan.textContent = ladoActivo === "player" ? "Potencia: —" : "Potencia: CPU";
+    potenciaPlan.textContent = ladoActivo === "player" ? "Potencia: —" : modoJuego === "online" ? "Potencia: rival" : "Potencia: CPU";
     posicionBalon = null;
     radioBalon = 24;
     posicionPortero = { x: 0, y: 0.53 };
@@ -343,7 +713,9 @@ interface ConfiguracionDificultad {
     tituloDireccion.textContent = ladoActivo === "player" ? "Fija la dirección" : "Elige el lado de la estirada";
     ayudaDireccion.textContent = ladoActivo === "player"
       ? "Observa el punto que se mueve dentro de la portería y pulsa cuando llegue al lado deseado."
-      : "El lanzador de la CPU ya eligió su tiro. Fija primero hacia qué lado se lanzará tu portero.";
+      : modoJuego === "online"
+        ? "El rival está preparando su tiro. Mueve los guantes durante tres segundos; tu elección seguirá oculta."
+        : "El lanzador de la CPU ya eligió su tiro. Fija primero hacia qué lado se lanzará tu portero.";
     tituloAltura.textContent = ladoActivo === "player" ? "Fija la altura" : "Elige la altura de la parada";
     ayudaAltura.textContent = ladoActivo === "player"
       ? "El indicador sube y baja. Pulsa cuando alcance la altura que quieres para el disparo."
@@ -356,6 +728,7 @@ interface ConfiguracionDificultad {
   }
 
   function iniciarJuego(): void {
+    modoJuego = "cpu";
     registros = [];
     registrosRival = [];
     ladoActivo = "player";
@@ -363,6 +736,11 @@ interface ConfiguracionDificultad {
     rondaTanda = 1;
     pantallaInicio.hidden = true;
     pantallaJuego.hidden = false;
+    botonSalirPartidaOnline.hidden = true;
+    nombreJugadorMarcador.textContent = "TÚ";
+    nombreRivalMarcador.textContent = "CPU";
+    asientoJugadorMarcador.textContent = "LOCAL";
+    asientoRivalMarcador.textContent = "VISITANTE";
     renderizarHistorial();
     reiniciarEleccion();
     pantallaJuego.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -449,7 +827,7 @@ interface ConfiguracionDificultad {
   function animarRechace(origen: Punto, terminar: () => void): void {
     const inicio = performance.now();
     const duracion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 140 : 620;
-    const direccion = origen.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(origen.x);
+    const direccion = origen.x === 0 ? (origen.y < 0.5 ? -1 : 1) : Math.sign(origen.x);
     const objetivo = {
       x: Math.max(-1.25, Math.min(1.25, origen.x + direccion * 0.58)),
       y: 2.15,
@@ -514,6 +892,10 @@ interface ConfiguracionDificultad {
       altura: alturaSeleccionada,
       potencia: Number(rangoPotencia.value),
     };
+    if (modoJuego === "online") {
+      void enviarEleccionDisparoOnline(eleccion);
+      return;
+    }
     const desenlace = calcularDisparo(eleccion);
     animarDisparo(desenlace.balon, desenlace.portero, desenlace.resultado, eleccion.potencia, () => finalizarDisparo(eleccion, desenlace.resultado, "player"));
   }
@@ -527,6 +909,44 @@ interface ConfiguracionDificultad {
     const desenlace = calcularDisparoRival(eleccion);
     potenciaPlan.textContent = `Potencia CPU: ${eleccion.potencia}%`;
     animarDisparo(desenlace.balon, desenlace.portero, desenlace.resultado, eleccion.potencia, () => finalizarDisparo(eleccion, desenlace.resultado, "rival"));
+  }
+
+  async function enviarEleccionDisparoOnline(eleccion: EleccionDisparo): Promise<void> {
+    if (!servicioSalas || !salaOnline?.match || enviandoEleccionOnline) return;
+    const indice = salaOnline.match.indiceDisparo;
+    enviandoEleccionOnline = true;
+    mostrarPaso("waiting");
+    try {
+      await servicioSalas.mutar(codigoSalaOnline, (sala) => {
+        if (!sala || sala.status !== "playing" || sala.match?.indiceDisparo !== indice || sala.match.tiradorId !== servicioSalas?.uid) return sala;
+        const disparo = sala.shots?.[String(indice)];
+        if (disparo && !disparo.eleccionDisparo) disparo.eleccionDisparo = eleccion;
+        return sala;
+      });
+    } finally {
+      enviandoEleccionOnline = false;
+    }
+  }
+
+  async function enviarEleccionPorteroOnline(): Promise<void> {
+    if (!servicioSalas || !salaOnline?.match || enviandoEleccionOnline) return;
+    const indice = salaOnline.match.indiceDisparo;
+    enviandoEleccionOnline = true;
+    detenerCuentaRegresivaPortero();
+    moviendoGuantes = false;
+    guantesPortero.hidden = true;
+    mostrarPaso("waiting");
+    try {
+      const eleccion = { x: puntoPorteroSeleccionado.x, y: puntoPorteroSeleccionado.y };
+      await servicioSalas.mutar(codigoSalaOnline, (sala) => {
+        if (!sala || sala.status !== "playing" || sala.match?.indiceDisparo !== indice || sala.match.porteroId !== servicioSalas?.uid) return sala;
+        const disparo = sala.shots?.[String(indice)];
+        if (disparo && !disparo.eleccionPortero) disparo.eleccionPortero = eleccion;
+        return sala;
+      });
+    } finally {
+      enviandoEleccionOnline = false;
+    }
   }
 
   function tandaTerminada(): boolean {
@@ -587,18 +1007,159 @@ interface ConfiguracionDificultad {
     mostrarPaso("result");
   }
 
+  function mostrarResultadoOnline(disparo: DisparoSala): void {
+    if (!disparo.resultado || !servicioSalas) return;
+    cargarRegistrosOnline(salaOnline as SalaPenalFUT);
+    renderizarHistorial();
+    actualizarMarcador();
+    const resultado = disparo.resultado.resultado;
+    const lanzamientoPropio = disparo.tiradorId === servicioSalas.uid;
+    const exitoJugador = lanzamientoPropio ? resultado === "goal" : resultado !== "goal";
+    pasoResultado.classList.toggle("missed", !exitoJugador);
+    if (lanzamientoPropio && resultado === "goal") {
+      tituloResultado.textContent = "¡Gol!";
+      detalleResultado.textContent = "Tu lanzamiento superó la elección del portero rival.";
+      estadoLienzo.textContent = "GOL";
+    } else if (lanzamientoPropio && resultado === "saved") {
+      tituloResultado.textContent = "Te lo pararon";
+      detalleResultado.textContent = "El portero rival alcanzó el balón.";
+      estadoLienzo.textContent = "PARADA DEL PORTERO";
+    } else if (lanzamientoPropio) {
+      tituloResultado.textContent = "Fuera";
+      detalleResultado.textContent = "El disparo no encontró la portería.";
+      estadoLienzo.textContent = "DISPARO FUERA";
+    } else if (resultado === "saved") {
+      tituloResultado.textContent = "¡La paraste!";
+      detalleResultado.textContent = "Tu estirada alcanzó el lanzamiento rival.";
+      estadoLienzo.textContent = "¡PARADA TUYA!";
+    } else if (resultado === "miss") {
+      tituloResultado.textContent = "¡Falló el rival!";
+      detalleResultado.textContent = "El lanzamiento rival salió fuera.";
+      estadoLienzo.textContent = "RIVAL FUERA";
+    } else {
+      tituloResultado.textContent = "Gol rival";
+      detalleResultado.textContent = "El lanzamiento superó tu estirada.";
+      estadoLienzo.textContent = "GOL RIVAL";
+    }
+    resultadoEnVivo.textContent = `${tituloResultado.textContent}. ${detalleResultado.textContent}`;
+    const todosLoVieron = Object.keys(disparo.reproducidoPor ?? {}).length >= 2;
+    const botonSiguiente = elemento<HTMLButtonElement>("nextShot");
+    botonSiguiente.disabled = !todosLoVieron;
+    botonSiguiente.textContent = todosLoVieron
+      ? tandaTerminada() ? "Ver resultado →" : "Continuar →"
+      : "Esperando animación rival...";
+    mostrarPaso("result");
+  }
+
+  async function confirmarResultadoReproducido(indice: number): Promise<void> {
+    if (!servicioSalas) return;
+    try {
+      await servicioSalas.mutar(codigoSalaOnline, (sala) => {
+        const disparo = sala?.shots?.[String(indice)];
+        if (!sala || sala.status !== "playing" || sala.match?.indiceDisparo !== indice || !disparo?.resultado) return sala;
+        disparo.reproducidoPor ||= {};
+        disparo.reproducidoPor[servicioSalas?.uid ?? ""] = true;
+        return sala;
+      });
+    } catch {
+      detalleResultado.textContent = "Resultado guardado, pero no se pudo confirmar la animación. Revisa la conexión.";
+    }
+  }
+
+  function reproducirResultadoOnline(indice: number, disparo: DisparoSala): void {
+    if (!disparo.resultado || !disparo.eleccionDisparo) return;
+    cargarRegistrosOnline(salaOnline as SalaPenalFUT);
+    renderizarHistorial();
+    actualizarMarcador();
+    if (indiceOnlineAnimado === indice) {
+      if (!animando) mostrarResultadoOnline(disparo);
+      return;
+    }
+    indiceOnlineAnimado = indice;
+    detenerCuentaRegresivaPortero();
+    guantesPortero.hidden = true;
+    animarDisparo(
+      disparo.resultado.balon,
+      disparo.resultado.portero,
+      disparo.resultado.resultado,
+      disparo.resultado.potencia,
+      () => {
+        if (salaOnline?.status !== "playing" || salaOnline.match?.indiceDisparo !== indice) return;
+        mostrarResultadoOnline(disparo);
+        void confirmarResultadoReproducido(indice);
+      },
+    );
+  }
+
+  function tandaTerminadaEnSala(sala: SalaPenalFUT): boolean {
+    const porAsiento: Record<Asiento, RegistroDisparo[]> = { home: [], away: [] };
+    Object.entries(sala.shots ?? {}).sort(([a], [b]) => Number(a) - Number(b)).forEach(([, disparo]) => {
+      if (!disparo.eleccionDisparo || !disparo.resultado) return;
+      const asiento = sala.players[disparo.tiradorId]?.asiento;
+      if (asiento) porAsiento[asiento].push({ ...disparo.eleccionDisparo, resultado: disparo.resultado.resultado });
+    });
+    const disparosLocal = porAsiento.home.length;
+    const disparosVisitante = porAsiento.away.length;
+    const golesLocal = goles(porAsiento.home);
+    const golesVisitante = goles(porAsiento.away);
+    const restantesLocal = Math.max(0, TOTAL_DISPAROS - disparosLocal);
+    const restantesVisitante = Math.max(0, TOTAL_DISPAROS - disparosVisitante);
+    if (disparosLocal <= TOTAL_DISPAROS && disparosVisitante <= TOTAL_DISPAROS) {
+      if (golesLocal > golesVisitante + restantesVisitante || golesVisitante > golesLocal + restantesLocal) return true;
+      if (disparosLocal < TOTAL_DISPAROS || disparosVisitante < TOTAL_DISPAROS) return false;
+    }
+    if (disparosLocal !== disparosVisitante) return false;
+    return golesLocal !== golesVisitante;
+  }
+
+  async function avanzarDisparoOnline(): Promise<void> {
+    if (!servicioSalas || !salaOnline?.match) return;
+    const indice = salaOnline.match.indiceDisparo;
+    elemento<HTMLButtonElement>("nextShot").disabled = true;
+    try {
+      await servicioSalas.mutar(codigoSalaOnline, (sala) => {
+        if (!sala || sala.status !== "playing" || sala.match?.indiceDisparo !== indice || sala.match.fase !== "result") return sala;
+        const disparoActual = sala.shots?.[String(indice)];
+        if (Object.keys(disparoActual?.reproducidoPor ?? {}).length < 2) return sala;
+        if (tandaTerminadaEnSala(sala)) {
+          sala.status = "finished";
+          return sala;
+        }
+        const siguiente = indice + 1;
+        const asientoTirador: Asiento = siguiente % 2 === 0 ? "home" : "away";
+        const tirador = jugadorPorAsiento(asientoTirador, sala);
+        const portero = jugadorPorAsiento(asientoTirador === "home" ? "away" : "home", sala);
+        if (!tirador || !portero) return sala;
+        sala.match = { indiceDisparo: siguiente, fase: "choosing", tiradorId: tirador[0], porteroId: portero[0] };
+        sala.shots ||= {};
+        sala.shots[String(siguiente)] ||= { tiradorId: tirador[0], porteroId: portero[0] };
+        return sala;
+      });
+    } finally {
+      elemento<HTMLButtonElement>("nextShot").disabled = false;
+    }
+  }
+
   function mostrarResumen(): void {
     const marcadorJugador = goles(registros);
     const marcadorRival = goles(registrosRival);
     const ganado = marcadorJugador > marcadorRival;
     elemento("summaryScore").textContent = `${marcadorJugador} - ${marcadorRival}`;
-    const titulo = ganado ? "¡Ganaste la tanda!" : "La CPU gana la tanda";
-    const texto = ganado
-      ? `Completaste ${registros.length} lanzamientos y detuviste ${registrosRival.filter((registro) => registro.resultado === "saved").length}.`
-      : "Alterna tus lanzamientos y espera un poco más antes de decidir la estirada del portero.";
+    const abandonoRival = modoJuego === "online" && Boolean(salaOnline?.abandonoId) && salaOnline?.abandonoId !== servicioSalas?.uid;
+    const titulo = abandonoRival
+      ? "El rival salió"
+      : ganado
+        ? "¡Ganaste la tanda!"
+        : modoJuego === "online" ? "El rival gana la tanda" : "La CPU gana la tanda";
+    const texto = abandonoRival
+      ? "La partida terminó porque el otro jugador abandonó la sala."
+      : ganado
+        ? `Completaste ${registros.length} lanzamientos y detuviste ${registrosRival.filter((registro) => registro.resultado === "saved").length}.`
+        : modoJuego === "online" ? "La tanda terminó con ventaja para tu rival." : "Alterna tus lanzamientos y espera un poco más antes de decidir la estirada del portero.";
     elemento("summaryTitle").textContent = titulo;
     elemento("summaryText").textContent = texto;
-    guardarEstadisticas(marcadorJugador, registrosRival.filter((registro) => registro.resultado === "saved").length, ganado);
+    if (modoJuego === "cpu") guardarEstadisticas(marcadorJugador, registrosRival.filter((registro) => registro.resultado === "saved").length, ganado);
+    elemento("restartGame").textContent = modoJuego === "online" ? "Volver al inicio ↻" : "Jugar otra tanda ↻";
     mostrarPaso("summary");
   }
 
@@ -616,6 +1177,54 @@ interface ConfiguracionDificultad {
     } catch {
       // La tanda funciona aunque el almacenamiento esté bloqueado.
     }
+  }
+
+  function volverInicioOnline(mantenerSuscripcion = false): void {
+    detenerCuentaRegresivaPortero();
+    if (!mantenerSuscripcion) {
+      desuscribirSala?.();
+      desuscribirSala = null;
+    }
+    salaOnline = null;
+    codigoSalaOnline = "";
+    indiceOnlineAnimado = -1;
+    indiceOnlinePreparado = -1;
+    enviandoEleccionOnline = false;
+    pantallaJuego.hidden = true;
+    pantallaInicio.hidden = false;
+    lobbyOnline.hidden = true;
+    configuracionOnline.hidden = false;
+    opcionesDificultad.hidden = true;
+    botonIniciarCPU.hidden = true;
+    botonSalirPartidaOnline.hidden = true;
+  }
+
+  async function salirSalaOnline(): Promise<void> {
+    if (!servicioSalas || !codigoSalaOnline) {
+      volverInicioOnline();
+      return;
+    }
+    const codigo = codigoSalaOnline;
+    const uid = servicioSalas.uid;
+    try {
+      await servicioSalas.mutar(codigo, (sala) => {
+        if (!sala?.players?.[uid]) return sala;
+        if (sala.status === "lobby") {
+          if (sala.hostId === uid) return null;
+          delete sala.players[uid];
+          return sala;
+        }
+        if (sala.status === "playing") {
+          sala.status = "finished";
+          sala.abandonoId = uid;
+        }
+        return sala;
+      });
+    } catch {
+      // La interfaz local debe poder salir aunque se haya perdido la conexión.
+    }
+    volverInicioOnline();
+    mostrarMensajeOnline("Saliste de la sala.");
   }
 
   function puntoPorteria(punto: Punto): Punto {
@@ -918,7 +1527,34 @@ interface ConfiguracionDificultad {
     });
   });
 
-  elemento("startGame").addEventListener("click", iniciarJuego);
+  document.querySelectorAll<HTMLButtonElement>("[data-game-mode]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      modoJuego = boton.dataset.gameMode as ModoJuego;
+      document.querySelectorAll<HTMLButtonElement>("[data-game-mode]").forEach((opcion) => {
+        const seleccionada = opcion === boton;
+        opcion.classList.toggle("selected", seleccionada);
+        opcion.setAttribute("aria-checked", String(seleccionada));
+      });
+      const online = modoJuego === "online";
+      opcionesDificultad.hidden = online;
+      configuracionOnline.hidden = !online;
+      botonIniciarCPU.hidden = online;
+      elemento("startDescription").textContent = online
+        ? "Crea una sala privada o entra con un código. El anfitrión juega como local y lanza primero."
+        : "La CPU estudia tus lanzamientos y también intentará engañarte cuando te toque defender la portería.";
+      if (online) mostrarMensajeOnline("Conecta con otro jugador mediante Firebase.");
+    });
+  });
+
+  botonIniciarCPU.addEventListener("click", iniciarJuego);
+  elemento("createOnlineRoom").addEventListener("click", () => void crearSalaOnline());
+  elemento("joinOnlineRoom").addEventListener("click", () => void unirseSalaOnline());
+  botonIniciarOnline.addEventListener("click", () => void iniciarPartidaOnline());
+  elemento("leaveOnlineLobby").addEventListener("click", () => void salirSalaOnline());
+  botonSalirPartidaOnline.addEventListener("click", () => void salirSalaOnline());
+  entradaCodigoOnline.addEventListener("input", () => {
+    entradaCodigoOnline.value = entradaCodigoOnline.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  });
   botonDisparo.addEventListener("click", fijarEleccionActual);
   lienzo.addEventListener("click", () => {
     if (pasoActual !== "defend") fijarEleccionActual();
@@ -957,6 +1593,10 @@ interface ConfiguracionDificultad {
     fijarEleccionActual();
   });
   elemento("nextShot").addEventListener("click", () => {
+    if (modoJuego === "online") {
+      void avanzarDisparoOnline();
+      return;
+    }
     if (accionSiguiente === "finish") return mostrarResumen();
     if (accionSiguiente === "save") ladoActivo = "rival";
     else {
@@ -965,7 +1605,11 @@ interface ConfiguracionDificultad {
     }
     reiniciarEleccion();
   });
-  elemento("restartGame").addEventListener("click", iniciarJuego);
+  elemento("restartGame").addEventListener("click", () => {
+    if (modoJuego === "online") volverInicioOnline();
+    else iniciarJuego();
+  });
+  window.addEventListener("beforeunload", () => desuscribirSala?.());
 
   actualizarPotencia();
   renderizarHistorial();

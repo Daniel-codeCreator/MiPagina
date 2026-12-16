@@ -1,6 +1,6 @@
 # PenalFUT
 
-Tanda completa contra la CPU con una cámara arcade situada detrás del lanzador. El jugador alterna entre ejecutar penaltis y controlar al portero.
+Tanda completa con una cámara arcade situada detrás del lanzador. Se puede jugar contra la CPU o en línea 1v1.
 
 ## Flujo
 
@@ -17,6 +17,33 @@ Una potencia alta acelera el balón, pero aumenta el margen de error. La dificul
 
 La decisión de parada usa el mismo alcance que representan el cuerpo y los guantes del portero: si el balón entra visualmente en esa zona, el resultado siempre se registra como parada.
 
+## Modo en línea
+
+1. Selecciona **En línea**, escribe un nombre de hasta 18 caracteres y crea una sala o introduce un código de seis caracteres.
+2. El anfitrión ocupa `home`, dispara primero y puede iniciar cuando hay exactamente dos jugadores. El visitante ocupa `away`.
+3. En cada penalti el tirador fija dirección, altura y potencia con los controles habituales. El portero mueve los guantes durante tres segundos; al terminar, la posición se envía automáticamente.
+4. Quien termine primero espera. La animación comienza cuando la sala contiene ambas elecciones y un único resultado resuelto.
+5. Los papeles se alternan en cada penalti. Se conservan cinco tiros por equipo, cierre anticipado y muerte súbita por parejas completas.
+
+El modo en línea usa el mismo proyecto Firebase, Authentication anónima y Realtime Database que Basta Futbolero. `servicio-salas.js` importa `BastaFutbolero/logic/firebase-config.js` y carga el SDK modular Firebase 11.0.2. El código público sigue teniendo seis caracteres, pero la ruta interna es `bastaRooms/PF-{CODIGO}` para funcionar con las reglas actuales de `bastaRooms`.
+
+La sala guarda esta estructura principal:
+
+```text
+game: "penalfut"
+code, hostId, status, players
+match: indiceDisparo, fase, tiradorId, porteroId
+shots/{indice}: tiradorId, porteroId, eleccionDisparo, eleccionPortero, resultado
+```
+
+Las elecciones, fases y resultados se sincronizan; los fotogramas de Canvas no. La resolución se ejecuta en una transacción, usa una semilla derivada de sala, índice y elecciones, y persiste resultado, posición del balón, posición del portero y potencia. El avance también es transaccional e idempotente por índice.
+
+### Seguridad y limitaciones
+
+Este es un juego casual. Las reglas actuales solo exigen autenticación y los campos básicos de la sala; no validan turnos, asientos ni elecciones, y el cliente no es una autoridad competitiva. Un usuario que manipule su cliente o escriba directamente en Realtime Database podría alterar una partida. No se usan Cloud Functions.
+
+No se registra `onDisconnect`. Cerrar la pestaña, perder Internet o suspender el dispositivo no marca automáticamente un abandono; el rival puede quedar esperando. El botón **Salir** sí cierra el lobby si sale el anfitrión o finaliza una partida iniciada notificando al rival. Las salas terminadas no tienen limpieza automática.
+
 ## Tecnología
 
-La lógica fuente está escrita en TypeScript en `PenalFUT.ts`. El navegador ejecuta el archivo compilado `PenalFUT.js`; la cancha, el lanzador, el balón y el portero se dibujan mediante Canvas 2D sin dependencias externas.
+La lógica fuente está escrita en TypeScript en `PenalFUT.ts`. El navegador ejecuta el archivo compilado `PenalFUT.js`; la cancha, el lanzador, el balón y el portero se dibujan mediante Canvas 2D. El modo CPU no necesita Firebase ni conexión a Internet.
