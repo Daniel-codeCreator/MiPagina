@@ -8,7 +8,7 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 
 | Experiencia | Descripcion |
 | --- | --- |
-| PenalFUT | Tanda arcade de cinco penaltis con dirección, altura, potencia y portero adaptativo. |
+| PenalFUT | Tanda arcade contra la CPU para lanzar, atajar y disputar muerte súbita. |
 | ParchísFUT | Parchís para dos a cuatro jugadores con preguntas de fútbol antes de cada tirada. |
 | Ataca Futbolero | Conquista territorial de clubes para dos jugadores con preguntas históricas. |
 | Champions League | Resultados, tabla, estadisticas, predicciones y cuadro eliminatorio 2026/27. |
@@ -55,7 +55,7 @@ Cada carpeta contiene su propio `index.html`, estilos, datos y logica. Los juego
 
 ### PenalFUT
 
-Reto individual de cinco penaltis. Cada disparo se construye eligiendo dirección, altura y potencia; el portero adapta su anticipación a las tendencias de la tanda. La lógica fuente está escrita en TypeScript y la escena arcade detrás del lanzador se dibuja con Canvas 2D. Más información en [`PenalFUT/README.md`](PenalFUT/README.md).
+Tanda completa contra la CPU. El jugador alterna entre construir sus disparos y controlar las estiradas del portero; se aplican cierre anticipado después de resultados inalcanzables y muerte súbita tras un empate en cinco rondas. La lógica fuente está escrita en TypeScript y la escena arcade se dibuja con Canvas 2D. Más información en [`PenalFUT/README.md`](PenalFUT/README.md).
 
 ### Ataca Futbolero
 

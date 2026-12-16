@@ -1,558 +1,1025 @@
 "use strict";
 (() => {
-    const TOTAL_SHOTS = 5;
-    const directionLabels = {
+    const TOTAL_DISPAROS = 5;
+    const TIEMPO_PORTERO_PREDETERMINADO_MS = 3000;
+    if (!Number.isFinite(window.PENALFUT_TIEMPO_PORTERO_MS)) {
+        window.PENALFUT_TIEMPO_PORTERO_MS = TIEMPO_PORTERO_PREDETERMINADO_MS;
+    }
+    const etiquetasDireccion = {
         left: "Izquierda",
         center: "Centro",
         right: "Derecha",
     };
-    const heightLabels = {
+    const etiquetasAltura = {
         low: "Raso",
         middle: "Media",
         high: "Alta",
     };
-    const difficultyConfig = {
-        rookie: { anticipation: 0.2, reachX: 0.27, reachY: 0.22 },
-        pro: { anticipation: 0.5, reachX: 0.34, reachY: 0.27 },
-        elite: { anticipation: 0.72, reachX: 0.4, reachY: 0.32 },
+    const configuracionDificultad = {
+        rookie: { anticipacion: 0.2, alcanceX: 0.31, alcanceY: 0.28 },
+        pro: { anticipacion: 0.5, alcanceX: 0.4, alcanceY: 0.36 },
+        elite: { anticipacion: 0.72, alcanceX: 0.47, alcanceY: 0.42 },
     };
-    const GOAL = { x: 90, y: 68, width: 540, height: 195 };
-    function element(id) {
-        const found = document.getElementById(id);
-        if (!found)
-            throw new Error(`No se encontró #${id}`);
-        return found;
+    const PORTERIA = { x: 76, y: 66, ancho: 568, alto: 202 };
+    function elemento(identificador) {
+        const encontrado = document.getElementById(identificador);
+        if (!encontrado)
+            throw new Error(`No se encontró #${identificador}`);
+        return encontrado;
     }
-    const startScreen = element("startScreen");
-    const gameScreen = element("gameScreen");
-    const canvas = element("penaltyCanvas");
-    const context = (() => {
-        const value = canvas.getContext("2d");
-        if (!value)
+    const pantallaInicio = elemento("startScreen");
+    const pantallaJuego = elemento("gameScreen");
+    const lienzo = elemento("penaltyCanvas");
+    const contexto = (() => {
+        const valor = lienzo.getContext("2d");
+        if (!valor)
             throw new Error("Canvas 2D no está disponible");
-        return value;
+        return valor;
     })();
-    const steps = {
-        direction: element("directionStep"),
-        height: element("heightStep"),
-        power: element("powerStep"),
-        result: element("resultStep"),
-        summary: element("summaryStep"),
+    const pasos = {
+        direction: elemento("directionStep"),
+        height: elemento("heightStep"),
+        power: elemento("powerStep"),
+        defend: elemento("defendStep"),
+        result: elemento("resultStep"),
+        summary: elemento("summaryStep"),
     };
-    const shotNumber = element("shotNumber");
-    const goalCount = element("goalCount");
-    const keeperHint = element("keeperHint");
-    const canvasStatus = element("canvasStatus");
-    const planDirection = element("planDirection");
-    const planHeight = element("planHeight");
-    const planPower = element("planPower");
-    const powerRange = element("powerRange");
-    const powerValue = element("powerValue");
-    const powerLabel = element("powerLabel");
-    const shootButton = element("shootButton");
-    const resultTitle = element("resultTitle");
-    const resultDetail = element("resultDetail");
-    const resultStep = element("resultStep");
-    const historySlots = element("historySlots");
-    const liveResult = element("liveResult");
-    const aimMarker = element("aimMarker");
-    const heightMarker = element("heightMarker");
-    const powerFill = element("powerFill");
-    let difficulty = "pro";
-    let currentStep = "direction";
-    let selectedDirection = null;
-    let selectedHeight = null;
-    let records = [];
-    let ballPosition = null;
-    let ballRadius = 24;
-    let keeperPosition = { x: 0, y: 0.53 };
-    let keeperDive = 0;
-    let shotProgress = 0;
-    let directionMeter = 0.5;
-    let heightMeter = 0.5;
-    let animating = false;
-    function randomItem(items) {
-        return items[Math.floor(Math.random() * items.length)];
+    const marcadorRonda = elemento("roundDisplay");
+    const golesJugador = elemento("playerGoals");
+    const golesRival = elemento("rivalGoals");
+    const etiquetaTurno = elemento("turnLabel");
+    const tarjetaControl = elemento("controlCard");
+    const tituloDireccion = elemento("directionTitle");
+    const ayudaDireccion = elemento("directionHelp");
+    const tituloAltura = elemento("heightTitle");
+    const ayudaAltura = elemento("heightHelp");
+    const estadoLienzo = elemento("canvasStatus");
+    const direccionPlan = elemento("planDirection");
+    const alturaPlan = elemento("planHeight");
+    const potenciaPlan = elemento("planPower");
+    const rangoPotencia = elemento("powerRange");
+    const valorPotencia = elemento("powerValue");
+    const etiquetaPotencia = elemento("powerLabel");
+    const botonDisparo = elemento("shootButton");
+    const tituloResultado = elemento("resultTitle");
+    const detalleResultado = elemento("resultDetail");
+    const pasoResultado = elemento("resultStep");
+    const marcasPenaltisJugador = elemento("playerPenaltyMarks");
+    const marcasPenaltisRival = elemento("rivalPenaltyMarks");
+    const tableroJugador = elemento("playerBoard");
+    const tableroRival = elemento("rivalBoard");
+    const resultadoEnVivo = elemento("liveResult");
+    const marcadorPunteria = elemento("aimMarker");
+    const marcadorAltura = elemento("heightMarker");
+    const rellenoPotencia = elemento("powerFill");
+    const guantesPortero = elemento("keeperGloves");
+    const cuentaRegresivaPortero = elemento("keeperCountdown");
+    const valorCuentaRegresivaPortero = elemento("keeperCountdownValue");
+    let dificultad = "pro";
+    let pasoActual = "direction";
+    let direccionSeleccionada = null;
+    let alturaSeleccionada = null;
+    let puntoPorteroSeleccionado = { x: 0, y: 0.5 };
+    let registros = [];
+    let registrosRival = [];
+    let ladoActivo = "player";
+    let accionSiguiente = "shoot";
+    let rondaTanda = 1;
+    let posicionBalon = null;
+    let radioBalon = 24;
+    let posicionPortero = { x: 0, y: 0.53 };
+    let estiradaPortero = 0;
+    let progresoDisparo = 0;
+    let medidorDireccion = 0.5;
+    let medidorAltura = 0.5;
+    let animando = false;
+    let moviendoGuantes = false;
+    let fotogramaCuentaRegresivaPortero = 0;
+    function elementoAleatorio(elementos) {
+        return elementos[Math.floor(Math.random() * elementos.length)];
     }
-    function mostFrequent(values, fallback) {
-        if (!values.length)
-            return randomItem(fallback);
-        const counts = new Map();
-        values.forEach((value) => counts.set(value, (counts.get(value) ?? 0) + 1));
-        const highest = Math.max(...counts.values());
-        return randomItem([...counts].filter(([, count]) => count === highest).map(([value]) => value));
+    function masFrecuente(valores, alternativas) {
+        if (!valores.length)
+            return elementoAleatorio(alternativas);
+        const conteos = new Map();
+        valores.forEach((valor) => conteos.set(valor, (conteos.get(valor) ?? 0) + 1));
+        const maximo = Math.max(...conteos.values());
+        return elementoAleatorio([...conteos].filter(([, conteo]) => conteo === maximo).map(([valor]) => valor));
     }
-    function updatePower() {
-        const power = Number(powerRange.value);
-        powerValue.textContent = String(power);
-        powerLabel.textContent = power < 55 ? "Colocada" : power < 86 ? "Firme" : "Arriesgada";
-        planPower.textContent = `Potencia: ${power}%`;
-        powerFill.style.height = `${power}%`;
+    function actualizarPotencia() {
+        const potencia = Number(rangoPotencia.value);
+        valorPotencia.textContent = String(potencia);
+        etiquetaPotencia.textContent = potencia < 55 ? "Colocada" : potencia < 86 ? "Firme" : "Arriesgada";
+        potenciaPlan.textContent = `Potencia: ${potencia}%`;
+        rellenoPotencia.style.height = `${potencia}%`;
     }
-    function updateArcadeAim() {
-        const left = selectedDirection === "left" ? 18 : selectedDirection === "right" ? 82 : 50;
-        const top = selectedHeight === "high" ? 18 : selectedHeight === "low" ? 82 : 50;
-        const heightBottom = selectedHeight === "high" ? 78 : selectedHeight === "low" ? 12 : 45;
-        aimMarker.style.left = `${left}%`;
-        aimMarker.style.top = `${top}%`;
-        heightMarker.style.bottom = `${heightBottom}%`;
+    function actualizarPunteriaArcade() {
+        const izquierda = direccionSeleccionada === "left" ? 18 : direccionSeleccionada === "right" ? 82 : 50;
+        const arriba = alturaSeleccionada === "high" ? 18 : alturaSeleccionada === "low" ? 82 : 50;
+        const baseAltura = alturaSeleccionada === "high" ? 78 : alturaSeleccionada === "low" ? 12 : 45;
+        marcadorPunteria.style.left = `${izquierda}%`;
+        marcadorPunteria.style.top = `${arriba}%`;
+        marcadorAltura.style.bottom = `${baseAltura}%`;
     }
-    function showStep(step) {
-        currentStep = step;
-        Object.entries(steps).forEach(([name, panel]) => {
-            panel.hidden = name !== step;
-        });
-        const order = ["direction", "height", "power"];
-        document.querySelectorAll("[data-step-indicator]").forEach((indicator) => {
-            const indicatorStep = indicator.dataset.stepIndicator;
-            const currentIndex = order.indexOf(step);
-            const indicatorIndex = order.indexOf(indicatorStep);
-            indicator.classList.toggle("active", indicatorStep === step);
-            indicator.classList.toggle("done", currentIndex > indicatorIndex || ["result", "summary"].includes(step));
-        });
-        const locking = ["direction", "height", "power"].includes(step);
-        shootButton.hidden = !locking;
-        if (step === "direction") {
-            shootButton.textContent = "Fijar dirección";
-            canvasStatus.textContent = "CLIC: FIJAR DIRECCIÓN";
-            canvas.setAttribute("aria-label", "Pulsa para fijar la dirección del disparo");
-        }
-        else if (step === "height") {
-            shootButton.textContent = "Fijar altura";
-            canvasStatus.textContent = "CLIC: FIJAR ALTURA";
-            canvas.setAttribute("aria-label", "Pulsa para fijar la altura del disparo");
-        }
-        else if (step === "power") {
-            shootButton.textContent = "Fijar potencia y disparar";
-            canvasStatus.textContent = "CLIC: DISPARAR";
-            canvas.setAttribute("aria-label", "Pulsa para fijar la potencia y disparar");
-        }
+    function posicionarGuantes(punto) {
+        const xLienzo = PORTERIA.x + ((punto.x + 1) / 2) * PORTERIA.ancho;
+        const yLienzo = PORTERIA.y + punto.y * PORTERIA.alto;
+        guantesPortero.style.left = `${(xLienzo / lienzo.width) * 100}%`;
+        guantesPortero.style.top = `${(yLienzo / lienzo.height) * 100}%`;
     }
-    function animateTimingIndicators(time) {
-        if (!gameScreen.hidden && !animating) {
-            if (currentStep === "direction") {
-                directionMeter = (Math.sin(time / 430) + 1) / 2;
-                aimMarker.style.left = `${10 + directionMeter * 80}%`;
-            }
-            else if (currentStep === "height") {
-                heightMeter = (Math.sin(time / 380) + 1) / 2;
-                aimMarker.style.top = `${90 - heightMeter * 80}%`;
-                heightMarker.style.bottom = `${10 + heightMeter * 80}%`;
-            }
-            else if (currentStep === "power") {
-                const powerMeter = (Math.sin(time / 330) + 1) / 2;
-                powerRange.value = String(35 + Math.round(powerMeter * 65));
-                updatePower();
-            }
-        }
-        requestAnimationFrame(animateTimingIndicators);
-    }
-    function lockCurrentChoice() {
-        if (animating)
-            return;
-        if (currentStep === "direction") {
-            selectedDirection = directionMeter < 0.34 ? "left" : directionMeter > 0.66 ? "right" : "center";
-            planDirection.textContent = `Dirección: ${directionLabels[selectedDirection]}`;
-            updateArcadeAim();
-            showStep("height");
-        }
-        else if (currentStep === "height") {
-            selectedHeight = heightMeter < 0.34 ? "low" : heightMeter > 0.66 ? "high" : "middle";
-            planHeight.textContent = `Altura: ${heightLabels[selectedHeight]}`;
-            updateArcadeAim();
-            showStep("power");
-        }
-        else if (currentStep === "power") {
-            takeShot();
-        }
-    }
-    function renderHistory() {
-        historySlots.innerHTML = Array.from({ length: TOTAL_SHOTS }, (_, index) => {
-            const record = records[index];
-            const symbol = !record ? String(index + 1) : record.result === "goal" ? "G" : record.result === "saved" ? "P" : "F";
-            const label = !record ? `Penalti ${index + 1} pendiente` : record.result === "goal" ? `Penalti ${index + 1}: gol` : record.result === "saved" ? `Penalti ${index + 1}: parado` : `Penalti ${index + 1}: fuera`;
-            return `<span class="history-slot ${record?.result ?? ""}" title="${label}" aria-label="${label}">${symbol}</span>`;
-        }).join("");
-    }
-    function updateKeeperHint() {
-        if (records.length < 2) {
-            keeperHint.textContent = records.length ? "Analizando tu primer tiro" : "Sin datos";
-            return;
-        }
-        const direction = mostFrequent(records.map((record) => record.direction), ["left", "center", "right"]);
-        keeperHint.textContent = `Sospecha: ${directionLabels[direction]}`;
-    }
-    function resetChoice() {
-        selectedDirection = null;
-        selectedHeight = null;
-        powerRange.value = "70";
-        planDirection.textContent = "Dirección: —";
-        planHeight.textContent = "Altura: —";
-        updatePower();
-        planPower.textContent = "Potencia: —";
-        ballPosition = null;
-        ballRadius = 24;
-        keeperPosition = { x: 0, y: 0.53 };
-        keeperDive = 0;
-        shotProgress = 0;
-        updateArcadeAim();
-        canvasStatus.textContent = "PREPARA EL DISPARO";
-        showStep("direction");
-        drawScene();
-    }
-    function startGame() {
-        records = [];
-        shotNumber.textContent = "1";
-        goalCount.textContent = "0";
-        startScreen.hidden = true;
-        gameScreen.hidden = false;
-        renderHistory();
-        updateKeeperHint();
-        resetChoice();
-        gameScreen.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    function pickKeeperTarget() {
-        const config = difficultyConfig[difficulty];
-        const directions = ["left", "center", "right"];
-        const heights = ["low", "middle", "high"];
-        const predictsDirection = records.length > 0 && Math.random() < config.anticipation;
-        const predictsHeight = records.length > 1 && Math.random() < config.anticipation * 0.78;
-        const direction = predictsDirection
-            ? mostFrequent(records.map((record) => record.direction), directions)
-            : randomItem(directions);
-        const height = predictsHeight
-            ? mostFrequent(records.map((record) => record.height), heights)
-            : randomItem(heights);
-        return { x: direction === "left" ? -0.72 : direction === "right" ? 0.72 : 0, y: height === "high" ? 0.2 : height === "middle" ? 0.5 : 0.78 };
-    }
-    function calculateShot(choice) {
-        const baseX = choice.direction === "left" ? -0.72 : choice.direction === "right" ? 0.72 : 0;
-        const baseY = choice.height === "high" ? 0.2 : choice.height === "middle" ? 0.5 : 0.78;
-        const inaccuracy = 0.07 + Math.max(0, choice.power - 82) * 0.008;
-        const ball = {
-            x: baseX + (Math.random() - 0.5) * inaccuracy * 2,
-            y: baseY + (Math.random() - 0.5) * inaccuracy * 1.3,
+    function aplicarObjetivoPortero(punto) {
+        puntoPorteroSeleccionado = {
+            x: Math.max(-1, Math.min(1, punto.x)),
+            y: Math.max(0, Math.min(1, punto.y)),
         };
-        const missChance = Math.max(0, choice.power - 90) * 0.012 + (choice.height === "high" ? 0.025 : 0);
-        const missed = Math.random() < missChance || Math.abs(ball.x) > 0.95 || ball.y < 0.045;
-        if (missed) {
-            if (choice.height === "high" && Math.random() < 0.5)
-                ball.y = -0.08;
+        direccionSeleccionada = puntoPorteroSeleccionado.x < -0.33 ? "left" : puntoPorteroSeleccionado.x > 0.33 ? "right" : "center";
+        alturaSeleccionada = puntoPorteroSeleccionado.y < 0.34 ? "high" : puntoPorteroSeleccionado.y > 0.66 ? "low" : "middle";
+        direccionPlan.textContent = `Estirada: ${etiquetasDireccion[direccionSeleccionada]}`;
+        alturaPlan.textContent = `Altura: ${etiquetasAltura[alturaSeleccionada]}`;
+        posicionarGuantes(puntoPorteroSeleccionado);
+    }
+    function actualizarObjetivoPortero(xCliente, yCliente) {
+        const limites = lienzo.getBoundingClientRect();
+        const xLienzo = ((xCliente - limites.left) / limites.width) * lienzo.width;
+        const yLienzo = ((yCliente - limites.top) / limites.height) * lienzo.height;
+        const xLimitada = Math.max(PORTERIA.x, Math.min(PORTERIA.x + PORTERIA.ancho, xLienzo));
+        const yLimitada = Math.max(PORTERIA.y, Math.min(PORTERIA.y + PORTERIA.alto, yLienzo));
+        aplicarObjetivoPortero({
+            x: ((xLimitada - PORTERIA.x) / PORTERIA.ancho) * 2 - 1,
+            y: (yLimitada - PORTERIA.y) / PORTERIA.alto,
+        });
+    }
+    function detenerCuentaRegresivaPortero() {
+        if (fotogramaCuentaRegresivaPortero)
+            cancelAnimationFrame(fotogramaCuentaRegresivaPortero);
+        fotogramaCuentaRegresivaPortero = 0;
+        cuentaRegresivaPortero.hidden = true;
+    }
+    function iniciarCuentaRegresivaPortero() {
+        detenerCuentaRegresivaPortero();
+        const tiempoConfigurado = Number(window.PENALFUT_TIEMPO_PORTERO_MS);
+        const duracion = Number.isFinite(tiempoConfigurado) && tiempoConfigurado > 0 ? tiempoConfigurado : TIEMPO_PORTERO_PREDETERMINADO_MS;
+        const limiteTiempo = performance.now() + duracion;
+        cuentaRegresivaPortero.hidden = false;
+        function actualizarCuenta(ahora) {
+            if (pasoActual !== "defend" || animando) {
+                detenerCuentaRegresivaPortero();
+                return;
+            }
+            const restante = Math.max(0, limiteTiempo - ahora);
+            const segundos = Math.max(1, Math.ceil(restante / 1000));
+            valorCuentaRegresivaPortero.textContent = String(segundos);
+            estadoLienzo.textContent = `ELIGE LA ESTIRADA · ${segundos}`;
+            if (restante <= 0) {
+                fotogramaCuentaRegresivaPortero = 0;
+                cuentaRegresivaPortero.hidden = true;
+                realizarDisparoRival();
+                return;
+            }
+            fotogramaCuentaRegresivaPortero = requestAnimationFrame(actualizarCuenta);
+        }
+        valorCuentaRegresivaPortero.textContent = String(Math.max(1, Math.ceil(duracion / 1000)));
+        fotogramaCuentaRegresivaPortero = requestAnimationFrame(actualizarCuenta);
+    }
+    function mostrarPaso(paso) {
+        pasoActual = paso;
+        tarjetaControl.dataset.step = paso;
+        Object.entries(pasos).forEach(([nombre, panel]) => {
+            panel.hidden = nombre !== paso;
+        });
+        const orden = ["direction", "height", "power"];
+        document.querySelectorAll("[data-step-indicator]").forEach((indicador) => {
+            const pasoIndicador = indicador.dataset.stepIndicator;
+            const indiceActual = orden.indexOf(paso);
+            const indiceIndicador = orden.indexOf(pasoIndicador);
+            indicador.classList.toggle("active", pasoIndicador === paso);
+            indicador.classList.toggle("done", indiceActual > indiceIndicador || ["result", "summary"].includes(paso));
+        });
+        botonDisparo.hidden = true;
+        guantesPortero.hidden = paso !== "defend";
+        if (paso === "direction") {
+            const defendiendo = ladoActivo === "rival";
+            botonDisparo.textContent = defendiendo ? "Fijar lado del portero" : "Fijar dirección";
+            estadoLienzo.textContent = defendiendo ? "CLIC: ELEGIR LADO" : "CLIC: FIJAR DIRECCIÓN";
+            lienzo.setAttribute("aria-label", defendiendo ? "Pulsa para elegir el lado de la estirada" : "Pulsa para fijar la dirección del disparo");
+        }
+        else if (paso === "height") {
+            const defendiendo = ladoActivo === "rival";
+            botonDisparo.textContent = defendiendo ? "Estirarse y defender" : "Fijar altura";
+            estadoLienzo.textContent = defendiendo ? "CLIC: LANZAR AL PORTERO" : "CLIC: FIJAR ALTURA";
+            lienzo.setAttribute("aria-label", defendiendo ? "Pulsa para fijar la altura del portero y defender" : "Pulsa para fijar la altura del disparo");
+        }
+        else if (paso === "power") {
+            botonDisparo.textContent = "Fijar potencia y disparar";
+            estadoLienzo.textContent = "CLIC: DISPARAR";
+            lienzo.setAttribute("aria-label", "Pulsa para fijar la potencia y disparar");
+        }
+        else if (paso === "defend") {
+            estadoLienzo.textContent = "ELIGE LA ESTIRADA · 3";
+            lienzo.setAttribute("aria-label", "Arrastra los guantes al punto de la portería que quieres defender antes de que termine la cuenta regresiva");
+        }
+        if (paso === "defend")
+            iniciarCuentaRegresivaPortero();
+        else
+            detenerCuentaRegresivaPortero();
+    }
+    function animarIndicadoresTiempo(tiempo) {
+        if (!pantallaJuego.hidden && !animando) {
+            if (pasoActual === "direction") {
+                medidorDireccion = (Math.sin(tiempo / 430) + 1) / 2;
+                marcadorPunteria.style.left = `${10 + medidorDireccion * 80}%`;
+            }
+            else if (pasoActual === "height") {
+                medidorAltura = (Math.sin(tiempo / 380) + 1) / 2;
+                marcadorPunteria.style.top = `${90 - medidorAltura * 80}%`;
+                marcadorAltura.style.bottom = `${10 + medidorAltura * 80}%`;
+            }
+            else if (pasoActual === "power") {
+                const medidorPotencia = (Math.sin(tiempo / 330) + 1) / 2;
+                rangoPotencia.value = String(35 + Math.round(medidorPotencia * 65));
+                actualizarPotencia();
+            }
+        }
+        requestAnimationFrame(animarIndicadoresTiempo);
+    }
+    function fijarEleccionActual() {
+        if (animando)
+            return;
+        if (pasoActual === "direction") {
+            direccionSeleccionada = medidorDireccion < 0.34 ? "left" : medidorDireccion > 0.66 ? "right" : "center";
+            direccionPlan.textContent = `Dirección: ${etiquetasDireccion[direccionSeleccionada]}`;
+            actualizarPunteriaArcade();
+            mostrarPaso("height");
+        }
+        else if (pasoActual === "height") {
+            alturaSeleccionada = medidorAltura < 0.34 ? "low" : medidorAltura > 0.66 ? "high" : "middle";
+            alturaPlan.textContent = `Altura: ${etiquetasAltura[alturaSeleccionada]}`;
+            actualizarPunteriaArcade();
+            if (ladoActivo === "rival")
+                realizarDisparoRival();
             else
-                ball.x = Math.sign(baseX || (Math.random() - 0.5)) * 1.08;
+                mostrarPaso("power");
         }
-        const keeper = pickKeeperTarget();
-        const config = difficultyConfig[difficulty];
-        const powerPenalty = Math.max(0, choice.power - 55) / 220;
-        const slowBonus = Math.max(0, 50 - choice.power) / 180;
-        const saved = !missed
-            && Math.abs(ball.x - keeper.x) < config.reachX - powerPenalty + slowBonus
-            && Math.abs(ball.y - keeper.y) < config.reachY - powerPenalty * 0.55 + slowBonus;
-        return { result: missed ? "miss" : saved ? "saved" : "goal", ball, keeper };
+        else if (pasoActual === "power")
+            realizarDisparo();
     }
-    function animateShot(ballTarget, keeperTarget, done) {
-        const start = performance.now();
-        const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 180 : 1050;
-        animating = true;
-        shootButton.disabled = true;
-        canvasStatus.textContent = "BALÓN EN JUEGO";
-        function frame(now) {
-            const progress = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            ballPosition = {
-                x: ballTarget.x * eased,
-                y: 2.38 + (ballTarget.y - 2.38) * eased - Math.sin(progress * Math.PI) * 0.12,
+    function renderizarHistorial() {
+        const casillas = Math.max(TOTAL_DISPAROS, registros.length, registrosRival.length);
+        const marcas = (lado, disparos) => Array.from({ length: casillas }, (_, indice) => {
+            const registro = disparos[indice];
+            const simbolo = !registro ? "•" : registro.resultado === "goal" ? "✓" : "×";
+            const descripcion = !registro ? `Penalti ${indice + 1} pendiente` : registro.resultado === "goal" ? `Penalti ${indice + 1}: gol` : registro.resultado === "saved" ? `Penalti ${indice + 1}: parado` : `Penalti ${indice + 1}: fuera`;
+            const desenlace = !registro ? "pending" : registro.resultado === "goal" ? "goal" : "failed";
+            return `<span class="penalty-mark ${desenlace} ${lado}" title="${descripcion}" aria-label="${descripcion}">${simbolo}</span>`;
+        }).join("");
+        marcasPenaltisJugador.innerHTML = marcas("player", registros);
+        marcasPenaltisRival.innerHTML = marcas("rival", registrosRival);
+    }
+    function goles(disparos) {
+        return disparos.filter((registro) => registro.resultado === "goal").length;
+    }
+    function actualizarMarcador() {
+        golesJugador.textContent = String(goles(registros));
+        golesRival.textContent = String(goles(registrosRival));
+        marcadorRonda.textContent = rondaTanda <= TOTAL_DISPAROS ? `RONDA ${rondaTanda} / ${TOTAL_DISPAROS}` : `MUERTE SÚBITA ${rondaTanda - TOTAL_DISPAROS}`;
+        etiquetaTurno.textContent = ladoActivo === "player" ? "TÚ LANZAS" : "TÚ DEFIENDES";
+        tableroJugador.classList.toggle("active", ladoActivo === "player");
+        tableroRival.classList.toggle("active", ladoActivo === "rival");
+    }
+    function reiniciarEleccion() {
+        direccionSeleccionada = null;
+        alturaSeleccionada = null;
+        puntoPorteroSeleccionado = { x: 0, y: 0.5 };
+        rangoPotencia.value = "70";
+        direccionPlan.textContent = "Dirección: —";
+        alturaPlan.textContent = "Altura: —";
+        actualizarPotencia();
+        potenciaPlan.textContent = ladoActivo === "player" ? "Potencia: —" : "Potencia: CPU";
+        posicionBalon = null;
+        radioBalon = 24;
+        posicionPortero = { x: 0, y: 0.53 };
+        estiradaPortero = 0;
+        progresoDisparo = 0;
+        actualizarPunteriaArcade();
+        tarjetaControl.classList.toggle("defending", ladoActivo === "rival");
+        tituloDireccion.textContent = ladoActivo === "player" ? "Fija la dirección" : "Elige el lado de la estirada";
+        ayudaDireccion.textContent = ladoActivo === "player"
+            ? "Observa el punto que se mueve dentro de la portería y pulsa cuando llegue al lado deseado."
+            : "El lanzador de la CPU ya eligió su tiro. Fija primero hacia qué lado se lanzará tu portero.";
+        tituloAltura.textContent = ladoActivo === "player" ? "Fija la altura" : "Elige la altura de la parada";
+        ayudaAltura.textContent = ladoActivo === "player"
+            ? "El indicador sube y baja. Pulsa cuando alcance la altura que quieres para el disparo."
+            : "Pulsa cuando el indicador alcance la altura a la que quieres estirar las manos.";
+        if (ladoActivo === "rival")
+            aplicarObjetivoPortero(puntoPorteroSeleccionado);
+        else
+            posicionarGuantes(puntoPorteroSeleccionado);
+        mostrarPaso(ladoActivo === "rival" ? "defend" : "direction");
+        actualizarMarcador();
+        dibujarEscena();
+    }
+    function iniciarJuego() {
+        registros = [];
+        registrosRival = [];
+        ladoActivo = "player";
+        accionSiguiente = "shoot";
+        rondaTanda = 1;
+        pantallaInicio.hidden = true;
+        pantallaJuego.hidden = false;
+        renderizarHistorial();
+        reiniciarEleccion();
+        pantallaJuego.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function elegirObjetivoPortero() {
+        const configuracion = configuracionDificultad[dificultad];
+        const direcciones = ["left", "center", "right"];
+        const alturas = ["low", "middle", "high"];
+        const prediceDireccion = registros.length > 0 && Math.random() < configuracion.anticipacion;
+        const prediceAltura = registros.length > 1 && Math.random() < configuracion.anticipacion * 0.78;
+        const direccion = prediceDireccion
+            ? masFrecuente(registros.map((registro) => registro.direccion), direcciones)
+            : elementoAleatorio(direcciones);
+        const altura = prediceAltura
+            ? masFrecuente(registros.map((registro) => registro.altura), alturas)
+            : elementoAleatorio(alturas);
+        return { x: direccion === "left" ? -0.72 : direccion === "right" ? 0.72 : 0, y: altura === "high" ? 0.2 : altura === "middle" ? 0.5 : 0.78 };
+    }
+    function calcularDisparo(eleccion) {
+        const xBase = eleccion.direccion === "left" ? -0.72 : eleccion.direccion === "right" ? 0.72 : 0;
+        const yBase = eleccion.altura === "high" ? 0.2 : eleccion.altura === "middle" ? 0.5 : 0.78;
+        const imprecision = 0.07 + Math.max(0, eleccion.potencia - 82) * 0.008;
+        const balon = {
+            x: xBase + (Math.random() - 0.5) * imprecision * 2,
+            y: yBase + (Math.random() - 0.5) * imprecision * 1.3,
+        };
+        const probabilidadFallo = Math.max(0, eleccion.potencia - 90) * 0.012 + (eleccion.altura === "high" ? 0.025 : 0);
+        const fallado = Math.random() < probabilidadFallo || Math.abs(balon.x) > 0.95 || balon.y < 0.045;
+        if (fallado) {
+            if (eleccion.altura === "high" && Math.random() < 0.5)
+                balon.y = -0.08;
+            else
+                balon.x = Math.sign(xBase || (Math.random() - 0.5)) * 1.08;
+        }
+        const portero = elegirObjetivoPortero();
+        const configuracion = configuracionDificultad[dificultad];
+        const bonificacionLentitud = Math.max(0, 50 - eleccion.potencia) / 180;
+        const parado = !fallado
+            && Math.abs(balon.x - portero.x) < configuracion.alcanceX + bonificacionLentitud
+            && Math.abs(balon.y - portero.y) < configuracion.alcanceY + bonificacionLentitud;
+        return { resultado: fallado ? "miss" : parado ? "saved" : "goal", balon, portero };
+    }
+    function objetivoPorteroDesdeEleccion() {
+        return puntoPorteroSeleccionado;
+    }
+    function crearDisparoRival() {
+        const rangos = {
+            rookie: [52, 86],
+            pro: [64, 95],
+            elite: [74, 100],
+        };
+        const [minimo, maximo] = rangos[dificultad];
+        return {
+            direccion: elementoAleatorio(["left", "center", "right"]),
+            altura: elementoAleatorio(["low", "middle", "high"]),
+            potencia: minimo + Math.floor(Math.random() * (maximo - minimo + 1)),
+        };
+    }
+    function calcularDisparoRival(eleccion) {
+        const xBase = eleccion.direccion === "left" ? -0.72 : eleccion.direccion === "right" ? 0.72 : 0;
+        const yBase = eleccion.altura === "high" ? 0.2 : eleccion.altura === "middle" ? 0.5 : 0.78;
+        const precision = dificultad === "rookie" ? 0.17 : dificultad === "pro" ? 0.1 : 0.055;
+        const probabilidadFallo = dificultad === "rookie" ? 0.17 : dificultad === "pro" ? 0.075 : 0.025;
+        const balon = {
+            x: xBase + (Math.random() - 0.5) * precision * 2,
+            y: yBase + (Math.random() - 0.5) * precision * 1.35,
+        };
+        const fallado = Math.random() < probabilidadFallo || Math.abs(balon.x) > 0.96 || balon.y < 0.04;
+        if (fallado) {
+            if (eleccion.altura === "high" && Math.random() < 0.55)
+                balon.y = -0.1;
+            else
+                balon.x = Math.sign(xBase || (Math.random() - 0.5)) * 1.1;
+        }
+        const portero = objetivoPorteroDesdeEleccion();
+        const parado = !fallado
+            && Math.abs(balon.x - portero.x) < 0.43
+            && Math.abs(balon.y - portero.y) < 0.38;
+        return { resultado: fallado ? "miss" : parado ? "saved" : "goal", balon, portero };
+    }
+    function animarRechace(origen, terminar) {
+        const inicio = performance.now();
+        const duracion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 140 : 620;
+        const direccion = origen.x === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(origen.x);
+        const objetivo = {
+            x: Math.max(-1.25, Math.min(1.25, origen.x + direccion * 0.58)),
+            y: 2.15,
+        };
+        estadoLienzo.textContent = "¡RECHACE!";
+        function fotograma(ahora) {
+            const progreso = Math.min(1, (ahora - inicio) / duracion);
+            const suavizado = 1 - Math.pow(1 - progreso, 2);
+            posicionBalon = {
+                x: origen.x + (objetivo.x - origen.x) * suavizado,
+                y: origen.y + (objetivo.y - origen.y) * suavizado - Math.sin(progreso * Math.PI) * 0.22,
             };
-            ballRadius = 24 - eased * 15;
-            keeperPosition = {
-                x: keeperTarget.x * eased,
-                y: 0.53 + (keeperTarget.y - 0.53) * eased,
+            radioBalon = 9 + suavizado * 13;
+            dibujarEscena();
+            if (progreso < 1)
+                requestAnimationFrame(fotograma);
+            else
+                terminar();
+        }
+        requestAnimationFrame(fotograma);
+    }
+    function animarDisparo(objetivoBalon, objetivoPortero, resultado, potencia, terminar) {
+        const inicio = performance.now();
+        const duracion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 180 : 1250 - potencia * 5;
+        animando = true;
+        botonDisparo.disabled = true;
+        estadoLienzo.textContent = "BALÓN EN JUEGO";
+        function fotograma(ahora) {
+            const progreso = Math.min(1, (ahora - inicio) / duracion);
+            const suavizado = 1 - Math.pow(1 - progreso, 3);
+            posicionBalon = {
+                x: objetivoBalon.x * suavizado,
+                y: 2.14 + (objetivoBalon.y - 2.14) * suavizado - Math.sin(progreso * Math.PI) * 0.12,
             };
-            keeperDive = eased;
-            shotProgress = eased;
-            drawScene();
-            if (progress < 1)
-                requestAnimationFrame(frame);
+            radioBalon = 24 - suavizado * 15;
+            posicionPortero = {
+                x: objetivoPortero.x * suavizado,
+                y: 0.53 + (objetivoPortero.y - 0.53) * suavizado,
+            };
+            estiradaPortero = suavizado;
+            progresoDisparo = suavizado;
+            dibujarEscena();
+            if (progreso < 1)
+                requestAnimationFrame(fotograma);
             else {
-                animating = false;
-                shootButton.disabled = false;
-                done();
+                const completar = () => {
+                    animando = false;
+                    botonDisparo.disabled = false;
+                    terminar();
+                };
+                if (resultado === "saved")
+                    animarRechace(objetivoBalon, completar);
+                else
+                    completar();
             }
         }
-        requestAnimationFrame(frame);
+        requestAnimationFrame(fotograma);
     }
-    function takeShot() {
-        if (animating || !selectedDirection || !selectedHeight)
+    function realizarDisparo() {
+        if (animando || !direccionSeleccionada || !alturaSeleccionada)
             return;
-        const choice = {
-            direction: selectedDirection,
-            height: selectedHeight,
-            power: Number(powerRange.value),
+        const eleccion = {
+            direccion: direccionSeleccionada,
+            altura: alturaSeleccionada,
+            potencia: Number(rangoPotencia.value),
         };
-        const outcome = calculateShot(choice);
-        animateShot(outcome.ball, outcome.keeper, () => finishShot(choice, outcome.result));
+        const desenlace = calcularDisparo(eleccion);
+        animarDisparo(desenlace.balon, desenlace.portero, desenlace.resultado, eleccion.potencia, () => finalizarDisparo(eleccion, desenlace.resultado, "player"));
     }
-    function finishShot(choice, result) {
-        records.push({ ...choice, result });
-        const goals = records.filter((record) => record.result === "goal").length;
-        goalCount.textContent = String(goals);
-        renderHistory();
-        updateKeeperHint();
-        resultStep.classList.toggle("missed", result !== "goal");
-        if (result === "goal") {
-            resultTitle.textContent = "¡Gol!";
-            resultDetail.textContent = choice.power > 88 ? "La potencia superó la reacción del portero." : "Colocación precisa: el portero no llegó.";
-            canvasStatus.textContent = "GOL";
+    function realizarDisparoRival() {
+        if (animando)
+            return;
+        detenerCuentaRegresivaPortero();
+        moviendoGuantes = false;
+        guantesPortero.hidden = true;
+        const eleccion = crearDisparoRival();
+        const desenlace = calcularDisparoRival(eleccion);
+        potenciaPlan.textContent = `Potencia CPU: ${eleccion.potencia}%`;
+        animarDisparo(desenlace.balon, desenlace.portero, desenlace.resultado, eleccion.potencia, () => finalizarDisparo(eleccion, desenlace.resultado, "rival"));
+    }
+    function tandaTerminada() {
+        const disparosJugador = registros.length;
+        const disparosRival = registrosRival.length;
+        const marcadorJugador = goles(registros);
+        const marcadorRival = goles(registrosRival);
+        const restantesJugador = Math.max(0, TOTAL_DISPAROS - disparosJugador);
+        const restantesRival = Math.max(0, TOTAL_DISPAROS - disparosRival);
+        if (disparosJugador <= TOTAL_DISPAROS && disparosRival <= TOTAL_DISPAROS) {
+            if (marcadorJugador > marcadorRival + restantesRival || marcadorRival > marcadorJugador + restantesJugador)
+                return true;
+            if (disparosJugador < TOTAL_DISPAROS || disparosRival < TOTAL_DISPAROS)
+                return false;
         }
-        else if (result === "saved") {
-            resultTitle.textContent = "¡Parada!";
-            resultDetail.textContent = "El portero leyó tu intención y alcanzó el balón.";
-            canvasStatus.textContent = "PARADA DEL PORTERO";
+        if (disparosJugador !== disparosRival)
+            return false;
+        return disparosJugador === disparosRival && marcadorJugador !== marcadorRival;
+    }
+    function finalizarDisparo(eleccion, resultado, lado) {
+        const registrosObjetivo = lado === "player" ? registros : registrosRival;
+        registrosObjetivo.push({ ...eleccion, resultado });
+        renderizarHistorial();
+        actualizarMarcador();
+        const exitoJugador = lado === "player" ? resultado === "goal" : resultado !== "goal";
+        pasoResultado.classList.toggle("missed", !exitoJugador);
+        if (lado === "player" && resultado === "goal") {
+            tituloResultado.textContent = "¡Gol!";
+            detalleResultado.textContent = eleccion.potencia > 88 ? "La potencia superó la reacción del portero." : "Colocación precisa: el portero no llegó.";
+            estadoLienzo.textContent = "GOL";
+        }
+        else if (lado === "player" && resultado === "saved") {
+            tituloResultado.textContent = "Te lo pararon";
+            detalleResultado.textContent = "El portero leyó tu intención y rechazó el balón hacia el campo.";
+            estadoLienzo.textContent = "PARADA DEL PORTERO";
+        }
+        else if (lado === "player") {
+            tituloResultado.textContent = "Fuera";
+            detalleResultado.textContent = "El disparo arriesgó demasiado y no encontró la portería.";
+            estadoLienzo.textContent = "DISPARO FUERA";
+        }
+        else if (resultado === "saved") {
+            tituloResultado.textContent = "¡La paraste!";
+            detalleResultado.textContent = "Tu estirada alcanzó el balón y lo rechazó fuera de la portería.";
+            estadoLienzo.textContent = "¡PARADA TUYA!";
+        }
+        else if (resultado === "miss") {
+            tituloResultado.textContent = "¡Falló la CPU!";
+            detalleResultado.textContent = "El lanzamiento rival salió fuera de la portería.";
+            estadoLienzo.textContent = "RIVAL FUERA";
         }
         else {
-            resultTitle.textContent = "Fuera";
-            resultDetail.textContent = "El disparo arriesgó demasiado y no encontró la portería.";
-            canvasStatus.textContent = "DISPARO FUERA";
+            tituloResultado.textContent = "Gol de la CPU";
+            detalleResultado.textContent = "El lanzamiento rival superó la estirada de tu portero.";
+            estadoLienzo.textContent = "GOL RIVAL";
         }
-        liveResult.textContent = `${resultTitle.textContent}. ${resultDetail.textContent}`;
-        element("nextShot").textContent = records.length === TOTAL_SHOTS ? "Ver resultado →" : "Siguiente penalti →";
-        showStep("result");
+        resultadoEnVivo.textContent = `${tituloResultado.textContent}. ${detalleResultado.textContent}`;
+        accionSiguiente = tandaTerminada() ? "finish" : lado === "player" ? "save" : "shoot";
+        elemento("nextShot").textContent = accionSiguiente === "finish"
+            ? "Ver resultado →"
+            : accionSiguiente === "save"
+                ? "Defender penalti →"
+                : "Siguiente ronda →";
+        mostrarPaso("result");
     }
-    function showSummary() {
-        const goals = records.filter((record) => record.result === "goal").length;
-        element("summaryScore").textContent = `${goals} / ${TOTAL_SHOTS}`;
-        const title = goals === 5 ? "Tanda perfecta" : goals === 4 ? "Especialista" : goals === 3 ? "Aprobado por poco" : "El portero ganó";
-        const text = goals === 5
-            ? "Cinco lanzamientos, cinco goles. No dejaste ninguna lectura clara."
-            : goals >= 3
-                ? "Buena tanda. Alternar dirección y altura hará todavía más difícil anticiparte."
-                : "Prueba con potencia firme y cambia tus patrones para engañar al portero.";
-        element("summaryTitle").textContent = title;
-        element("summaryText").textContent = text;
-        saveStats(goals);
-        showStep("summary");
+    function mostrarResumen() {
+        const marcadorJugador = goles(registros);
+        const marcadorRival = goles(registrosRival);
+        const ganado = marcadorJugador > marcadorRival;
+        elemento("summaryScore").textContent = `${marcadorJugador} - ${marcadorRival}`;
+        const titulo = ganado ? "¡Ganaste la tanda!" : "La CPU gana la tanda";
+        const texto = ganado
+            ? `Completaste ${registros.length} lanzamientos y detuviste ${registrosRival.filter((registro) => registro.resultado === "saved").length}.`
+            : "Alterna tus lanzamientos y espera un poco más antes de decidir la estirada del portero.";
+        elemento("summaryTitle").textContent = titulo;
+        elemento("summaryText").textContent = texto;
+        guardarEstadisticas(marcadorJugador, registrosRival.filter((registro) => registro.resultado === "saved").length, ganado);
+        mostrarPaso("summary");
     }
-    function saveStats(goals) {
+    function guardarEstadisticas(anotados, paradas, ganado) {
         try {
-            const key = "penalfut_stats_v1";
-            const current = JSON.parse(localStorage.getItem(key) || "null");
-            localStorage.setItem(key, JSON.stringify({
-                rounds: (current?.rounds ?? 0) + 1,
-                goals: (current?.goals ?? 0) + goals,
-                best: Math.max(current?.best ?? 0, goals),
+            const clave = "penalfut_stats_v1";
+            const actuales = JSON.parse(localStorage.getItem(clave) || "null");
+            localStorage.setItem(clave, JSON.stringify({
+                rounds: (actuales?.rounds ?? 0) + 1,
+                goals: (actuales?.goals ?? 0) + anotados,
+                saves: (actuales?.saves ?? 0) + paradas,
+                wins: (actuales?.wins ?? 0) + (ganado ? 1 : 0),
+                best: Math.max(actuales?.best ?? 0, anotados),
             }));
         }
         catch {
             // La tanda funciona aunque el almacenamiento esté bloqueado.
         }
     }
-    function goalPoint(point) {
+    function puntoPorteria(punto) {
         return {
-            x: GOAL.x + ((point.x + 1) / 2) * GOAL.width,
-            y: GOAL.y + point.y * GOAL.height,
+            x: PORTERIA.x + ((punto.x + 1) / 2) * PORTERIA.ancho,
+            y: PORTERIA.y + punto.y * PORTERIA.alto,
         };
     }
-    function drawScene() {
-        const ctx = context;
-        const width = canvas.width;
-        const height = canvas.height;
-        ctx.fillStyle = "#0b1730";
-        ctx.fillRect(0, 0, width, 105);
-        for (let row = 0; row < 5; row += 1) {
-            for (let column = 0; column < 44; column += 1) {
-                const colors = ["#7596d1", "#d9e3f4", "#335083", "#111f40"];
-                ctx.fillStyle = colors[(row * 5 + column * 3) % colors.length];
-                ctx.fillRect(column * 18 - (row % 2) * 8, 12 + row * 17, 8, 7);
-            }
-        }
-        ctx.fillStyle = "#b9c4cc";
-        ctx.fillRect(0, 95, width, 32);
-        ctx.fillStyle = "#71808b";
-        ctx.fillRect(0, 121, width, 8);
-        ctx.fillStyle = "#35a913";
-        ctx.fillRect(0, 129, width, height - 129);
-        const tileWidth = 90;
-        const tileHeight = 82;
-        for (let row = 0; row < 8; row += 1) {
-            for (let column = 0; column < 8; column += 1) {
-                ctx.fillStyle = (row + column) % 2 ? "#43b91b" : "#36a913";
-                ctx.fillRect(column * tileWidth, 129 + row * tileHeight, tileWidth, tileHeight);
-            }
-        }
-        ctx.strokeStyle = "#eef7e8";
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(0, 302);
-        ctx.lineTo(width, 302);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, 586);
-        ctx.lineTo(width, 586);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(width / 2, 720, 205, Math.PI * 1.12, Math.PI * 1.88);
-        ctx.stroke();
-        const goal = GOAL;
-        ctx.strokeStyle = "#dce8df40";
-        ctx.lineWidth = 2;
-        for (let x = goal.x; x <= goal.x + goal.width; x += 24) {
-            ctx.beginPath();
-            ctx.moveTo(x, goal.y);
-            ctx.lineTo(x, goal.y + goal.height);
-            ctx.stroke();
-        }
-        for (let y = goal.y; y <= goal.y + goal.height; y += 19) {
-            ctx.beginPath();
-            ctx.moveTo(goal.x, y);
-            ctx.lineTo(goal.x + goal.width, y);
-            ctx.stroke();
-        }
-        ctx.fillStyle = "#ffffff12";
-        ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
-        ctx.strokeStyle = "#f3f7f4";
-        ctx.lineWidth = 9;
-        ctx.lineJoin = "round";
-        ctx.strokeRect(goal.x, goal.y, goal.width, goal.height);
-        const keeper = goalPoint(keeperPosition);
-        const direction = Math.sign(keeperPosition.x);
-        ctx.save();
-        ctx.translate(keeper.x, keeper.y + 6);
-        ctx.rotate(direction * keeperDive * -0.3);
-        ctx.strokeStyle = "#13275b";
-        ctx.lineWidth = 13;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(0, 16);
-        ctx.lineTo(-24 - direction * 25 * keeperDive, 64);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, 16);
-        ctx.lineTo(24 - direction * 25 * keeperDive, 64);
-        ctx.stroke();
-        ctx.strokeStyle = "#ff9d1f";
-        ctx.lineWidth = 20;
-        ctx.beginPath();
-        ctx.moveTo(0, -16);
-        ctx.lineTo(0, 38);
-        ctx.stroke();
-        ctx.strokeStyle = "#ff9d1f";
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        ctx.moveTo(-4, -4);
-        ctx.lineTo(-50 - direction * 28 * keeperDive, 4 - keeperDive * 24);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(4, -4);
-        ctx.lineTo(50 - direction * 28 * keeperDive, 4 + keeperDive * 24);
-        ctx.stroke();
-        ctx.fillStyle = "#f2bb76";
-        ctx.beginPath();
-        ctx.arc(0, -35, 17, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        const run = Math.min(1, shotProgress * 2.1);
-        const playerX = 128 + run * 116;
-        const playerY = 548 - run * 17;
-        ctx.save();
-        ctx.translate(playerX, playerY);
-        ctx.fillStyle = "#f2c17d";
-        ctx.beginPath();
-        ctx.arc(0, -74, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#f2b51d";
-        ctx.beginPath();
-        ctx.arc(0, -80, 15, Math.PI, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#142d64";
-        ctx.lineWidth = 24;
-        ctx.beginPath();
-        ctx.moveTo(0, -52);
-        ctx.lineTo(0, 7);
-        ctx.stroke();
-        ctx.strokeStyle = "#e9edf4";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(-5, -51);
-        ctx.lineTo(-5, 7);
-        ctx.stroke();
-        ctx.strokeStyle = "#f2c17d";
-        ctx.lineWidth = 10;
-        ctx.beginPath();
-        ctx.moveTo(-9, -43);
-        ctx.lineTo(-24, 3);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(9, -43);
-        ctx.lineTo(24, -1);
-        ctx.stroke();
-        ctx.strokeStyle = "#f4f5ed";
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        ctx.moveTo(-7, 6);
-        ctx.lineTo(-13 - shotProgress * 8, 61);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(7, 6);
-        ctx.lineTo(17 + shotProgress * 25, 57 - shotProgress * 23);
-        ctx.stroke();
-        ctx.strokeStyle = "#d3342c";
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(-14 - shotProgress * 8, 61);
-        ctx.lineTo(-25 - shotProgress * 8, 63);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(18 + shotProgress * 25, 57 - shotProgress * 23);
-        ctx.lineTo(30 + shotProgress * 25, 59 - shotProgress * 23);
-        ctx.stroke();
-        ctx.restore();
-        const ball = ballPosition ? goalPoint(ballPosition) : { x: width / 2, y: 535 };
-        ctx.fillStyle = "#0005";
-        ctx.beginPath();
-        ctx.ellipse(ball.x + 5, ball.y + ballRadius * 0.8, ballRadius * 1.2, ballRadius * 0.38, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#f7faf6";
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#15231a";
-        for (let index = 0; index < 5; index += 1) {
-            const angle = (Math.PI * 2 * index) / 5 - Math.PI / 2;
-            ctx.beginPath();
-            ctx.arc(ball.x + Math.cos(angle) * ballRadius * 0.55, ball.y + Math.sin(angle) * ballRadius * 0.55, ballRadius * 0.13, 0, Math.PI * 2);
-            ctx.fill();
-        }
+    function poligono(contextoDibujo, puntos, color) {
+        contextoDibujo.fillStyle = color;
+        contextoDibujo.beginPath();
+        puntos.forEach((punto, indice) => {
+            if (indice === 0)
+                contextoDibujo.moveTo(punto.x, punto.y);
+            else
+                contextoDibujo.lineTo(punto.x, punto.y);
+        });
+        contextoDibujo.closePath();
+        contextoDibujo.fill();
     }
-    document.querySelectorAll("[data-difficulty]").forEach((button) => {
-        button.addEventListener("click", () => {
-            difficulty = button.dataset.difficulty;
-            document.querySelectorAll("[data-difficulty]").forEach((item) => {
-                const selected = item === button;
-                item.classList.toggle("selected", selected);
-                item.setAttribute("aria-checked", String(selected));
+    function dibujarPortero(contextoDibujo, posicion) {
+        const direccion = Math.sign(posicionPortero.x);
+        const alcance = direccion * estiradaPortero;
+        contextoDibujo.save();
+        contextoDibujo.translate(posicion.x, posicion.y + 8);
+        contextoDibujo.rotate(alcance * -0.34);
+        contextoDibujo.fillStyle = "#07100c55";
+        contextoDibujo.beginPath();
+        contextoDibujo.ellipse(0, 67, 48, 10, 0, 0, Math.PI * 2);
+        contextoDibujo.fill();
+        const pieIzquierdo = { x: -28 - alcance * 24, y: 66 };
+        const pieDerecho = { x: 28 - alcance * 24, y: 66 };
+        contextoDibujo.lineCap = "round";
+        contextoDibujo.strokeStyle = "#20396d";
+        contextoDibujo.lineWidth = 17;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(-12, 25);
+        contextoDibujo.lineTo(pieIzquierdo.x, pieIzquierdo.y - 5);
+        contextoDibujo.stroke();
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(12, 25);
+        contextoDibujo.lineTo(pieDerecho.x, pieDerecho.y - 5);
+        contextoDibujo.stroke();
+        contextoDibujo.strokeStyle = "#f5f7ef";
+        contextoDibujo.lineWidth = 10;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(pieIzquierdo.x, pieIzquierdo.y - 11);
+        contextoDibujo.lineTo(pieIzquierdo.x, pieIzquierdo.y);
+        contextoDibujo.stroke();
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(pieDerecho.x, pieDerecho.y - 11);
+        contextoDibujo.lineTo(pieDerecho.x, pieDerecho.y);
+        contextoDibujo.stroke();
+        contextoDibujo.strokeStyle = "#161b22";
+        contextoDibujo.lineWidth = 7;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(pieIzquierdo.x - 3, pieIzquierdo.y);
+        contextoDibujo.lineTo(pieIzquierdo.x - 13, pieIzquierdo.y + 2);
+        contextoDibujo.stroke();
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(pieDerecho.x + 3, pieDerecho.y);
+        contextoDibujo.lineTo(pieDerecho.x + 13, pieDerecho.y + 2);
+        contextoDibujo.stroke();
+        const camisetaPortero = contextoDibujo.createLinearGradient(-28, -24, 30, 34);
+        camisetaPortero.addColorStop(0, ladoActivo === "rival" ? "#59e2bd" : "#ffbd32");
+        camisetaPortero.addColorStop(0.55, ladoActivo === "rival" ? "#16a989" : "#ff8a16");
+        camisetaPortero.addColorStop(1, ladoActivo === "rival" ? "#08705c" : "#dc5513");
+        poligono(contextoDibujo, [
+            { x: -29, y: -24 }, { x: 29, y: -24 }, { x: 24, y: 31 },
+            { x: 12, y: 38 }, { x: -12, y: 38 }, { x: -24, y: 31 },
+        ], camisetaPortero);
+        contextoDibujo.fillStyle = "#fff4d8";
+        contextoDibujo.font = "900 20px Arial";
+        contextoDibujo.textAlign = "center";
+        contextoDibujo.fillText("1", 0, 16);
+        const manoIzquierda = { x: -61 + alcance * 36, y: -10 - estiradaPortero * 25 };
+        const manoDerecha = { x: 61 + alcance * 36, y: -10 + estiradaPortero * 25 };
+        contextoDibujo.strokeStyle = ladoActivo === "rival" ? "#18a989" : "#ff971a";
+        contextoDibujo.lineWidth = 16;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(-21, -14);
+        contextoDibujo.lineTo(-42, -5);
+        contextoDibujo.lineTo(manoIzquierda.x, manoIzquierda.y);
+        contextoDibujo.stroke();
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(21, -14);
+        contextoDibujo.lineTo(42, -5);
+        contextoDibujo.lineTo(manoDerecha.x, manoDerecha.y);
+        contextoDibujo.stroke();
+        [manoIzquierda, manoDerecha].forEach((mano) => {
+            contextoDibujo.fillStyle = "#dff4ff";
+            contextoDibujo.strokeStyle = "#2d5278";
+            contextoDibujo.lineWidth = 3;
+            contextoDibujo.beginPath();
+            contextoDibujo.ellipse(mano.x, mano.y, 12, 9, alcance * -0.25, 0, Math.PI * 2);
+            contextoDibujo.fill();
+            contextoDibujo.stroke();
+        });
+        contextoDibujo.fillStyle = "#d99a61";
+        contextoDibujo.fillRect(-7, -35, 14, 12);
+        const piel = contextoDibujo.createRadialGradient(-6, -49, 4, 0, -45, 20);
+        piel.addColorStop(0, "#ffd29a");
+        piel.addColorStop(1, "#cf874e");
+        contextoDibujo.fillStyle = piel;
+        contextoDibujo.beginPath();
+        contextoDibujo.ellipse(0, -48, 18, 21, 0, 0, Math.PI * 2);
+        contextoDibujo.fill();
+        contextoDibujo.fillStyle = "#3d2419";
+        contextoDibujo.beginPath();
+        contextoDibujo.arc(0, -53, 18, Math.PI, Math.PI * 2);
+        contextoDibujo.fill();
+        contextoDibujo.fillRect(-18, -55, 36, 7);
+        contextoDibujo.fillStyle = "#38251c";
+        contextoDibujo.beginPath();
+        contextoDibujo.arc(-6, -47, 1.8, 0, Math.PI * 2);
+        contextoDibujo.arc(6, -47, 1.8, 0, Math.PI * 2);
+        contextoDibujo.fill();
+        contextoDibujo.strokeStyle = "#8b4c35";
+        contextoDibujo.lineWidth = 1.5;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(-5, -38);
+        contextoDibujo.quadraticCurveTo(0, -35, 5, -38);
+        contextoDibujo.stroke();
+        contextoDibujo.restore();
+    }
+    function dibujarJugador(contextoDibujo) {
+        const carrera = Math.min(1, progresoDisparo * 2.1);
+        const x = 88 + carrera * 150;
+        const y = 548 - carrera * 17;
+        const patada = Math.sin(Math.min(1, progresoDisparo * 1.7) * Math.PI);
+        contextoDibujo.save();
+        contextoDibujo.translate(x, y);
+        contextoDibujo.fillStyle = "#07100c45";
+        contextoDibujo.beginPath();
+        contextoDibujo.ellipse(5, 67, 42, 10, 0, 0, Math.PI * 2);
+        contextoDibujo.fill();
+        poligono(contextoDibujo, [
+            { x: -22, y: -4 }, { x: 22, y: -4 }, { x: 19, y: 17 },
+            { x: 5, y: 20 }, { x: 0, y: 11 }, { x: -5, y: 20 }, { x: -19, y: 17 },
+        ], "#0c1f4d");
+        const pieApoyo = { x: -14 - progresoDisparo * 6, y: 66 };
+        const pieGolpeo = { x: 22 + patada * 42, y: 61 - patada * 38 };
+        contextoDibujo.strokeStyle = "#e8a866";
+        contextoDibujo.lineWidth = 15;
+        contextoDibujo.lineCap = "round";
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(-9, 13);
+        contextoDibujo.lineTo(pieApoyo.x, 38);
+        contextoDibujo.stroke();
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(9, 13);
+        contextoDibujo.lineTo(pieGolpeo.x - 5, pieGolpeo.y - 22);
+        contextoDibujo.stroke();
+        contextoDibujo.strokeStyle = "#f5f7ef";
+        contextoDibujo.lineWidth = 13;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(pieApoyo.x, 35);
+        contextoDibujo.lineTo(pieApoyo.x, 61);
+        contextoDibujo.stroke();
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(pieGolpeo.x - 5, pieGolpeo.y - 24);
+        contextoDibujo.lineTo(pieGolpeo.x, pieGolpeo.y - 3);
+        contextoDibujo.stroke();
+        contextoDibujo.strokeStyle = "#d62f32";
+        contextoDibujo.lineWidth = 8;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(pieApoyo.x, 63);
+        contextoDibujo.lineTo(pieApoyo.x - 15, 65);
+        contextoDibujo.stroke();
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(pieGolpeo.x, pieGolpeo.y);
+        contextoDibujo.lineTo(pieGolpeo.x + 15, pieGolpeo.y + 2);
+        contextoDibujo.stroke();
+        const camiseta = contextoDibujo.createLinearGradient(-30, -64, 28, 10);
+        camiseta.addColorStop(0, ladoActivo === "rival" ? "#ef594e" : "#254a91");
+        camiseta.addColorStop(0.5, ladoActivo === "rival" ? "#c72f38" : "#112f6b");
+        camiseta.addColorStop(1, ladoActivo === "rival" ? "#7d1425" : "#071b48");
+        poligono(contextoDibujo, [
+            { x: -25, y: -58 }, { x: -34, y: -45 }, { x: -23, y: -35 },
+            { x: -20, y: 4 }, { x: 20, y: 4 }, { x: 23, y: -35 },
+            { x: 34, y: -45 }, { x: 25, y: -58 },
+        ], camiseta);
+        contextoDibujo.fillStyle = "#edf3ff";
+        if (ladoActivo === "player")
+            contextoDibujo.fillRect(-4, -57, 8, 61);
+        contextoDibujo.font = "900 20px Arial";
+        contextoDibujo.textAlign = "center";
+        contextoDibujo.fillText(ladoActivo === "rival" ? "10" : "9", ladoActivo === "rival" ? 0 : 11, -25);
+        contextoDibujo.strokeStyle = "#e8a866";
+        contextoDibujo.lineWidth = 11;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(-27, -45);
+        contextoDibujo.lineTo(-39 - patada * 6, -2);
+        contextoDibujo.stroke();
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(27, -45);
+        contextoDibujo.lineTo(41 + patada * 8, -9);
+        contextoDibujo.stroke();
+        contextoDibujo.fillStyle = "#d38a52";
+        contextoDibujo.fillRect(-7, -71, 14, 12);
+        const piel = contextoDibujo.createRadialGradient(-6, -87, 4, 0, -84, 20);
+        piel.addColorStop(0, "#ffd197");
+        piel.addColorStop(1, "#d1874e");
+        contextoDibujo.fillStyle = piel;
+        contextoDibujo.beginPath();
+        contextoDibujo.ellipse(0, -86, 18, 21, 0, 0, Math.PI * 2);
+        contextoDibujo.fill();
+        contextoDibujo.fillStyle = "#3a241b";
+        contextoDibujo.beginPath();
+        contextoDibujo.arc(0, -92, 18, Math.PI, Math.PI * 2);
+        contextoDibujo.fill();
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(-18, -92);
+        contextoDibujo.lineTo(-13, -104);
+        contextoDibujo.lineTo(1, -99);
+        contextoDibujo.lineTo(12, -104);
+        contextoDibujo.lineTo(18, -91);
+        contextoDibujo.fill();
+        contextoDibujo.restore();
+    }
+    function dibujarBalon(contextoDibujo, posicion) {
+        const radio = radioBalon;
+        contextoDibujo.save();
+        contextoDibujo.translate(posicion.x, posicion.y);
+        contextoDibujo.rotate(progresoDisparo * 11);
+        contextoDibujo.beginPath();
+        contextoDibujo.arc(0, 0, radio, 0, Math.PI * 2);
+        contextoDibujo.clip();
+        const cuero = contextoDibujo.createRadialGradient(-radio * 0.38, -radio * 0.42, radio * 0.08, 0, 0, radio);
+        cuero.addColorStop(0, "#ffffff");
+        cuero.addColorStop(0.72, "#e7ece8");
+        cuero.addColorStop(1, "#aeb9b2");
+        contextoDibujo.fillStyle = cuero;
+        contextoDibujo.fillRect(-radio, -radio, radio * 2, radio * 2);
+        const radioPanel = radio * 0.31;
+        const dibujarPanel = (x, y, tamano) => {
+            contextoDibujo.fillStyle = "#15231c";
+            contextoDibujo.strokeStyle = "#07100c";
+            contextoDibujo.lineWidth = Math.max(0.7, radio * 0.05);
+            contextoDibujo.beginPath();
+            for (let ladoPoligono = 0; ladoPoligono < 5; ladoPoligono += 1) {
+                const angulo = -Math.PI / 2 + (ladoPoligono * Math.PI * 2) / 5;
+                const puntoX = x + Math.cos(angulo) * tamano;
+                const puntoY = y + Math.sin(angulo) * tamano;
+                if (ladoPoligono === 0)
+                    contextoDibujo.moveTo(puntoX, puntoY);
+                else
+                    contextoDibujo.lineTo(puntoX, puntoY);
+            }
+            contextoDibujo.closePath();
+            contextoDibujo.fill();
+            contextoDibujo.stroke();
+        };
+        dibujarPanel(0, 0, radioPanel);
+        for (let indice = 0; indice < 5; indice += 1) {
+            const angulo = -Math.PI / 2 + (indice * Math.PI * 2) / 5;
+            const x = Math.cos(angulo) * radio * 0.72;
+            const y = Math.sin(angulo) * radio * 0.72;
+            contextoDibujo.strokeStyle = "#7c8981";
+            contextoDibujo.lineWidth = Math.max(0.6, radio * 0.045);
+            contextoDibujo.beginPath();
+            contextoDibujo.moveTo(Math.cos(angulo) * radioPanel, Math.sin(angulo) * radioPanel);
+            contextoDibujo.lineTo(x, y);
+            contextoDibujo.stroke();
+            dibujarPanel(x, y, radio * 0.2);
+        }
+        contextoDibujo.restore();
+        contextoDibujo.strokeStyle = "#ffffff99";
+        contextoDibujo.lineWidth = Math.max(1, radio * 0.08);
+        contextoDibujo.beginPath();
+        contextoDibujo.arc(posicion.x, posicion.y, radio, Math.PI * 1.08, Math.PI * 1.55);
+        contextoDibujo.stroke();
+    }
+    function dibujarEscena() {
+        const contextoDibujo = contexto;
+        const ancho = lienzo.width;
+        const alto = lienzo.height;
+        const gradas = contextoDibujo.createLinearGradient(0, 0, 0, 132);
+        gradas.addColorStop(0, "#071126");
+        gradas.addColorStop(1, "#173565");
+        contextoDibujo.fillStyle = gradas;
+        contextoDibujo.fillRect(0, 0, ancho, 108);
+        for (let fila = 0; fila < 6; fila += 1) {
+            for (let columna = 0; columna < 46; columna += 1) {
+                const colores = ["#7fa7e9", "#eef5ff", "#4269a8", "#182b55", "#b7cbed"];
+                contextoDibujo.fillStyle = colores[(fila * 7 + columna * 3) % colores.length];
+                const espectadorX = columna * 17 - (fila % 2) * 8;
+                const espectadorY = 8 + fila * 16;
+                contextoDibujo.fillRect(espectadorX, espectadorY, 8, 7);
+                if ((columna + fila) % 4 === 0)
+                    contextoDibujo.fillRect(espectadorX + 2, espectadorY - 3, 4, 3);
+            }
+        }
+        const barrera = contextoDibujo.createLinearGradient(0, 96, 0, 136);
+        barrera.addColorStop(0, "#e8eef3");
+        barrera.addColorStop(0.48, "#aebcc7");
+        barrera.addColorStop(0.52, "#7d8d98");
+        barrera.addColorStop(1, "#42505a");
+        contextoDibujo.fillStyle = barrera;
+        contextoDibujo.fillRect(0, 96, ancho, 38);
+        contextoDibujo.fillStyle = "#071a35";
+        contextoDibujo.fillRect(0, 128, ancho, 7);
+        const campo = contextoDibujo.createLinearGradient(0, 135, 0, alto);
+        campo.addColorStop(0, "#35bd1a");
+        campo.addColorStop(1, "#168d0d");
+        contextoDibujo.fillStyle = campo;
+        contextoDibujo.fillRect(0, 135, ancho, alto - 135);
+        const anchoBaldosa = 90;
+        const altoBaldosa = 78;
+        for (let fila = 0; fila < 8; fila += 1) {
+            for (let columna = 0; columna < 8; columna += 1) {
+                contextoDibujo.fillStyle = (fila + columna) % 2 ? "#ffffff0b" : "#0019000b";
+                contextoDibujo.fillRect(columna * anchoBaldosa, 135 + fila * altoBaldosa, anchoBaldosa, altoBaldosa);
+            }
+        }
+        contextoDibujo.strokeStyle = "#f5fff1";
+        contextoDibujo.lineWidth = 5;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(0, 318);
+        contextoDibujo.lineTo(ancho, 318);
+        contextoDibujo.stroke();
+        contextoDibujo.strokeRect(58, 135, ancho - 116, 183);
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(0, 594);
+        contextoDibujo.lineTo(ancho, 594);
+        contextoDibujo.stroke();
+        contextoDibujo.beginPath();
+        contextoDibujo.arc(ancho / 2, 720, 205, Math.PI * 1.12, Math.PI * 1.88);
+        contextoDibujo.stroke();
+        contextoDibujo.fillStyle = "#f5fff1";
+        contextoDibujo.beginPath();
+        contextoDibujo.arc(ancho / 2, 499, 5, 0, Math.PI * 2);
+        contextoDibujo.fill();
+        const porteria = PORTERIA;
+        contextoDibujo.fillStyle = "#06152b45";
+        contextoDibujo.fillRect(porteria.x + 10, porteria.y + 13, porteria.ancho, porteria.alto + 8);
+        contextoDibujo.strokeStyle = "#e4eff06b";
+        contextoDibujo.lineWidth = 2;
+        for (let x = porteria.x; x <= porteria.x + porteria.ancho; x += 22) {
+            contextoDibujo.beginPath();
+            contextoDibujo.moveTo(x, porteria.y);
+            contextoDibujo.lineTo(x, porteria.y + porteria.alto);
+            contextoDibujo.stroke();
+        }
+        for (let y = porteria.y; y <= porteria.y + porteria.alto; y += 17) {
+            contextoDibujo.beginPath();
+            contextoDibujo.moveTo(porteria.x, y);
+            contextoDibujo.lineTo(porteria.x + porteria.ancho, y);
+            contextoDibujo.stroke();
+        }
+        contextoDibujo.fillStyle = "#eaf4ff16";
+        contextoDibujo.fillRect(porteria.x, porteria.y, porteria.ancho, porteria.alto);
+        contextoDibujo.strokeStyle = "#ffffff55";
+        contextoDibujo.lineWidth = 13;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(porteria.x + 8, porteria.y + porteria.alto + 9);
+        contextoDibujo.lineTo(porteria.x + porteria.ancho + 8, porteria.y + porteria.alto + 9);
+        contextoDibujo.stroke();
+        contextoDibujo.strokeStyle = "#f8fbff";
+        contextoDibujo.lineWidth = 8;
+        contextoDibujo.lineJoin = "round";
+        contextoDibujo.strokeRect(porteria.x, porteria.y, porteria.ancho, porteria.alto);
+        dibujarPortero(contextoDibujo, puntoPorteria(posicionPortero));
+        dibujarJugador(contextoDibujo);
+        const balon = posicionBalon ? puntoPorteria(posicionBalon) : { x: ancho / 2, y: 499 };
+        contextoDibujo.fillStyle = `rgba(0, 0, 0, ${0.32 * (1 - progresoDisparo)})`;
+        contextoDibujo.beginPath();
+        contextoDibujo.ellipse(balon.x + 5, balon.y + radioBalon * 0.9, radioBalon * 1.25, radioBalon * 0.38, 0, 0, Math.PI * 2);
+        contextoDibujo.fill();
+        dibujarBalon(contextoDibujo, balon);
+    }
+    document.querySelectorAll("[data-difficulty]").forEach((boton) => {
+        boton.addEventListener("click", () => {
+            dificultad = boton.dataset.difficulty;
+            document.querySelectorAll("[data-difficulty]").forEach((opcion) => {
+                const seleccionado = opcion === boton;
+                opcion.classList.toggle("selected", seleccionado);
+                opcion.setAttribute("aria-checked", String(seleccionado));
             });
         });
     });
-    element("startGame").addEventListener("click", startGame);
-    shootButton.addEventListener("click", lockCurrentChoice);
-    canvas.addEventListener("click", lockCurrentChoice);
-    canvas.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ")
+    elemento("startGame").addEventListener("click", iniciarJuego);
+    botonDisparo.addEventListener("click", fijarEleccionActual);
+    lienzo.addEventListener("click", () => {
+        if (pasoActual !== "defend")
+            fijarEleccionActual();
+    });
+    lienzo.addEventListener("pointerdown", (evento) => {
+        if (pasoActual !== "defend" || animando)
             return;
-        event.preventDefault();
-        lockCurrentChoice();
+        moviendoGuantes = true;
+        lienzo.setPointerCapture(evento.pointerId);
+        actualizarObjetivoPortero(evento.clientX, evento.clientY);
     });
-    element("nextShot").addEventListener("click", () => {
-        if (records.length >= TOTAL_SHOTS)
-            showSummary();
-        else {
-            shotNumber.textContent = String(records.length + 1);
-            resetChoice();
+    lienzo.addEventListener("pointermove", (evento) => {
+        if (!moviendoGuantes || pasoActual !== "defend")
+            return;
+        actualizarObjetivoPortero(evento.clientX, evento.clientY);
+    });
+    lienzo.addEventListener("pointerup", (evento) => {
+        if (!moviendoGuantes)
+            return;
+        moviendoGuantes = false;
+        lienzo.releasePointerCapture(evento.pointerId);
+    });
+    lienzo.addEventListener("pointercancel", () => {
+        moviendoGuantes = false;
+    });
+    lienzo.addEventListener("keydown", (evento) => {
+        if (pasoActual === "defend" && evento.key.startsWith("Arrow")) {
+            evento.preventDefault();
+            const movimiento = 0.08;
+            aplicarObjetivoPortero({
+                x: puntoPorteroSeleccionado.x + (evento.key === "ArrowLeft" ? -movimiento : evento.key === "ArrowRight" ? movimiento : 0),
+                y: puntoPorteroSeleccionado.y + (evento.key === "ArrowUp" ? -movimiento : evento.key === "ArrowDown" ? movimiento : 0),
+            });
+            return;
         }
+        if (pasoActual === "defend")
+            return;
+        if (evento.key !== "Enter" && evento.key !== " ")
+            return;
+        evento.preventDefault();
+        fijarEleccionActual();
     });
-    element("restartGame").addEventListener("click", startGame);
-    updatePower();
-    renderHistory();
-    drawScene();
-    requestAnimationFrame(animateTimingIndicators);
+    elemento("nextShot").addEventListener("click", () => {
+        if (accionSiguiente === "finish")
+            return mostrarResumen();
+        if (accionSiguiente === "save")
+            ladoActivo = "rival";
+        else {
+            ladoActivo = "player";
+            rondaTanda += 1;
+        }
+        reiniciarEleccion();
+    });
+    elemento("restartGame").addEventListener("click", iniciarJuego);
+    actualizarPotencia();
+    renderizarHistorial();
+    dibujarEscena();
+    requestAnimationFrame(animarIndicadoresTiempo);
 })();
