@@ -16,7 +16,7 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=Manrope:wght@400;600;700;800&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=7" />
     <link rel="stylesheet" href="../site.css?v=5" />
     <link rel="stylesheet" href="../game-theme.css?v=3" />
     <script src="../portal-theme.js?v=7"></script>
@@ -61,8 +61,15 @@
         </div>
 
         <form id="setupForm" class="setup-card">
+          <fieldset class="game-mode">
+            <legend>Modo de juego</legend>
+            <div>
+              <button class="active" type="button" data-game-mode="local">Multijugador local</button>
+              <button type="button" data-game-mode="ai">1 jugador contra IA</button>
+            </div>
+          </fieldset>
           <fieldset class="player-count">
-            <legend>Número de jugadores</legend>
+            <legend>Participantes totales</legend>
             <div>
               <button class="active" type="button" data-player-count="2">2</button>
               <button type="button" data-player-count="3">3</button>
@@ -198,10 +205,10 @@
         <div>
           <h3>01. Preparación de la partida</h3>
           <p>
-            Pueden participar entre 2 y 4 jugadores.
-            Cada participante debe elegir un nombre
-            y un color diferente. Todos comienzan
-            con cuatro fichas en casa.
+            Pueden participar entre 2 y 4 jugadores en
+            multijugador local, o un jugador puede competir
+            contra una, dos o tres IA. Cada participante usa
+            un color diferente y comienza con cuatro fichas en casa.
           </p>
         </div>
       </article>
@@ -228,6 +235,8 @@
             la tirada y puedes mover una ficha.
             Si respondes incorrectamente, pierdes
             el turno sin realizar ningún movimiento.
+            En modo contra IA, el modal muestra su elección
+            y resultado, pero no permite interacción humana.
           </p>
         </div>
       </article>
@@ -435,7 +444,7 @@
   </div>
 </dialog>
 
-    <script src="logic/ParchisFUT.js?v=6"></script>
+    <script src="logic/ParchisFUT.js?v=8"></script>
     <script src="logic/rules.js?v=2"></script>
 
   </body>

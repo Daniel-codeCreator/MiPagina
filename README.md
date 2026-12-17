@@ -8,8 +8,9 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 
 | Experiencia | Descripcion |
 | --- | --- |
+| ¿Quién soy? Futbolero | Cinco retos aleatorios de un banco de veinte identidades; motor en Rust y WebAssembly. |
 | PenalFUT | Tanda arcade contra la CPU o en línea 1v1 para lanzar, atajar y disputar muerte súbita. |
-| ParchísFUT | Parchís para dos a cuatro jugadores con preguntas de fútbol antes de cada tirada. |
+| ParchísFUT | Parchís para una a cuatro personas, con multijugador local o rivales controlados por IA. |
 | Ataca Futbolero | Conquista territorial de clubes para dos jugadores con preguntas históricas. |
 | Champions League | Resultados, tabla, estadisticas, predicciones y cuadro eliminatorio 2026/27. |
 | Quiniela Mundial | Pronosticos, marcadores, rondas y desempates. |
@@ -37,6 +38,7 @@ MiPagina/
 |-- portal-theme.ts            Fuente TypeScript del selector de tema
 |-- portal-theme.js            JavaScript compilado usado por el navegador
 |-- PenalFUT/                  Tanda de penaltis con cámara arcade
+|-- QuienSoyFutbolero/         Juego de identidades en Rust y WebAssembly
 |-- AtacaFutbolero/            Conquista de clubes para dos jugadores
 |-- ParchisFUT/                Parchís futbolero para dos a cuatro jugadores
 |-- ChampionsLeague/           Simulador de Champions y sincronizacion ESPN
@@ -52,6 +54,10 @@ MiPagina/
 ```
 
 Cada carpeta contiene su propio `index.html`, estilos, datos y logica. Los juegos se pueden mantener de forma independiente y comparten solamente los recursos globales del portal.
+
+### ¿Quién soy? Futbolero
+
+Minijuego individual que selecciona cinco preguntas de un banco de veinte jugadores, clubes, selecciones, entrenadores y estadios. Cada identidad ofrece cuatro pistas con valor decreciente y tres intentos. Las preguntas, respuestas, normalización, puntuación y progreso se ejecutan en Rust compilado a WebAssembly; `adaptador.js` se limita a conectar el motor con el DOM. Más información en [`QuienSoyFutbolero/README.md`](QuienSoyFutbolero/README.md).
 
 ### PenalFUT
 
@@ -71,7 +77,7 @@ Las reglas completas y la guia para ampliar el juego estan en [`AtacaFutbolero/R
 
 ### ParchísFUT
 
-Juego local para dos, tres o cuatro participantes. Cada jugador elige un nombre y un color exclusivo, controla cuatro fichas, lanza el dado y debe responder correctamente una pregunta de opcion multiple para utilizar la tirada. Cualquier resultado permite sacar una ficha después de acertar; la partida también incluye casillas seguras, capturas, llegada exacta y movimiento animado.
+Juego para una a cuatro personas. Permite multijugador local con dos, tres o cuatro participantes, o un modo individual contra una, dos o tres IA. Cada jugador controla cuatro fichas, lanza el dado y debe responder correctamente una pregunta de opcion multiple para utilizar la tirada. La IA consume las mismas preguntas y usa los mismos movimientos, capturas y animaciones que una persona.
 
 Las preguntas se administran en `ParchisFUT/data/questions.json`. Las reglas completas estan en [`ParchisFUT/README.md`](ParchisFUT/README.md).
 
@@ -143,7 +149,7 @@ Abre la direccion local que muestre el comando.
 
 ## Desarrollo
 
-Node.js es necesario para recompilar el selector de tema y PenalFUT, ambos escritos en TypeScript, y para preparar el paquete de despliegue de Netlify.
+Node.js es necesario para recompilar el selector de tema y PenalFUT, ambos escritos en TypeScript, y para preparar el paquete de despliegue de Netlify. Rust solo es necesario si se modifica el motor de ¿Quién soy? Futbolero; el `.wasm` compilado está versionado para que GitHub Pages y Netlify puedan servirlo directamente.
 
 Instala exactamente las dependencias registradas:
 

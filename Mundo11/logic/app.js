@@ -1,4 +1,5 @@
 import { JUGADORES, SOLUCIONES, normalizarNombre } from "./players.js";
+import { evaluarIntento, limitaLetrasRepetidas } from "./evaluar.js";
 
 const MAX_INTENTOS = 6;
 const FILAS_TECLADO = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
@@ -88,21 +89,6 @@ function agitarFila(texto) {
   mostrarMensaje(texto);
 }
 
-function evaluarIntento(intento) {
-  const resultado = Array(intento.length).fill("absent");
-  const restantes = {};
-  [...state.objetivo].forEach((letra, indice) => {
-    if (intento[indice] === letra) resultado[indice] = "exact";
-    else restantes[letra] = (restantes[letra] || 0) + 1;
-  });
-  [...intento].forEach((letra, indice) => {
-    if (resultado[indice] === "exact" || !restantes[letra]) return;
-    resultado[indice] = "present";
-    restantes[letra]--;
-  });
-  return resultado;
-}
-
 function actualizarTeclado(intento, resultado) {
   [...intento].forEach((letra, indice) => {
     const estado = resultado[indice];
@@ -162,7 +148,11 @@ async function enviarIntento() {
   state.animando = true;
   mostrarMensaje("");
   const intento = state.entrada;
-  const resultado = evaluarIntento(intento);
+  const resultado = evaluarIntento(intento, state.objetivo);
+  const hayRepeticionesLimitadas = limitaLetrasRepetidas(
+    intento,
+    state.objetivo,
+  );
   const casillas = document.querySelectorAll(
     `[data-row="${state.fila}"] .tile`,
   );
@@ -173,6 +163,10 @@ async function enviarIntento() {
     if (gameId !== state.gameId) return;
   }
   actualizarTeclado(intento, resultado);
+  if (hayRepeticionesLimitadas)
+    mostrarMensaje(
+      "Las letras repetidas solo se colorean tantas veces como aparecen en el apellido.",
+    );
   const gano = intento === state.objetivo;
   state.fila++;
   state.entrada = "";

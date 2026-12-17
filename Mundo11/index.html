@@ -9,7 +9,7 @@
       content="Adivina el apellido del futbolista en seis intentos con un tablero estilo Wordle."
     />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=4" />
     <link rel="stylesheet" href="../site.css?v=6" />
     <link rel="stylesheet" href="../game-theme.css?v=1" />
     <script src="../portal-theme.js?v=2"></script>
@@ -66,6 +66,7 @@
           <i class="sample exact">A</i> posición correcta
           <i class="sample present">R</i> está en otra posición
           <i class="sample absent">X</i> no aparece
+          <span class="duplicate-rule">Una letra solo se colorea tantas veces como aparece en el apellido.</span>
         </p>
 
         <div id="board" class="board" aria-label="Tablero de intentos"></div>
@@ -91,6 +92,6 @@
       </div>
     </section>
 
-    <script type="module" src="logic/app.js?v=3"></script>
+    <script type="module" src="logic/app.js?v=4"></script>
   </body>
 </html>

@@ -12,6 +12,8 @@ async function iniciarParchisFUT() {
   const DICE_PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
   const DICE_ROTATION = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
   const ROLL_MS = 1300;
+  const AI_DELAY_MS = 850;
+  const AI_ACCURACY = 0.78;
   const COLOR_ORDER = ["red", "yellow", "blue", "green"];
   const COLORS = {
     red: { label: "Rojo", hex: "#ef3d55", dark: "#8f1729", start: 40 },
@@ -27,6 +29,7 @@ async function iniciarParchisFUT() {
   const winnerModal = document.getElementById("winnerModal");
 
   let playerCount = 2;
+  let gameMode = "local";
   let draftPlayers = COLOR_ORDER.map((color, index) => ({
     name: "",
     color,
@@ -36,6 +39,9 @@ async function iniciarParchisFUT() {
   let movingPiece = false;
   let rolling = false;
   let diceSpins = 0;
+  let aiTimer = null;
+  let aiToken = 0;
+  let moveToken = 0;
 
   function renderDice(value) {
     const dice = document.getElementById("dice");
@@ -63,6 +69,7 @@ async function iniciarParchisFUT() {
       if (saved.players.length < 2 || saved.players.length > 4) return null;
       saved.players = saved.players.map((player) => ({
         ...player,
+        isAI: player.isAI === true,
         pieces:
           Array.isArray(player.pieces) && player.pieces.length === PIECES_PER_PLAYER
             ? player.pieces
@@ -75,9 +82,30 @@ async function iniciarParchisFUT() {
         ? saved.recentQuestions.slice(-2)
         : [];
       saved.log = Array.isArray(saved.log) ? saved.log : [];
-      saved.phase = ["answer", "choose", "blocked"].includes(saved.phase) && saved.roll ? saved.phase : "roll";
-      if (saved.phase === "roll") saved.roll = null;
       if (saved.winner === undefined) saved.winner = null;
+      const hasWinner = Number.isInteger(saved.winner) && saved.players[saved.winner];
+      if (!hasWinner) saved.winner = null;
+      saved.phase = hasWinner
+        ? "finished"
+        : ["answer", "choose", "blocked"].includes(saved.phase) && saved.roll
+          ? saved.phase
+          : "roll";
+      if (saved.phase === "roll" || saved.phase === "finished") saved.roll = null;
+      if (
+        !Number.isInteger(saved.pendingQuestion) ||
+        saved.pendingQuestion < 0 ||
+        saved.pendingQuestion >= questions.length
+      ) saved.pendingQuestion = null;
+      const validAIAnswer =
+        saved.phase === "answer" &&
+        saved.players[saved.turn]?.isAI &&
+        Number.isInteger(saved.pendingQuestion) &&
+        saved.aiAnswer &&
+        Number.isInteger(saved.aiAnswer.selectedIndex) &&
+        saved.aiAnswer.selectedIndex >= 0 &&
+        saved.aiAnswer.selectedIndex < 4 &&
+        typeof saved.aiAnswer.revealed === "boolean";
+      if (!validAIAnswer) saved.aiAnswer = null;
       return saved;
     } catch {
       localStorage.removeItem(STORAGE_KEY);
@@ -89,6 +117,36 @@ async function iniciarParchisFUT() {
 
   function saveGame() {
     if (game) localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+  }
+
+  function isAITurn() {
+    return Boolean(game && game.winner === null && game.players[game.turn]?.isAI);
+  }
+
+  function cancelAI() {
+    if (aiTimer !== null) window.clearTimeout(aiTimer);
+    aiTimer = null;
+    aiToken += 1;
+  }
+
+  function scheduleAI(callback, delay = AI_DELAY_MS) {
+    cancelAI();
+    if (!isAITurn()) return;
+    const match = game;
+    const turn = game.turn;
+    const phase = game.phase;
+    const token = aiToken;
+    aiTimer = window.setTimeout(() => {
+      aiTimer = null;
+      if (
+        token !== aiToken ||
+        game !== match ||
+        game.turn !== turn ||
+        game.phase !== phase ||
+        !isAITurn()
+      ) return;
+      callback();
+    }, delay);
   }
 
   function escapeHtml(value) {
@@ -218,7 +276,7 @@ async function iniciarParchisFUT() {
   }
 
   function validPieceIndexes() {
-    if (!game || game.phase !== "choose" || !game.roll) return [];
+    if (!game || game.phase !== "choose" || !game.roll || isAITurn()) return [];
     const player = game.players[game.turn];
     return player.pieces
       .map((_, index) => index)
@@ -233,8 +291,14 @@ async function iniciarParchisFUT() {
     document.getElementById("playerSetup").innerHTML = draftPlayers
       .slice(0, playerCount)
       .map(
-        (player, index) =>
-          `<article class="setup-player" style="--player-color:${COLORS[player.color].hex}"><span class="setup-index">${String(index + 1).padStart(2, "0")}</span><label>Nombre del jugador<input data-player-name="${index}" maxlength="18" autocomplete="off" placeholder="${player.placeholder}" value="${escapeHtml(player.name)}" required></label><div class="color-picker" aria-label="Color para ${player.placeholder}">${COLOR_ORDER.map((color) => `<button class="color-choice ${player.color === color ? "selected" : ""}" style="--choice:${COLORS[color].hex}" data-player-color="${index}" data-color="${color}" type="button" title="${COLORS[color].label}" ${usedColors.has(color) && player.color !== color ? "disabled" : ""}><span></span></button>`).join("")}</div></article>`,
+        (player, index) => {
+          const isAI = gameMode === "ai" && index > 0;
+          const name = isAI ? `IA ${index}` : player.name;
+          const colorControl = isAI
+            ? `<span class="player-type" title="Color ${COLORS[player.color].label}">IA · ${COLORS[player.color].label}</span>`
+            : `<div class="color-picker" aria-label="Color para ${player.placeholder}">${COLOR_ORDER.map((color) => `<button class="color-choice ${player.color === color ? "selected" : ""}" style="--choice:${COLORS[color].hex}" data-player-color="${index}" data-color="${color}" type="button" title="${COLORS[color].label}" ${usedColors.has(color) && player.color !== color ? "disabled" : ""}><span></span></button>`).join("")}</div>`;
+          return `<article class="setup-player ${isAI ? "ai-player" : ""}" style="--player-color:${COLORS[player.color].hex}"><span class="setup-index">${String(index + 1).padStart(2, "0")}</span><label>${isAI ? "Participante automático" : "Nombre del jugador"}<input ${isAI ? "disabled" : `data-player-name="${index}"`} maxlength="18" autocomplete="off" placeholder="${player.placeholder}" value="${escapeHtml(name)}" ${isAI ? "" : "required"}></label>${colorControl}</article>`;
+        },
       )
       .join("");
   }
@@ -242,7 +306,7 @@ async function iniciarParchisFUT() {
   function playerSummary(player, index) {
     const finished = player.pieces.filter((piece) => piece === FINISH_PROGRESS).length;
     const active = game.turn === index && game.winner === null;
-    return `<article class="player-summary ${active ? "active" : ""}" style="--player-color:${COLORS[player.color].hex}"><span>${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><div><strong>${escapeHtml(player.name)}</strong><small>${finished}/4 en el estadio</small></div></article>`;
+    return `<article class="player-summary ${active ? "active" : ""}" style="--player-color:${COLORS[player.color].hex}"><span>${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><div><strong>${escapeHtml(player.name)}</strong><small>${player.isAI ? "IA · " : ""}${finished}/4 en el estadio</small></div></article>`;
   }
 
   function staticBoardMarkup() {
@@ -296,7 +360,7 @@ async function iniciarParchisFUT() {
     document.getElementById("boardPieces").innerHTML = descriptors
       .map(({ player, playerIndex, pieceIndex, position, overlap }) => {
         const offset = position.key.startsWith("track-") ? offsets[overlap % offsets.length] : offsets[0];
-        const selectable = playerIndex === game.turn && valid.has(pieceIndex);
+        const selectable = !isAITurn() && playerIndex === game.turn && valid.has(pieceIndex);
         const color = COLORS[player.color];
         return `<g class="board-piece ${selectable ? "selectable" : ""}" data-player="${playerIndex}" data-piece="${pieceIndex}" transform="translate(${position.x + offset.x} ${position.y + offset.y})" role="button" tabindex="${selectable ? "0" : "-1"}" aria-label="Ficha ${pieceIndex + 1} de ${escapeHtml(player.name)}"><circle class="piece-halo" r="25"></circle><circle class="piece-body" r="18" fill="${color.hex}" stroke="${color.dark}" filter="url(#pieceShadow)"></circle><path class="piece-ball" d="M0 -9 L8 -3 L5 7 L-5 7 L-8 -3 Z"></path><text y="5">${pieceIndex + 1}</text></g>`;
       })
@@ -312,9 +376,10 @@ async function iniciarParchisFUT() {
 
   function renderControls() {
     const player = game.players[game.turn];
+    const aiActive = isAITurn();
     const color = COLORS[player.color];
     const finished = player.pieces.filter((piece) => piece === FINISH_PROGRESS).length;
-    document.getElementById("activePlayer").innerHTML = `<span class="active-avatar" style="--player-color:${color.hex}">${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><div><small>TURNO ACTUAL · ${color.label.toUpperCase()}</small><strong>${escapeHtml(player.name)}</strong><p>${finished} de 4 fichas en el estadio</p></div>`;
+    document.getElementById("activePlayer").innerHTML = `<span class="active-avatar" style="--player-color:${color.hex}">${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><div><small>TURNO ACTUAL · ${color.label.toUpperCase()}${player.isAI ? " · IA" : ""}</small><strong>${escapeHtml(player.name)}</strong><p>${finished} de 4 fichas en el estadio</p></div>`;
     document.getElementById("turnTitle").textContent = `Turno de ${player.name}`;
     document.getElementById("turnOrder").innerHTML = game.players
       .map(playerSummary)
@@ -324,7 +389,18 @@ async function iniciarParchisFUT() {
     const questionButton = document.getElementById("questionButton");
     const message = document.getElementById("phaseMessage");
     questionButton.hidden = false;
-    if (game.phase === "roll") {
+    if (aiActive) {
+      const aiMessages = {
+        roll: `${player.name} está lanzando`,
+        answer: `${player.name} está respondiendo`,
+        choose: `${player.name} está eligiendo ficha`,
+        blocked: `${player.name} no tiene movimientos y está terminando su turno`,
+      };
+      message.textContent = aiMessages[game.phase] || "Partida terminada.";
+      questionButton.textContent = "Turno automático";
+      questionButton.disabled = true;
+      questionButton.hidden = game.phase === "choose";
+    } else if (game.phase === "roll") {
       message.textContent = "Lanza el dado. Después deberás acertar para poder avanzar.";
       questionButton.textContent = "Lanzar el dado";
       questionButton.disabled = false;
@@ -367,6 +443,8 @@ async function iniciarParchisFUT() {
 
   function renderGame() {
     if (!game) return;
+    gameScreen.classList.toggle("ai-turn", isAITurn());
+    gameScreen.setAttribute("aria-busy", String(isAITurn()));
     document.getElementById("board").innerHTML = staticBoardMarkup();
     renderPieces();
     renderControls();
@@ -378,6 +456,7 @@ async function iniciarParchisFUT() {
     gameScreen.hidden = false;
     renderGame();
     if (game.winner !== null) showWinner();
+    else resumeAITurn();
   }
 
   function addLog(player, message) {
@@ -386,10 +465,15 @@ async function iniciarParchisFUT() {
   }
 
   function startGame() {
+    cancelAI();
+    moveToken += 1;
+    movingPiece = false;
+    rolling = false;
     const players = draftPlayers.slice(0, playerCount).map((player, index) => ({
       id: index,
-      name: player.name.trim(),
+      name: gameMode === "ai" && index > 0 ? `IA ${index}` : player.name.trim(),
       color: player.color,
+      isAI: gameMode === "ai" && index > 0,
       pieces: freshPieces(),
     }));
     game = {
@@ -399,6 +483,8 @@ async function iniciarParchisFUT() {
       roll: null,
       usedQuestions: [],
       recentQuestions: [],
+      pendingQuestion: null,
+      aiAnswer: null,
       log: [],
       winner: null,
     };
@@ -425,33 +511,198 @@ async function iniciarParchisFUT() {
     return { ...questions[index], index };
   }
 
-  function openQuestion() {
-    if (game.phase !== "answer") return;
-    currentQuestion = pickQuestion();
+  function aiMoveScore(playerIndex, pieceIndex) {
+    const player = game.players[playerIndex];
+    const previous = player.pieces[pieceIndex];
+    const progress = previous === -1 ? 0 : previous + game.roll;
+    // Los saltos de magnitud conservan la prioridad; el alcance rival desempata a la baja.
+    let score = progress;
+    if (progress === FINISH_PROGRESS) score += 1000000;
+
+    if (progress <= 51) {
+      const target = globalTrackIndex(player, progress);
+      if (!SAFE_CELLS.has(target)) {
+        const captures = game.players.reduce((total, opponent, opponentIndex) => {
+          if (opponentIndex === playerIndex) return total;
+          return total + opponent.pieces.filter(
+            (opponentProgress) =>
+              opponentProgress >= 0 &&
+              opponentProgress <= 51 &&
+              globalTrackIndex(opponent, opponentProgress) === target,
+          ).length;
+        }, 0);
+        if (captures) score += 100000 + captures;
+
+        const threatened = game.players.some((opponent, opponentIndex) =>
+          opponentIndex !== playerIndex && opponent.pieces.some((opponentProgress) => {
+            if (opponentProgress < 0 || opponentProgress > 50) return false;
+            const targetProgress = (target - COLORS[opponent.color].start + TRACK.length) % TRACK.length;
+            const distance = targetProgress - opponentProgress;
+            return distance >= 1 && distance <= 6;
+          }),
+        );
+        if (threatened) score -= 25;
+      } else {
+        score += 100;
+      }
+    }
+
+    if (previous <= 51 && previous >= 0 && progress >= 52) score += 10000;
+    if (previous === -1) score += 1000;
+    return score;
+  }
+
+  function chooseAIPiece() {
+    const legal = game.players[game.turn].pieces
+      .map((_, index) => index)
+      .filter((index) => canMovePiece(game.players[game.turn], index, game.roll));
+    if (!legal.length) return null;
+    const scored = legal.map((index) => ({ index, score: aiMoveScore(game.turn, index) }));
+    const bestScore = Math.max(...scored.map(({ score }) => score));
+    const best = scored.filter(({ score }) => score === bestScore);
+    return best[Math.floor(Math.random() * best.length)].index;
+  }
+
+  function getPendingQuestion() {
+    currentQuestion = Number.isInteger(game.pendingQuestion)
+      ? { ...questions[game.pendingQuestion], index: game.pendingQuestion }
+      : pickQuestion();
+    game.pendingQuestion = currentQuestion.index;
+    return currentQuestion;
+  }
+
+  function renderQuestionModal({ automated = false, selectedIndex = null } = {}) {
     const player = game.players[game.turn];
+    const thinking = automated && selectedIndex === null;
     document.getElementById("questionCategory").textContent = currentQuestion.category;
     document.getElementById("questionPlayer").textContent = player.name;
     document.getElementById("questionPlayer").style.color = COLORS[player.color].hex;
-    document.getElementById("questionRule").textContent =
-      `SACASTE ${game.roll} · ACIERTA PARA AVANZAR`;
+    document.getElementById("questionRule").textContent = thinking
+      ? `${player.name.toUpperCase()} ESTÁ PENSANDO...`
+      : `SACASTE ${game.roll} · ACIERTA PARA AVANZAR`;
     document.getElementById("questionTitle").textContent = currentQuestion.question;
     document.getElementById("questionOptions").innerHTML = currentQuestion.options
       .map(
         (option, index) =>
-          `<label><input type="radio" name="answer" value="${index}" ${index === 0 ? "required" : ""}><span><b>${String.fromCharCode(65 + index)}</b>${escapeHtml(option)}</span></label>`,
+          `<label><input type="radio" name="answer" value="${index}" ${index === 0 && !automated ? "required" : ""} ${selectedIndex === index ? "checked" : ""} ${automated ? "disabled" : ""}><span><b>${String.fromCharCode(65 + index)}</b>${escapeHtml(option)}</span></label>`,
       )
       .join("");
-    document.getElementById("confirmAnswer").hidden = false;
+    document.getElementById("confirmAnswer").hidden = automated;
     document.getElementById("questionForm").hidden = false;
     document.getElementById("questionFeedback").hidden = true;
+    questionModal.classList.toggle("ai-question", automated);
+    questionModal.classList.toggle("ai-thinking", thinking);
     questionModal.hidden = false;
+  }
+
+  function beginAIAnswer() {
+    if (!isAITurn() || game.phase !== "answer") return;
+    getPendingQuestion();
+    const correct = Math.random() < AI_ACCURACY;
+    const incorrect = currentQuestion.options
+      .map((_, index) => index)
+      .filter((index) => index !== currentQuestion.answer);
+    game.aiAnswer = {
+      selectedIndex: correct
+        ? currentQuestion.answer
+        : incorrect[Math.floor(Math.random() * incorrect.length)],
+      revealed: false,
+    };
+    saveGame();
+    renderQuestionModal({ automated: true });
+    scheduleAI(revealAIAnswer, 1050);
+  }
+
+  function revealAIAnswer() {
+    if (!isAITurn() || game.phase !== "answer" || !game.aiAnswer) return;
+    getPendingQuestion();
+    game.aiAnswer.revealed = true;
+    saveGame();
+    renderQuestionModal({
+      automated: true,
+      selectedIndex: game.aiAnswer.selectedIndex,
+    });
+    showQuestionResult(
+      game.aiAnswer.selectedIndex === currentQuestion.answer,
+      game.aiAnswer.selectedIndex,
+      true,
+    );
+    scheduleAI(finishAIAnswer, 2100);
+  }
+
+  function finishAIAnswer() {
+    if (!isAITurn() || game.phase !== "answer" || !game.aiAnswer) return;
+    getPendingQuestion();
+    const player = game.players[game.turn];
+    const correct = game.aiAnswer.selectedIndex === currentQuestion.answer;
+    game.aiAnswer = null;
+    if (correct) {
+      addLog(player, "Acertó la pregunta y conservó la tirada.");
+      unlockMovement(true);
+    } else {
+      addLog(player, "Falló la pregunta y perdió el turno.");
+      game.pendingQuestion = null;
+      questionModal.hidden = true;
+      questionModal.classList.remove("ai-question", "ai-thinking");
+      currentQuestion = null;
+      saveGame();
+      advanceTurn(true);
+    }
+  }
+
+  function resumeAITurn() {
+    if (!isAITurn()) {
+      cancelAI();
+      return;
+    }
+    if (game.phase === "roll") scheduleAI(() => rollAndAsk(true), 650);
+    else if (game.phase === "answer") {
+      if (!game.aiAnswer) scheduleAI(beginAIAnswer, 350);
+      else {
+        getPendingQuestion();
+        if (game.aiAnswer.revealed) {
+          renderQuestionModal({
+            automated: true,
+            selectedIndex: game.aiAnswer.selectedIndex,
+          });
+          showQuestionResult(
+            game.aiAnswer.selectedIndex === currentQuestion.answer,
+            game.aiAnswer.selectedIndex,
+            true,
+          );
+          scheduleAI(finishAIAnswer, 2100);
+        } else {
+          renderQuestionModal({ automated: true });
+          scheduleAI(revealAIAnswer, 1050);
+        }
+      }
+    } else if (game.phase === "choose") {
+      scheduleAI(() => {
+        const pieceIndex = chooseAIPiece();
+        if (pieceIndex === null) {
+          game.phase = "blocked";
+          saveGame();
+          renderGame();
+          resumeAITurn();
+          return;
+        }
+        movePiece(pieceIndex, true);
+      });
+    } else if (game.phase === "blocked") scheduleAI(() => advanceTurn(true), 700);
+  }
+
+  function openQuestion() {
+    if (game.phase !== "answer" || isAITurn()) return;
+    getPendingQuestion();
+    saveGame();
+    renderQuestionModal();
     window.setTimeout(
       () => document.querySelector('input[name="answer"]')?.focus(),
       50,
     );
   }
 
-  function showQuestionResult(correct, selectedIndex) {
+  function showQuestionResult(correct, selectedIndex, automated = false) {
     document.querySelectorAll(".question-options label").forEach((label, index) => {
       label.classList.toggle("correct", index === currentQuestion.answer);
       label.classList.toggle(
@@ -465,16 +716,27 @@ async function iniciarParchisFUT() {
     document.getElementById("questionForm").querySelector("button").hidden = true;
     const feedback = document.getElementById("questionFeedback");
     feedback.className = `question-feedback ${correct ? "success" : "failure"}`;
-    feedback.innerHTML = correct
-      ? `<strong>¡Respuesta correcta!</strong><p>Conservas tu tirada de <b>${game.roll}</b>. ${escapeHtml(currentQuestion.explanation || "Elige la ficha que quieres mover.")}</p><button type="button" data-question-action="move">Elegir una ficha</button>`
-      : `<strong>Respuesta incorrecta</strong><p>La respuesta era <b>${escapeHtml(currentQuestion.options[currentQuestion.answer])}</b>. ${escapeHtml(currentQuestion.explanation || "")}</p><button type="button" data-question-action="pass">Ceder el turno</button>`;
+    if (automated) {
+      const player = game.players[game.turn];
+      const letter = String.fromCharCode(65 + selectedIndex);
+      const respuestaCorrecta = currentQuestion.options[currentQuestion.answer];
+      const desenlace = correct
+        ? "Respuesta correcta."
+        : `Respuesta incorrecta. La correcta era ${escapeHtml(respuestaCorrecta)}.`;
+      feedback.innerHTML = `<strong>${escapeHtml(player.name)} eligió ${letter}: ${escapeHtml(currentQuestion.options[selectedIndex])}</strong><p><b>${desenlace}</b> ${escapeHtml(currentQuestion.explanation || "")}</p>`;
+    } else {
+      feedback.innerHTML = correct
+        ? `<strong>¡Respuesta correcta!</strong><p>Conservas tu tirada de <b>${game.roll}</b>. ${escapeHtml(currentQuestion.explanation || "Elige la ficha que quieres mover.")}</p><button type="button" data-question-action="move">Elegir una ficha</button>`
+        : `<strong>Respuesta incorrecta</strong><p>La respuesta era <b>${escapeHtml(currentQuestion.options[currentQuestion.answer])}</b>. ${escapeHtml(currentQuestion.explanation || "")}</p><button type="button" data-question-action="pass">Ceder el turno</button>`;
+    }
     feedback.hidden = false;
   }
 
-  async function rollAndAsk() {
-    if (game.phase !== "roll" || rolling) return;
+  async function rollAndAsk(automated = false) {
+    if (game.phase !== "roll" || rolling || isAITurn() !== automated) return;
     rolling = true;
     const match = game;
+    const turn = game.turn;
     const player = game.players[game.turn];
     game.roll = Math.floor(Math.random() * 6) + 1;
     // Si ninguna ficha puede usar la tirada, no tiene sentido preguntar
@@ -493,32 +755,43 @@ async function iniciarParchisFUT() {
     document.getElementById("phaseMessage").textContent = "El dado está en el aire…";
     // Pausa extra para que se vea el número antes de la pregunta
     await new Promise((resolve) => window.setTimeout(resolve, ROLL_MS + 600));
+    if (game !== match || game.turn !== turn) return;
     dice.classList.remove("rolling");
     rolling = false;
-    if (game !== match) return; // se reinició la partida
     renderGame();
-    if (game.phase === "answer") openQuestion();
+    if (automated) resumeAITurn();
+    else if (game.phase === "answer") openQuestion();
   }
 
-  function unlockMovement() {
+  function unlockMovement(automated = false) {
+    if (!game || game.phase !== "answer" || isAITurn() !== automated) return;
     const player = game.players[game.turn];
     const valid = player.pieces.some((_, index) =>
       canMovePiece(player, index, game.roll),
     );
     game.phase = "choose";
     if (!valid) game.phase = "blocked";
+    game.pendingQuestion = null;
+    game.aiAnswer = null;
     questionModal.hidden = true;
+    questionModal.classList.remove("ai-question", "ai-thinking");
     currentQuestion = null;
     saveGame();
     renderGame();
+    if (automated) resumeAITurn();
   }
 
-  function advanceTurn() {
+  function advanceTurn(automated = false) {
+    if (!game || isAITurn() !== automated) return;
+    cancelAI();
     game.turn = (game.turn + 1) % game.players.length;
     game.phase = "roll";
     game.roll = null;
+    game.pendingQuestion = null;
+    game.aiAnswer = null;
     saveGame();
     renderGame();
+    resumeAITurn();
   }
 
   function captureOpponents(playerIndex, movedProgress) {
@@ -543,32 +816,58 @@ async function iniciarParchisFUT() {
     return captured;
   }
 
-  async function animatePiece(player, pieceIndex, previous, progress) {
+  async function animatePiece(player, playerIndex, pieceIndex, previous, progress, isCurrent) {
     const element = document.querySelector(
-      `.board-piece[data-player="${game.turn}"][data-piece="${pieceIndex}"]`,
+      `.board-piece[data-player="${playerIndex}"][data-piece="${pieceIndex}"]`,
     );
-    if (!element) return;
+    if (!element) return false;
     element.classList.add("moving");
     const steps = previous === -1
       ? [0]
       : Array.from({ length: progress - previous }, (_, index) => previous + index + 1);
     for (const step of steps) {
+      if (!isCurrent()) return false;
       const position = piecePositionAtProgress(player, pieceIndex, step);
       element.setAttribute("transform", `translate(${position.x} ${position.y})`);
       await new Promise((resolve) => window.setTimeout(resolve, 145));
+      if (!isCurrent()) return false;
     }
+    return true;
   }
 
-  async function movePiece(pieceIndex) {
-    if (game.phase !== "choose" || movingPiece) return;
+  async function movePiece(pieceIndex, automated = false) {
+    if (game.phase !== "choose" || movingPiece || isAITurn() !== automated) return;
     const player = game.players[game.turn];
     if (!canMovePiece(player, pieceIndex, game.roll)) return;
+    if (automated) cancelAI();
     movingPiece = true;
+    const action = ++moveToken;
+    const match = game;
+    const turn = game.turn;
+    const roll = game.roll;
     const previous = player.pieces[pieceIndex];
     const progress = previous === -1 ? 0 : previous + game.roll;
-    await animatePiece(player, pieceIndex, previous, progress);
+    const isCurrent = () =>
+      action === moveToken &&
+      game === match &&
+      game.turn === turn &&
+      game.phase === "choose" &&
+      game.roll === roll &&
+      game.players[turn] === player;
+    const animated = await animatePiece(
+      player,
+      turn,
+      pieceIndex,
+      previous,
+      progress,
+      isCurrent,
+    );
+    if (!animated || !isCurrent()) {
+      if (action === moveToken) movingPiece = false;
+      return;
+    }
     player.pieces[pieceIndex] = progress;
-    const captures = captureOpponents(game.turn, progress);
+    const captures = captureOpponents(turn, progress);
     let message =
       previous === -1
         ? `Sacó la ficha ${pieceIndex + 1} de casa.`
@@ -580,17 +879,18 @@ async function iniciarParchisFUT() {
     addLog(player, message);
 
     if (player.pieces.every((piece) => piece === FINISH_PROGRESS)) {
-      game.winner = game.turn;
+      game.winner = turn;
       game.phase = "finished";
       game.roll = null;
       saveGame();
       renderGame();
       showWinner();
       movingPiece = false;
+      cancelAI();
       return;
     }
     movingPiece = false;
-    advanceTurn();
+    advanceTurn(automated);
   }
 
   function showWinner() {
@@ -601,16 +901,30 @@ async function iniciarParchisFUT() {
   }
 
   function resetGame() {
+    cancelAI();
+    moveToken += 1;
     localStorage.removeItem(STORAGE_KEY);
     game = null;
     currentQuestion = null;
     movingPiece = false;
+    rolling = false;
     questionModal.hidden = true;
+    questionModal.classList.remove("ai-question", "ai-thinking");
     winnerModal.hidden = true;
     gameScreen.hidden = true;
     setupScreen.hidden = false;
     renderPlayerSetup();
   }
+
+  document.querySelector(".game-mode").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-game-mode]");
+    if (!button) return;
+    gameMode = button.dataset.gameMode;
+    document.querySelectorAll("[data-game-mode]").forEach((item) => {
+      item.classList.toggle("active", item === button);
+    });
+    renderPlayerSetup();
+  });
 
   document.querySelector(".player-count").addEventListener("click", (event) => {
     const button = event.target.closest("[data-player-count]");
@@ -636,7 +950,9 @@ async function iniciarParchisFUT() {
 
   document.getElementById("setupForm").addEventListener("submit", (event) => {
     event.preventDefault();
-    const names = draftPlayers.slice(0, playerCount).map((player) => player.name.trim());
+    const names = draftPlayers
+      .slice(0, gameMode === "ai" ? 1 : playerCount)
+      .map((player) => player.name.trim());
     const duplicateName = names.find(
       (name, index) => names.indexOf(name) !== index,
     );
@@ -657,6 +973,7 @@ async function iniciarParchisFUT() {
   });
 
   document.getElementById("questionButton").addEventListener("click", () => {
+    if (!game || isAITurn() || movingPiece || rolling) return;
     if (game.phase === "blocked") advanceTurn();
     else if (game.phase === "answer") openQuestion();
     else rollAndAsk();
@@ -664,6 +981,7 @@ async function iniciarParchisFUT() {
 
   document.getElementById("questionForm").addEventListener("submit", (event) => {
     event.preventDefault();
+    if (!game || isAITurn() || game.phase !== "answer" || !currentQuestion) return;
     const selected = document.querySelector('input[name="answer"]:checked');
     if (!selected) return;
     const selectedIndex = Number(selected.value);
@@ -677,22 +995,26 @@ async function iniciarParchisFUT() {
   });
 
   document.getElementById("questionFeedback").addEventListener("click", (event) => {
+    if (!game || isAITurn() || game.phase !== "answer") return;
     const button = event.target.closest("[data-question-action]");
     if (!button) return;
     if (button.dataset.questionAction === "move") unlockMovement();
     else {
       questionModal.hidden = true;
       currentQuestion = null;
+      game.pendingQuestion = null;
       advanceTurn();
     }
   });
 
   document.getElementById("board").addEventListener("click", (event) => {
+    if (!game || isAITurn()) return;
     const piece = event.target.closest(".board-piece.selectable");
     if (piece) movePiece(Number(piece.dataset.piece));
   });
 
   document.getElementById("board").addEventListener("keydown", (event) => {
+    if (!game || isAITurn()) return;
     if (event.key !== "Enter" && event.key !== " ") return;
     const piece = event.target.closest(".board-piece.selectable");
     if (!piece) return;
@@ -701,6 +1023,7 @@ async function iniciarParchisFUT() {
   });
 
   document.getElementById("pieceChoices").addEventListener("click", (event) => {
+    if (!game || isAITurn()) return;
     const button = event.target.closest("[data-piece-choice]");
     if (button && !button.disabled) movePiece(Number(button.dataset.pieceChoice));
   });

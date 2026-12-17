@@ -193,12 +193,14 @@ button {
   box-shadow: 0 30px 80px #0007;
 }
 
+.game-mode,
 .player-count {
   padding: 0 0 19px;
   border: 0;
   border-bottom: 1px solid var(--pf-line);
 }
 
+.game-mode legend,
 .player-count legend {
   margin-bottom: 10px;
   color: var(--pf-muted);
@@ -208,12 +210,16 @@ button {
   text-transform: uppercase;
 }
 
+.game-mode > div,
 .player-count > div {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: 7px;
 }
 
+.game-mode > div { grid-template-columns: 1fr 1fr; }
+.player-count > div { grid-template-columns: repeat(3, 1fr); }
+
+.game-mode button,
 .player-count button {
   padding: 10px;
   color: var(--pf-muted);
@@ -223,6 +229,7 @@ button {
   font-weight: 900;
 }
 
+.game-mode button.active,
 .player-count button.active {
   color: var(--pf-bg);
   border-color: var(--pf-lime);
@@ -278,6 +285,25 @@ button {
 
 .setup-player input:focus {
   border-color: var(--player-color);
+}
+
+.setup-player.ai-player input {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.player-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 6px 8px;
+  color: var(--player-color);
+  border: 1px solid color-mix(in srgb, var(--player-color) 65%, var(--pf-line));
+  border-radius: 999px;
+  font-size: 0.52rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
 }
 
 .color-picker {
@@ -823,6 +849,16 @@ button {
 .piece-choice.valid { border-color: var(--pf-lime); box-shadow: 0 0 0 2px #caff4514; opacity: 1; }
 .piece-choice.valid:hover { background: #12331f; }
 
+.game-screen.ai-turn .control-panel {
+  box-shadow: 0 0 0 2px #43d8f133, 0 24px 60px #0004;
+}
+
+.game-screen.ai-turn .piece-choice,
+.game-screen.ai-turn .dice-zone > button {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .rules-card {
   margin: 0 16px 16px;
   padding: 15px;
@@ -1004,6 +1040,36 @@ button {
   background: #3a1720;
 }
 
+.modal.ai-question .question-options label {
+  cursor: default;
+}
+
+.modal.ai-question .question-options input:disabled + span {
+  opacity: 0.82;
+}
+
+.modal.ai-question .question-options input:checked + span,
+.modal.ai-question .question-options label.correct > span,
+.modal.ai-question .question-options label.wrong > span {
+  opacity: 1;
+}
+
+.modal.ai-thinking .question-card {
+  border-color: #43d8f188;
+}
+
+.modal.ai-thinking .question-options label > span {
+  animation: ai-thinking 1.05s ease-in-out infinite alternate;
+}
+
+.modal.ai-thinking .question-options label:nth-child(2) > span { animation-delay: 0.12s; }
+.modal.ai-thinking .question-options label:nth-child(3) > span { animation-delay: 0.24s; }
+.modal.ai-thinking .question-options label:nth-child(4) > span { animation-delay: 0.36s; }
+
+@keyframes ai-thinking {
+  to { border-color: #43d8f166; background: #0d281c; }
+}
+
 #questionForm > button {
   width: 100%;
   justify-content: center;
@@ -1101,8 +1167,8 @@ html[data-portal-theme="light"] :is(.setup-card, .match-bar, .board-panel, .cont
 }
 
 html[data-portal-theme="light"] .setup-player input { color: var(--pf-text); }
-html[data-portal-theme="light"] .player-count button { background: #f1f7ee; }
-html[data-portal-theme="light"] .player-count button.active { background: var(--pf-lime); }
+html[data-portal-theme="light"] :is(.game-mode, .player-count) button { background: #f1f7ee; }
+html[data-portal-theme="light"] :is(.game-mode, .player-count) button.active { background: var(--pf-lime); }
 html[data-portal-theme="light"] .board { background: #dfeee0; }
 html[data-portal-theme="light"] .board-base { fill: #cadbca; }
 html[data-portal-theme="light"] .cross-base { fill: #ffffff; }
@@ -1171,6 +1237,7 @@ html[data-portal-theme="light"] .question-options label > span { color: var(--pf
   .header-die span { font-size: 2rem; }
   .header-die b { display: none; }
   .setup-card { padding: 18px; }
+  .game-mode > div { grid-template-columns: 1fr; }
   .setup-player { grid-template-columns: 28px 1fr; }
   .color-picker { grid-column: 2; }
   .quick-rules { grid-template-columns: 1fr; }

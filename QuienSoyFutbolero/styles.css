@@ -1,0 +1,91 @@
+:root {
+  --qs-bg: #080d19;
+  --qs-panel: #10192a;
+  --qs-panel-2: #15233b;
+  --qs-line: #2b3b58;
+  --qs-text: #f6f8ff;
+  --qs-muted: #91a0b9;
+  --qs-gold: #ffce45;
+  --qs-blue: #5f8dff;
+  --qs-green: #baff45;
+  --qs-red: #ff675e;
+}
+
+* { box-sizing: border-box; }
+body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--qs-text); background: radial-gradient(circle at 75% 5%, #173d6b 0, transparent 34%), linear-gradient(#ffffff07 1px, transparent 1px), linear-gradient(90deg, #ffffff07 1px, transparent 1px), var(--qs-bg); background-size: auto, 58px 58px, 58px 58px, auto; font-family: Manrope, sans-serif; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.identity-shell { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 76px 0 48px; }
+.identity-header { margin-bottom: 22px; }
+.identity-header > p, .section-code { color: var(--qs-gold); font-size: .68rem; font-weight: 900; letter-spacing: .14em; }
+.identity-header > p i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--qs-gold); box-shadow: 0 0 13px var(--qs-gold); }
+.identity-header h1 { margin: 8px 0 0; font: 900 clamp(4.6rem, 11vw, 8.8rem)/.72 "Barlow Condensed", sans-serif; letter-spacing: -.055em; }
+.identity-header h1 span { color: transparent; -webkit-text-stroke: 2px var(--qs-blue); }
+.header-line { display: flex; margin-top: 18px; align-items: center; gap: 14px; }
+.header-line b { color: var(--qs-gold); font: 900 1.15rem "Barlow Condensed", sans-serif; letter-spacing: .12em; }
+.header-line small { color: var(--qs-muted); font-size: .58rem; font-weight: 800; letter-spacing: .1em; }
+.loading { padding: 24px; border: 1px solid var(--qs-line); border-radius: 14px; background: var(--qs-panel); color: var(--qs-muted); }
+.start-panel, .finish-panel { display: grid; padding: clamp(24px, 5vw, 52px); border: 1px solid var(--qs-line); border-radius: 24px; background: linear-gradient(135deg, #14233af5, #0b1221f5); box-shadow: 0 24px 70px #0007; }
+.start-panel { grid-template-columns: 1.25fr .9fr; gap: 28px 50px; }
+.start-panel h2, .finish-panel h2 { margin: 10px 0; font: 900 clamp(2.2rem, 5vw, 4rem)/.9 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.start-panel p, .finish-panel h2 { color: var(--qs-muted); line-height: 1.6; }
+.start-panel ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.start-panel li { display: flex; padding: 13px 15px; align-items: center; gap: 14px; border: 1px solid var(--qs-line); border-radius: 10px; background: #0a1220; }
+.start-panel li b { min-width: 64px; color: var(--qs-gold); font: 900 1.6rem "Barlow Condensed", sans-serif; }
+.start-panel li span { color: var(--qs-muted); font-size: .78rem; }
+.primary-action, .secondary-action { min-height: 48px; padding: 12px 18px; border-radius: 10px; font-weight: 900; text-transform: uppercase; }
+.primary-action { color: #111b05; border: 0; background: var(--qs-green); }
+.primary-action span { margin-left: 10px; }
+.secondary-action { color: var(--qs-text); border: 1px solid var(--qs-line); background: #0a1220; }
+.start-panel > .primary-action { grid-column: 2; justify-self: end; min-width: 220px; }
+.match-bar { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; border: 1px solid var(--qs-line); border-radius: 14px; background: #0b1424e8; }
+.match-bar > div { display: grid; min-height: 72px; padding: 10px 16px; place-content: center; border-right: 1px solid var(--qs-line); text-align: center; }
+.match-bar > div:last-child { border: 0; }
+.match-bar small { color: var(--qs-muted); font-size: .52rem; font-weight: 900; letter-spacing: .13em; }
+.match-bar strong { color: var(--qs-gold); font: 900 1.55rem "Barlow Condensed", sans-serif; }
+.clue-stage { display: grid; grid-template-columns: minmax(240px, .72fr) 1.35fr; gap: 16px; margin-top: 16px; }
+.mystery-card, .clue-copy { min-width: 0; border: 1px solid var(--qs-line); border-radius: 20px; background: linear-gradient(160deg, var(--qs-panel-2), #0b1322); }
+.mystery-card { position: relative; display: grid; min-height: 460px; padding: 22px; place-items: center; overflow: hidden; }
+.mystery-card::before { position: absolute; width: 360px; height: 360px; content: ""; border: 1px solid #ffffff18; border-radius: 50%; box-shadow: 0 0 0 45px #ffffff05, 0 0 0 90px #ffffff04; }
+.mystery-card > span { position: absolute; top: 20px; left: 20px; color: var(--qs-gold); font-size: .62rem; font-weight: 900; letter-spacing: .15em; }
+.mystery-card > strong { position: absolute; right: 18px; bottom: 10px; color: #ffffff0b; font: 900 8rem "Barlow Condensed", sans-serif; }
+.silhouette { position: relative; width: 170px; height: 245px; filter: drop-shadow(0 18px 18px #0008); }
+.silhouette::before { position: absolute; top: 5px; left: 50%; width: 73px; height: 79px; content: ""; translate: -50%; border-radius: 48% 48% 44% 44%; background: #050811; }
+.silhouette i { position: absolute; top: 74px; left: 50%; width: 145px; height: 162px; translate: -50%; border-radius: 45px 45px 22px 22px; background: #050811; clip-path: polygon(20% 0, 80% 0, 100% 22%, 82% 35%, 77% 100%, 23% 100%, 18% 35%, 0 22%); }
+.silhouette b { position: absolute; z-index: 1; top: 105px; left: 50%; translate: -50%; color: var(--qs-blue); font: 900 5rem "Barlow Condensed", sans-serif; }
+.clue-copy { display: flex; min-height: 460px; padding: clamp(24px, 4vw, 46px); flex-direction: column; }
+.clue-copy blockquote { margin: 24px 0 34px; font: 800 clamp(1.8rem, 4vw, 3.5rem)/1.05 "Barlow Condensed", sans-serif; }
+.clue-copy form { margin-top: auto; }
+.clue-copy label { display: block; margin-bottom: 7px; color: var(--qs-muted); font-size: .65rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.clue-copy form > div { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.clue-copy input { width: 100%; min-height: 50px; padding: 11px 14px; color: var(--qs-text); border: 1px solid var(--qs-line); border-radius: 10px; outline: none; background: #080e19; }
+.clue-copy input:focus { border-color: var(--qs-blue); box-shadow: 0 0 0 3px #5f8dff20; }
+.actions { display: flex; margin-top: 10px; gap: 8px; justify-content: space-between; }
+.feedback { min-height: 24px; margin: 13px 0 0; color: var(--qs-muted); font-size: .8rem; font-weight: 700; }
+.feedback.correct { color: var(--qs-green); }
+.feedback.wrong { color: var(--qs-red); }
+.feedback.hint { color: var(--qs-gold); }
+.finish-panel { place-items: center; text-align: center; }
+.finish-panel > p { margin: 10px 0 0; color: var(--qs-muted); font-size: .65rem; font-weight: 900; letter-spacing: .14em; }
+.finish-panel > strong { color: var(--qs-gold); font: 900 clamp(5rem, 13vw, 10rem)/.9 "Barlow Condensed", sans-serif; }
+.finish-panel .primary-action { margin-top: 12px; }
+html[data-portal-theme="light"] { --qs-bg: #edf2fb; --qs-panel: #fff; --qs-panel-2: #e6edf9; --qs-line: #b7c5da; --qs-text: #111b2d; --qs-muted: #56667e; --qs-gold: #9b6500; --qs-blue: #245ccc; --qs-green: #77aa12; }
+html[data-portal-theme="light"] .start-panel, html[data-portal-theme="light"] .finish-panel { background: linear-gradient(135deg, #fff, #e9f0fb); }
+html[data-portal-theme="light"] :is(.start-panel li, .secondary-action, .clue-copy input) { background: #f7f9fd; }
+@media (max-width: 720px) {
+  .identity-shell { width: min(100% - 20px, 1080px); padding-top: 68px; }
+  .identity-header h1 { font-size: 4.7rem; }
+  .header-line { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .start-panel, .clue-stage { grid-template-columns: 1fr; }
+  .start-panel > .primary-action { grid-column: 1; justify-self: stretch; }
+  .match-bar { grid-template-columns: repeat(2, 1fr); }
+  .match-bar > div:nth-child(2) { border-right: 0; }
+  .match-bar > div:nth-child(-n+2) { border-bottom: 1px solid var(--qs-line); }
+  .mystery-card { min-height: 280px; }
+  .silhouette { scale: .75; }
+  .clue-copy { min-height: 420px; }
+  .clue-copy form > div { grid-template-columns: 1fr; }
+  .actions { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }

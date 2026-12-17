@@ -15,6 +15,7 @@ const staticEntries = [
   "ParchisFUT",
   "PenalFUT",
   "Quiniela",
+  "QuienSoyFutbolero",
   "TatQuiz",
   "favicon.svg",
   "game-theme.css",
