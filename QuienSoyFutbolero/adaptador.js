@@ -29,9 +29,9 @@ function renderizar() {
     mostrar(elementos.finishScreen, true);
     const puntos = wasm.puntos_totales();
     elementos.finalScore.textContent = puntos.toLocaleString("es");
-    elementos.finalMessage.textContent = puntos >= 4000
+    elementos.finalMessage.textContent = puntos >= 8000
       ? "Nivel leyenda: reconoces el fútbol con muy pocas pistas."
-      : puntos >= 2500
+      : puntos >= 5000
         ? "Gran partido. Con una pista menos alcanzarás la categoría de leyenda."
         : "Buen inicio. Vuelve a jugar para descubrir las respuestas con menos pistas.";
     return;
@@ -89,9 +89,13 @@ elementos.answerForm.addEventListener("submit", (evento) => {
   }
   const bytes = codificador.encode(respuesta).slice(0, 128);
   new Uint8Array(memoria.buffer, wasm.respuesta_buffer(), bytes.length).set(bytes);
+  const pistaAnterior = wasm.numero_pista();
   const estado = wasm.comprobar_respuesta(bytes.length);
   if (estado === 0) {
-    elementos.feedback.textContent = `No es correcto. Te quedan ${wasm.intentos_restantes()} intentos.`;
+    const nuevaPista = wasm.numero_pista() > pistaAnterior
+      ? " Se desbloqueó la siguiente pista."
+      : "";
+    elementos.feedback.textContent = `No es correcto.${nuevaPista} Te quedan ${wasm.intentos_restantes()} intentos.`;
     elementos.feedback.className = "feedback wrong";
     elementos.answer.select();
   }
@@ -107,7 +111,7 @@ elementos.nextQuestion.addEventListener("click", () => {
 });
 
 try {
-  const respuesta = await fetch("pkg/quien_soy_futbolero.wasm");
+  const respuesta = await fetch("pkg/quien_soy_futbolero.wasm?v=3");
   if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
   const resultado = await WebAssembly.instantiate(await respuesta.arrayBuffer());
   wasm = resultado.instance.exports;

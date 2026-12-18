@@ -1,14 +1,15 @@
 # ¿Quién soy? Futbolero
 
-Minijuego con un banco de veinte identidades de fútbol. El motor está escrito en Rust y se ejecuta en el navegador mediante WebAssembly.
+Minijuego con un banco de cuarenta identidades de fútbol. El motor está escrito en Rust y se ejecuta en el navegador mediante WebAssembly.
 
 ## Reglas
 
-1. Cada partida selecciona cinco preguntas en orden aleatorio de un banco de veinte identidades.
+1. Cada partida selecciona diez preguntas sin repetir y en orden aleatorio de un banco de cuarenta identidades.
 2. Hay cuatro pistas por identidad. La primera vale 1,000 puntos; las siguientes valen 750, 500 y 300.
-3. El jugador dispone de tres intentos por pregunta.
+3. El jugador dispone de tres intentos por pregunta. Cada respuesta incorrecta que no termine la ronda revela automáticamente la pista siguiente y reduce los puntos disponibles.
 4. Las respuestas ignoran mayúsculas, espacios adicionales y tildes.
-5. Las categorías son jugador, club, selección, entrenador y estadio, con cuatro identidades de cada tipo.
+5. Las categorías son jugador, club, selección, entrenador y estadio, con ocho identidades de cada tipo.
+6. Una partida suele durar entre 8 y 12 minutos.
 
 ## Ejecutar en Windows con CMD
 

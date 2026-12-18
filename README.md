@@ -8,7 +8,7 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 
 | Experiencia | Descripcion |
 | --- | --- |
-| ¿Quién soy? Futbolero | Cinco retos aleatorios de un banco de veinte identidades; motor en Rust y WebAssembly. |
+| ¿Quién soy? Futbolero | Diez retos aleatorios de un banco de cuarenta identidades; motor en Rust y WebAssembly. |
 | PenalFUT | Tanda arcade contra la CPU o en línea 1v1 para lanzar, atajar y disputar muerte súbita. |
 | ParchísFUT | Parchís para una a cuatro personas, con multijugador local o rivales controlados por IA. |
 | Ataca Futbolero | Conquista territorial de clubes para dos jugadores con preguntas históricas. |
@@ -57,7 +57,7 @@ Cada carpeta contiene su propio `index.html`, estilos, datos y logica. Los juego
 
 ### ¿Quién soy? Futbolero
 
-Minijuego individual que selecciona cinco preguntas de un banco de veinte jugadores, clubes, selecciones, entrenadores y estadios. Cada identidad ofrece cuatro pistas con valor decreciente y tres intentos. Las preguntas, respuestas, normalización, puntuación y progreso se ejecutan en Rust compilado a WebAssembly; `adaptador.js` se limita a conectar el motor con el DOM. Más información en [`QuienSoyFutbolero/README.md`](QuienSoyFutbolero/README.md).
+Minijuego individual de 8 a 12 minutos que selecciona diez preguntas sin repetir de un banco de cuarenta jugadores, clubes, selecciones, entrenadores y estadios. Cada identidad ofrece cuatro pistas con valor decreciente y tres intentos; cada error revela la pista siguiente. Las preguntas, respuestas, normalización, puntuación y progreso se ejecutan en Rust compilado a WebAssembly; `adaptador.js` se limita a conectar el motor con el DOM. Más información en [`QuienSoyFutbolero/README.md`](QuienSoyFutbolero/README.md).
 
 ### PenalFUT
 

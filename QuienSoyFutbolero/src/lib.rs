@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
-const TOTAL_RONDAS: usize = 5;
-const TOTAL_PREGUNTAS: usize = 20;
+const TOTAL_RONDAS: usize = 10;
+const TOTAL_PREGUNTAS: usize = 40;
 const MAX_RESPUESTA: usize = 128;
 const VALORES_PISTA: [u32; 4] = [1000, 750, 500, 300];
 
@@ -254,6 +254,246 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         ],
         aliases: &["estadio azteca", "azteca", "el azteca"],
     },
+    Pregunta {
+        categoria: "JUGADOR",
+        respuesta: "Pele",
+        insignia: "10",
+        pistas: [
+            "Debute como profesional con apenas 15 anos.",
+            "Desarrolle casi toda mi carrera de clubes en Santos.",
+            "Soy el unico futbolista que gano tres Copas del Mundo.",
+            "Me apodaron O Rei y fui la gran figura de Brasil en 1958.",
+        ],
+        aliases: &["pele", "edson arantes do nascimento", "o rei"],
+    },
+    Pregunta {
+        categoria: "JUGADOR",
+        respuesta: "Johan Cruyff",
+        insignia: "14",
+        pistas: [
+            "Fui una figura central del futbol total en la decada de 1970.",
+            "Gane tres veces el Balon de Oro.",
+            "Brille como jugador y entrenador en Ajax y Barcelona.",
+            "El giro que lleva mi apellido es una de mis jugadas mas famosas.",
+        ],
+        aliases: &["johan cruyff", "cruyff", "johan crijff", "hendrik johannes cruyff"],
+    },
+    Pregunta {
+        categoria: "JUGADOR",
+        respuesta: "Zinedine Zidane",
+        insignia: "Z10",
+        pistas: [
+            "Naci en Marsella y jugue como mediocampista ofensivo.",
+            "Pase por Cannes, Bordeaux, Juventus y Real Madrid.",
+            "Marque dos goles de cabeza en la final del Mundial de 1998.",
+            "Mi apodo es Zizou y gane el Balon de Oro en 1998.",
+        ],
+        aliases: &["zinedine zidane", "zidane", "zizou", "zinedine yazid zidane"],
+    },
+    Pregunta {
+        categoria: "JUGADOR",
+        respuesta: "Mia Hamm",
+        insignia: "USA",
+        pistas: [
+            "Fui delantera internacional durante 17 anos.",
+            "Gane dos medallas de oro olimpicas.",
+            "Fui campeona mundial con Estados Unidos en 1991 y 1999.",
+            "Marque 158 goles con la seleccion de Estados Unidos.",
+        ],
+        aliases: &["mia hamm", "hamm", "mariel margaret hamm"],
+    },
+    Pregunta {
+        categoria: "CLUB",
+        respuesta: "AC Milan",
+        insignia: "ACM",
+        pistas: [
+            "Fui fundado en 1899 por expatriados ingleses.",
+            "Mis colores rojo y negro originaron el apodo Rossoneri.",
+            "Comparto el estadio San Siro con mi rival ciudadano.",
+            "Paolo Maldini desarrollo toda su carrera profesional conmigo.",
+        ],
+        aliases: &["ac milan", "milan", "associazione calcio milan", "rossoneri"],
+    },
+    Pregunta {
+        categoria: "CLUB",
+        respuesta: "Bayern Munich",
+        insignia: "FCB",
+        pistas: [
+            "Fui fundado en 1900 en una ciudad de Baviera.",
+            "Juego como local en el Allianz Arena.",
+            "Franz Beckenbauer fue una de mis grandes leyendas.",
+            "Soy el club con mas titulos de la Bundesliga alemana.",
+        ],
+        aliases: &["bayern munich", "bayern de munich", "fc bayern munich", "fc bayern munchen", "bayern"],
+    },
+    Pregunta {
+        categoria: "CLUB",
+        respuesta: "Liverpool",
+        insignia: "LFC",
+        pistas: [
+            "Fui fundado en 1892 tras una disputa por un estadio.",
+            "Mi casa es Anfield y mi color tradicional es el rojo.",
+            "Una cancion titulada You'll Never Walk Alone es mi himno.",
+            "Mi escudo incluye el Liver bird y mi gran rival local es Everton.",
+        ],
+        aliases: &["liverpool", "liverpool fc", "liverpool football club", "the reds"],
+    },
+    Pregunta {
+        categoria: "CLUB",
+        respuesta: "River Plate",
+        insignia: "CARP",
+        pistas: [
+            "Fui fundado en 1901 en el barrio porteno de La Boca.",
+            "Mi camiseta blanca lleva una banda diagonal roja.",
+            "Juego como local en el estadio Monumental de Buenos Aires.",
+            "Disputo el Superclasico argentino contra Boca Juniors.",
+        ],
+        aliases: &["river plate", "river", "club atletico river plate", "carp", "los millonarios"],
+    },
+    Pregunta {
+        categoria: "SELECCION",
+        respuesta: "Alemania",
+        insignia: "GER",
+        pistas: [
+            "Dispute mi primer partido internacional en 1908.",
+            "Franz Beckenbauer fue campeon mundial conmigo como jugador y entrenador.",
+            "Gane mi cuarto Mundial en Brasil 2014.",
+            "Mi camiseta principal tradicional es blanca y mi federacion es la DFB.",
+        ],
+        aliases: &["alemania", "seleccion alemana", "seleccion de alemania", "germany", "die mannschaft"],
+    },
+    Pregunta {
+        categoria: "SELECCION",
+        respuesta: "Italia",
+        insignia: "ITA",
+        pistas: [
+            "Gane dos Copas del Mundo consecutivas antes de la Segunda Guerra Mundial.",
+            "Mi estilo historico suele asociarse con una defensa organizada.",
+            "Fui campeona mundial por cuarta vez en Alemania 2006.",
+            "Me conocen como la Azzurra por el color azul de mi camiseta.",
+        ],
+        aliases: &["italia", "seleccion italiana", "seleccion de italia", "azzurra", "gli azzurri"],
+    },
+    Pregunta {
+        categoria: "SELECCION",
+        respuesta: "Uruguay",
+        insignia: "URU",
+        pistas: [
+            "Gane el torneo olimpico de futbol en 1924 y 1928.",
+            "Organice y gane la primera Copa del Mundo en 1930.",
+            "Protagonice el Maracanazo en 1950.",
+            "Me conocen como la Celeste y mi escudo luce cuatro estrellas.",
+        ],
+        aliases: &["uruguay", "seleccion uruguaya", "seleccion de uruguay", "la celeste"],
+    },
+    Pregunta {
+        categoria: "SELECCION",
+        respuesta: "Inglaterra",
+        insignia: "ENG",
+        pistas: [
+            "Dispute en 1872 el primer partido internacional oficial.",
+            "Mi emblema muestra tres leones.",
+            "Gane mi unico Mundial como anfitriona en 1966.",
+            "Juego habitualmente como local en Wembley.",
+        ],
+        aliases: &["inglaterra", "seleccion inglesa", "seleccion de inglaterra", "england", "three lions"],
+    },
+    Pregunta {
+        categoria: "ENTRENADOR",
+        respuesta: "Rinus Michels",
+        insignia: "RM",
+        pistas: [
+            "Desarrolle toda mi carrera como jugador en Ajax.",
+            "Fui elegido entrenador del siglo por la FIFA en 1999.",
+            "Dirigi a Paises Bajos al titulo de la Eurocopa 1988.",
+            "Se me considera el padre del futbol total.",
+        ],
+        aliases: &["rinus michels", "michels", "marinus jacobus hendricus michels"],
+    },
+    Pregunta {
+        categoria: "ENTRENADOR",
+        respuesta: "Vicente del Bosque",
+        insignia: "VDB",
+        pistas: [
+            "Como jugador fui mediocampista y represente a Espana.",
+            "Gane dos Ligas de Campeones como tecnico del Real Madrid.",
+            "Dirigi a Espana en sus titulos del Mundial 2010 y la Eurocopa 2012.",
+            "Mi apellido coincide con un lugar poblado de arboles.",
+        ],
+        aliases: &["vicente del bosque", "del bosque", "vicente del bosque gonzalez"],
+    },
+    Pregunta {
+        categoria: "ENTRENADOR",
+        respuesta: "Arsene Wenger",
+        insignia: "AW",
+        pistas: [
+            "Naci en Alsacia y comence a entrenar en Francia.",
+            "Gane una liga japonesa con Nagoya Grampus Eight.",
+            "Dirigi al Arsenal durante 22 anos.",
+            "Mi equipo ingles termino invicto la Premier League 2003-04.",
+        ],
+        aliases: &["arsene wenger", "wenger", "arsene charles ernest wenger", "the professor"],
+    },
+    Pregunta {
+        categoria: "ENTRENADOR",
+        respuesta: "Marcelo Bielsa",
+        insignia: "MB",
+        pistas: [
+            "Mi carrera como defensor termino a una edad temprana.",
+            "Dirigi a las selecciones de Argentina y Chile.",
+            "Lleve al Leeds United de regreso a la Premier League en 2020.",
+            "Soy un entrenador argentino conocido como el Loco.",
+        ],
+        aliases: &["marcelo bielsa", "bielsa", "marcelo alberto bielsa", "el loco bielsa"],
+    },
+    Pregunta {
+        categoria: "ESTADIO",
+        respuesta: "Santiago Bernabeu",
+        insignia: "MAD",
+        pistas: [
+            "Fui inaugurado en 1947.",
+            "Estoy situado en el paseo de la Castellana de Madrid.",
+            "He albergado finales de la Copa de Europa y del Mundial.",
+            "Soy la casa del Real Madrid y llevo el nombre de uno de sus presidentes.",
+        ],
+        aliases: &["santiago bernabeu", "estadio santiago bernabeu", "bernabeu"],
+    },
+    Pregunta {
+        categoria: "ESTADIO",
+        respuesta: "Old Trafford",
+        insignia: "MCR",
+        pistas: [
+            "Fui inaugurado en 1910.",
+            "Sufri graves danos durante la Segunda Guerra Mundial.",
+            "Me apodan el Teatro de los Suenos.",
+            "Soy la casa del Manchester United.",
+        ],
+        aliases: &["old trafford", "estadio old trafford", "theatre of dreams", "teatro de los suenos"],
+    },
+    Pregunta {
+        categoria: "ESTADIO",
+        respuesta: "La Bombonera",
+        insignia: "BUE",
+        pistas: [
+            "Fui inaugurada en 1940.",
+            "Mi nombre oficial honra a Alberto J. Armando.",
+            "Tengo tres tribunas curvas y un lateral casi vertical.",
+            "Estoy en el barrio de La Boca y soy la casa de Boca Juniors.",
+        ],
+        aliases: &["la bombonera", "bombonera", "estadio alberto j armando", "estadio alberto jose armando"],
+    },
+    Pregunta {
+        categoria: "ESTADIO",
+        respuesta: "San Siro",
+        insignia: "MIL",
+        pistas: [
+            "Fui inaugurado en 1926.",
+            "Mi nombre oficial homenajea a Giuseppe Meazza.",
+            "Mis torres cilindricas y rampas helicoidales son muy reconocibles.",
+            "Estoy en Milan y me comparten AC Milan e Inter.",
+        ],
+        aliases: &["san siro", "estadio san siro", "giuseppe meazza", "stadio giuseppe meazza"],
+    },
 ];
 
 struct EstadoJuego {
@@ -271,6 +511,8 @@ impl EstadoJuego {
             orden: [
                 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
                 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+                20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
             ],
             actual: 0,
             pista: 0,
@@ -401,6 +643,8 @@ pub extern "C" fn comprobar_respuesta(longitud: u32) -> u32 {
         estado.intentos += 1;
         if estado.intentos >= 3 {
             estado.estado_ronda = 2;
+        } else if estado.pista < 3 {
+            estado.pista += 1;
         }
     }
     estado.estado_ronda

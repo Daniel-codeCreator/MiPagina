@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b1020" />
     <title>¿Quién soy? Futbolero | JMF</title>
-    <meta name="description" content="Cinco retos aleatorios de un banco de veinte identidades futboleras, ejecutados con Rust y WebAssembly." />
+    <meta name="description" content="Diez retos aleatorios de un banco de cuarenta identidades futboleras, ejecutados con Rust y WebAssembly." />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../site.css?v=5" />
     <link rel="stylesheet" href="styles.css?v=2" />
-    <script src="../portal-theme.js?v=8"></script>
+    <link rel="stylesheet" href="../game-theme.css?v=3" />
+    <script src="../portal-theme.js?v=9"></script>
     <script src="../site-loader.js?v=6" defer></script>
   </head>
   <body>
@@ -21,7 +22,7 @@
       <header class="identity-header">
         <p><i></i> MOTOR RUST · WEBASSEMBLY</p>
         <h1>¿QUIÉN <span>SOY?</span></h1>
-        <div class="header-line"><b>FUTBOLERO</b><small>20 IDENTIDADES / 05 POR PARTIDA</small></div>
+        <div class="header-line"><b>FUTBOLERO</b><small>40 IDENTIDADES / 10 POR PARTIDA</small></div>
       </header>
 
       <p id="loading" class="loading">Cargando motor WebAssembly...</p>
@@ -29,20 +30,20 @@
       <section id="startScreen" class="start-panel" hidden>
         <div>
           <span class="section-code">QS / DESAFÍO 02</span>
-          <h2>Cinco nombres al azar</h2>
-          <p>Cada partida elige cinco retos de un banco de veinte jugadores, clubes, selecciones, entrenadores y estadios. Cada pista adicional reduce el valor de la respuesta.</p>
+          <h2>Diez nombres al azar</h2>
+          <p>Cada partida elige diez retos de un banco de cuarenta jugadores, clubes, selecciones, entrenadores y estadios. Cada error revela la pista siguiente y reduce el valor de la respuesta.</p>
         </div>
         <ol>
           <li><b>1,000</b><span>Primera pista</span></li>
           <li><b>3</b><span>Intentos por ronda</span></li>
-          <li><b>20</b><span>Identidades posibles</span></li>
+          <li><b>40</b><span>Identidades posibles</span></li>
         </ol>
         <button id="startGame" class="primary-action" type="button">Comenzar el reto <span>→</span></button>
       </section>
 
       <section id="gameScreen" class="game-panel" hidden>
         <div class="match-bar">
-          <div><small>RONDA</small><strong><span id="roundNumber">1</span> / <span id="totalRounds">5</span></strong></div>
+          <div><small>RONDA</small><strong><span id="roundNumber">1</span> / <span id="totalRounds">10</span></strong></div>
           <div><small>PUNTOS</small><strong id="score">0</strong></div>
           <div><small>EN JUEGO</small><strong><span id="availablePoints">1,000</span> PT</strong></div>
           <div><small>INTENTOS</small><strong id="attempts">3</strong></div>
@@ -81,6 +82,6 @@
         <button id="restartGame" class="primary-action" type="button">Jugar de nuevo <span>↻</span></button>
       </section>
     </main>
-    <script type="module" src="adaptador.js?v=2"></script>
+    <script type="module" src="adaptador.js?v=3"></script>
   </body>
 </html>
