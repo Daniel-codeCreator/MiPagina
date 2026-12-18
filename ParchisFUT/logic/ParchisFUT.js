@@ -1,3 +1,6 @@
+import { crearControladorIA } from "./controlador-ia.mjs?v=1";
+import { crearControladorJugador } from "./controlador-jugador.mjs?v=1";
+
 async function iniciarParchisFUT() {
   const response = await fetch("data/questions.json?v=3");
   if (!response.ok) throw new Error("No se pudo cargar el banco de preguntas");
@@ -12,8 +15,6 @@ async function iniciarParchisFUT() {
   const DICE_PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
   const DICE_ROTATION = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
   const ROLL_MS = 1300;
-  const AI_DELAY_MS = 850;
-  const AI_ACCURACY = 0.78;
   const COLOR_ORDER = ["red", "yellow", "blue", "green"];
   const COLORS = {
     red: { label: "Rojo", hex: "#ef3d55", dark: "#8f1729", start: 40 },
@@ -39,9 +40,9 @@ async function iniciarParchisFUT() {
   let movingPiece = false;
   let rolling = false;
   let diceSpins = 0;
-  let aiTimer = null;
-  let aiToken = 0;
   let moveToken = 0;
+  let controladorIA;
+  let controladorJugador;
 
   function renderDice(value) {
     const dice = document.getElementById("dice");
@@ -121,32 +122,6 @@ async function iniciarParchisFUT() {
 
   function isAITurn() {
     return Boolean(game && game.winner === null && game.players[game.turn]?.isAI);
-  }
-
-  function cancelAI() {
-    if (aiTimer !== null) window.clearTimeout(aiTimer);
-    aiTimer = null;
-    aiToken += 1;
-  }
-
-  function scheduleAI(callback, delay = AI_DELAY_MS) {
-    cancelAI();
-    if (!isAITurn()) return;
-    const match = game;
-    const turn = game.turn;
-    const phase = game.phase;
-    const token = aiToken;
-    aiTimer = window.setTimeout(() => {
-      aiTimer = null;
-      if (
-        token !== aiToken ||
-        game !== match ||
-        game.turn !== turn ||
-        game.phase !== phase ||
-        !isAITurn()
-      ) return;
-      callback();
-    }, delay);
   }
 
   function escapeHtml(value) {
@@ -456,7 +431,7 @@ async function iniciarParchisFUT() {
     gameScreen.hidden = false;
     renderGame();
     if (game.winner !== null) showWinner();
-    else resumeAITurn();
+    else controladorIA.reanudarTurno();
   }
 
   function addLog(player, message) {
@@ -465,7 +440,7 @@ async function iniciarParchisFUT() {
   }
 
   function startGame() {
-    cancelAI();
+    controladorIA.cancelar();
     moveToken += 1;
     movingPiece = false;
     rolling = false;
@@ -511,58 +486,6 @@ async function iniciarParchisFUT() {
     return { ...questions[index], index };
   }
 
-  function aiMoveScore(playerIndex, pieceIndex) {
-    const player = game.players[playerIndex];
-    const previous = player.pieces[pieceIndex];
-    const progress = previous === -1 ? 0 : previous + game.roll;
-    // Los saltos de magnitud conservan la prioridad; el alcance rival desempata a la baja.
-    let score = progress;
-    if (progress === FINISH_PROGRESS) score += 1000000;
-
-    if (progress <= 51) {
-      const target = globalTrackIndex(player, progress);
-      if (!SAFE_CELLS.has(target)) {
-        const captures = game.players.reduce((total, opponent, opponentIndex) => {
-          if (opponentIndex === playerIndex) return total;
-          return total + opponent.pieces.filter(
-            (opponentProgress) =>
-              opponentProgress >= 0 &&
-              opponentProgress <= 51 &&
-              globalTrackIndex(opponent, opponentProgress) === target,
-          ).length;
-        }, 0);
-        if (captures) score += 100000 + captures;
-
-        const threatened = game.players.some((opponent, opponentIndex) =>
-          opponentIndex !== playerIndex && opponent.pieces.some((opponentProgress) => {
-            if (opponentProgress < 0 || opponentProgress > 50) return false;
-            const targetProgress = (target - COLORS[opponent.color].start + TRACK.length) % TRACK.length;
-            const distance = targetProgress - opponentProgress;
-            return distance >= 1 && distance <= 6;
-          }),
-        );
-        if (threatened) score -= 25;
-      } else {
-        score += 100;
-      }
-    }
-
-    if (previous <= 51 && previous >= 0 && progress >= 52) score += 10000;
-    if (previous === -1) score += 1000;
-    return score;
-  }
-
-  function chooseAIPiece() {
-    const legal = game.players[game.turn].pieces
-      .map((_, index) => index)
-      .filter((index) => canMovePiece(game.players[game.turn], index, game.roll));
-    if (!legal.length) return null;
-    const scored = legal.map((index) => ({ index, score: aiMoveScore(game.turn, index) }));
-    const bestScore = Math.max(...scored.map(({ score }) => score));
-    const best = scored.filter(({ score }) => score === bestScore);
-    return best[Math.floor(Math.random() * best.length)].index;
-  }
-
   function getPendingQuestion() {
     currentQuestion = Number.isInteger(game.pendingQuestion)
       ? { ...questions[game.pendingQuestion], index: game.pendingQuestion }
@@ -595,111 +518,10 @@ async function iniciarParchisFUT() {
     questionModal.hidden = false;
   }
 
-  function beginAIAnswer() {
-    if (!isAITurn() || game.phase !== "answer") return;
-    getPendingQuestion();
-    const correct = Math.random() < AI_ACCURACY;
-    const incorrect = currentQuestion.options
-      .map((_, index) => index)
-      .filter((index) => index !== currentQuestion.answer);
-    game.aiAnswer = {
-      selectedIndex: correct
-        ? currentQuestion.answer
-        : incorrect[Math.floor(Math.random() * incorrect.length)],
-      revealed: false,
-    };
-    saveGame();
-    renderQuestionModal({ automated: true });
-    scheduleAI(revealAIAnswer, 1050);
-  }
-
-  function revealAIAnswer() {
-    if (!isAITurn() || game.phase !== "answer" || !game.aiAnswer) return;
-    getPendingQuestion();
-    game.aiAnswer.revealed = true;
-    saveGame();
-    renderQuestionModal({
-      automated: true,
-      selectedIndex: game.aiAnswer.selectedIndex,
-    });
-    showQuestionResult(
-      game.aiAnswer.selectedIndex === currentQuestion.answer,
-      game.aiAnswer.selectedIndex,
-      true,
-    );
-    scheduleAI(finishAIAnswer, 2100);
-  }
-
-  function finishAIAnswer() {
-    if (!isAITurn() || game.phase !== "answer" || !game.aiAnswer) return;
-    getPendingQuestion();
-    const player = game.players[game.turn];
-    const correct = game.aiAnswer.selectedIndex === currentQuestion.answer;
-    game.aiAnswer = null;
-    if (correct) {
-      addLog(player, "Acertó la pregunta y conservó la tirada.");
-      unlockMovement(true);
-    } else {
-      addLog(player, "Falló la pregunta y perdió el turno.");
-      game.pendingQuestion = null;
-      questionModal.hidden = true;
-      questionModal.classList.remove("ai-question", "ai-thinking");
-      currentQuestion = null;
-      saveGame();
-      advanceTurn(true);
-    }
-  }
-
-  function resumeAITurn() {
-    if (!isAITurn()) {
-      cancelAI();
-      return;
-    }
-    if (game.phase === "roll") scheduleAI(() => rollAndAsk(true), 650);
-    else if (game.phase === "answer") {
-      if (!game.aiAnswer) scheduleAI(beginAIAnswer, 350);
-      else {
-        getPendingQuestion();
-        if (game.aiAnswer.revealed) {
-          renderQuestionModal({
-            automated: true,
-            selectedIndex: game.aiAnswer.selectedIndex,
-          });
-          showQuestionResult(
-            game.aiAnswer.selectedIndex === currentQuestion.answer,
-            game.aiAnswer.selectedIndex,
-            true,
-          );
-          scheduleAI(finishAIAnswer, 2100);
-        } else {
-          renderQuestionModal({ automated: true });
-          scheduleAI(revealAIAnswer, 1050);
-        }
-      }
-    } else if (game.phase === "choose") {
-      scheduleAI(() => {
-        const pieceIndex = chooseAIPiece();
-        if (pieceIndex === null) {
-          game.phase = "blocked";
-          saveGame();
-          renderGame();
-          resumeAITurn();
-          return;
-        }
-        movePiece(pieceIndex, true);
-      });
-    } else if (game.phase === "blocked") scheduleAI(() => advanceTurn(true), 700);
-  }
-
-  function openQuestion() {
-    if (game.phase !== "answer" || isAITurn()) return;
-    getPendingQuestion();
-    saveGame();
-    renderQuestionModal();
-    window.setTimeout(
-      () => document.querySelector('input[name="answer"]')?.focus(),
-      50,
-    );
+  function clearQuestion() {
+    questionModal.hidden = true;
+    questionModal.classList.remove("ai-question", "ai-thinking");
+    currentQuestion = null;
   }
 
   function showQuestionResult(correct, selectedIndex, automated = false) {
@@ -759,8 +581,8 @@ async function iniciarParchisFUT() {
     dice.classList.remove("rolling");
     rolling = false;
     renderGame();
-    if (automated) resumeAITurn();
-    else if (game.phase === "answer") openQuestion();
+    if (automated) controladorIA.reanudarTurno();
+    else if (game.phase === "answer") controladorJugador.abrirPregunta();
   }
 
   function unlockMovement(automated = false) {
@@ -778,12 +600,12 @@ async function iniciarParchisFUT() {
     currentQuestion = null;
     saveGame();
     renderGame();
-    if (automated) resumeAITurn();
+    if (automated) controladorIA.reanudarTurno();
   }
 
   function advanceTurn(automated = false) {
     if (!game || isAITurn() !== automated) return;
-    cancelAI();
+    controladorIA.cancelar();
     game.turn = (game.turn + 1) % game.players.length;
     game.phase = "roll";
     game.roll = null;
@@ -791,7 +613,7 @@ async function iniciarParchisFUT() {
     game.aiAnswer = null;
     saveGame();
     renderGame();
-    resumeAITurn();
+    controladorIA.reanudarTurno();
   }
 
   function captureOpponents(playerIndex, movedProgress) {
@@ -839,7 +661,7 @@ async function iniciarParchisFUT() {
     if (game.phase !== "choose" || movingPiece || isAITurn() !== automated) return;
     const player = game.players[game.turn];
     if (!canMovePiece(player, pieceIndex, game.roll)) return;
-    if (automated) cancelAI();
+    if (automated) controladorIA.cancelar();
     movingPiece = true;
     const action = ++moveToken;
     const match = game;
@@ -886,7 +708,7 @@ async function iniciarParchisFUT() {
       renderGame();
       showWinner();
       movingPiece = false;
-      cancelAI();
+      controladorIA.cancelar();
       return;
     }
     movingPiece = false;
@@ -901,7 +723,7 @@ async function iniciarParchisFUT() {
   }
 
   function resetGame() {
-    cancelAI();
+    controladorIA.cancelar();
     moveToken += 1;
     localStorage.removeItem(STORAGE_KEY);
     game = null;
@@ -915,6 +737,52 @@ async function iniciarParchisFUT() {
     setupScreen.hidden = false;
     renderPlayerSetup();
   }
+
+  controladorIA = crearControladorIA({
+    getGame: () => game,
+    isAITurn,
+    getPendingQuestion,
+    saveGame,
+    renderQuestionModal,
+    showQuestionResult,
+    addLog,
+    unlockMovement,
+    clearQuestion,
+    advanceTurn,
+    rollAndAsk,
+    movePiece,
+    renderGame,
+    canMovePiece,
+    globalTrackIndex,
+    isSafeCell: (index) => SAFE_CELLS.has(index),
+    getFinishProgress: () => FINISH_PROGRESS,
+    getTrackLength: () => TRACK.length,
+    getColorStart: (color) => COLORS[color].start,
+  });
+
+  controladorJugador = crearControladorJugador({
+    getGame: () => game,
+    isAITurn,
+    isBusy: () => movingPiece || rolling,
+    getPendingQuestion,
+    getCurrentQuestion: () => currentQuestion,
+    clearQuestion,
+    saveGame,
+    renderQuestionModal,
+    showQuestionResult,
+    addLog,
+    rollAndAsk,
+    unlockMovement,
+    advanceTurn,
+    movePiece,
+    elements: {
+      questionButton: document.getElementById("questionButton"),
+      questionForm: document.getElementById("questionForm"),
+      questionFeedback: document.getElementById("questionFeedback"),
+      board: document.getElementById("board"),
+      pieceChoices: document.getElementById("pieceChoices"),
+    },
+  });
 
   document.querySelector(".game-mode").addEventListener("click", (event) => {
     const button = event.target.closest("[data-game-mode]");
@@ -970,62 +838,6 @@ async function iniciarParchisFUT() {
       return;
     }
     startGame();
-  });
-
-  document.getElementById("questionButton").addEventListener("click", () => {
-    if (!game || isAITurn() || movingPiece || rolling) return;
-    if (game.phase === "blocked") advanceTurn();
-    else if (game.phase === "answer") openQuestion();
-    else rollAndAsk();
-  });
-
-  document.getElementById("questionForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!game || isAITurn() || game.phase !== "answer" || !currentQuestion) return;
-    const selected = document.querySelector('input[name="answer"]:checked');
-    if (!selected) return;
-    const selectedIndex = Number(selected.value);
-    const correct = selectedIndex === currentQuestion.answer;
-    if (!correct) {
-      const player = game.players[game.turn];
-      addLog(player, "Falló la pregunta y perdió el turno.");
-      saveGame();
-    }
-    showQuestionResult(correct, selectedIndex);
-  });
-
-  document.getElementById("questionFeedback").addEventListener("click", (event) => {
-    if (!game || isAITurn() || game.phase !== "answer") return;
-    const button = event.target.closest("[data-question-action]");
-    if (!button) return;
-    if (button.dataset.questionAction === "move") unlockMovement();
-    else {
-      questionModal.hidden = true;
-      currentQuestion = null;
-      game.pendingQuestion = null;
-      advanceTurn();
-    }
-  });
-
-  document.getElementById("board").addEventListener("click", (event) => {
-    if (!game || isAITurn()) return;
-    const piece = event.target.closest(".board-piece.selectable");
-    if (piece) movePiece(Number(piece.dataset.piece));
-  });
-
-  document.getElementById("board").addEventListener("keydown", (event) => {
-    if (!game || isAITurn()) return;
-    if (event.key !== "Enter" && event.key !== " ") return;
-    const piece = event.target.closest(".board-piece.selectable");
-    if (!piece) return;
-    event.preventDefault();
-    movePiece(Number(piece.dataset.piece));
-  });
-
-  document.getElementById("pieceChoices").addEventListener("click", (event) => {
-    if (!game || isAITurn()) return;
-    const button = event.target.closest("[data-piece-choice]");
-    if (button && !button.disabled) movePiece(Number(button.dataset.pieceChoice));
   });
 
   document.getElementById("resetGame").addEventListener("click", () => {

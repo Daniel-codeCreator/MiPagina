@@ -5,7 +5,7 @@ Juego de Parchís futbolero para dos, tres o cuatro participantes. Permite jugar
 ## Modos de juego
 
 - **Multijugador local:** conserva el flujo de dos, tres o cuatro personas en la misma pantalla.
-- **1 jugador contra IA:** el primer participante es humano y los restantes son IA con nombres y colores fijos. Cada IA responde preguntas con una probabilidad aproximada de acierto del 78 % y elige únicamente entre movimientos legales.
+- **1 jugador contra IA:** el primer participante es humano y los restantes son IA con nombres y colores fijos. Por defecto, cada IA responde con un 48 % de error (52 % de acierto) y elige únicamente entre movimientos legales.
 
 ## Flujo del turno
 
@@ -18,6 +18,26 @@ Juego de Parchís futbolero para dos, tres o cuatro participantes. Permite jugar
 En un turno de IA, el mismo modal muestra primero la pregunta y un breve estado de pensamiento. Después resalta la opción elegida, la respuesta correcta y la explicación antes de continuar automáticamente. El modal permanece bloqueado para el jugador humano. Las preguntas quedan consumidas del mismo banco y los movimientos pasan por la misma animación y reglas que los movimientos humanos.
 
 La ficha se desplaza visualmente casilla por casilla hasta completar el movimiento.
+
+## Estructura de lógica
+
+- `logic/ParchisFUT.js` es el motor y orquestador compartido. Conserva el estado, reglas, tablero, preguntas, movimientos, capturas, render y persistencia.
+- `logic/controlador-ia.mjs` gestiona temporizadores cancelables, respuesta automática, heurística de fichas y reanudación de turnos IA mediante callbacks del motor.
+- `logic/controlador-jugador.mjs` abre preguntas humanas y registra las interacciones de dado, respuesta, feedback y selección de fichas, bloqueándolas durante turnos IA.
+
+Los controladores no mantienen una copia de la partida ni implementan un segundo motor de reglas.
+
+## Porcentaje de error de la IA
+
+La global configurable `window.PARCHISFUT_PORCENTAJE_ERROR_IA` indica el porcentaje de equivocación. Su valor predeterminado es `48`, admite números entre `0` y `100`, y los valores fuera del rango se limitan al extremo correspondiente. Los valores inválidos usan `48`.
+
+Puede definirse antes de cargar el módulo o modificarse desde la consola durante una partida; la IA lo lee al responder, sin necesidad de recargar:
+
+```js
+window.PARCHISFUT_PORCENTAJE_ERROR_IA = 35;
+```
+
+`0` hace que la IA siempre acierte y `100` hace que siempre falle.
 
 ## Reglas
 
