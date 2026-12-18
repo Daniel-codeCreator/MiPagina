@@ -3,7 +3,8 @@ const elementos = Object.fromEntries(
     "loading", "startScreen", "gameScreen", "finishScreen", "startGame", "restartGame",
     "roundNumber", "totalRounds", "score", "availablePoints", "attempts", "category",
     "badge", "clueNumber", "clue", "answerForm", "answer", "answerButton", "nextClue",
-    "feedback", "nextQuestion", "finalScore", "finalMessage",
+    "feedback", "nextQuestion", "finalScore", "finalMessage", "mysteryCard", "revealImage",
+    "revealFallback", "revealAnswer",
   ].map((id) => [id, document.getElementById(id)]),
 );
 
@@ -11,6 +12,9 @@ let wasm;
 let memoria;
 const decodificador = new TextDecoder("utf-8");
 const codificador = new TextEncoder();
+const cacheImagenes = new Map();
+let tokenRevelacion = 0;
+let articuloRevelado = "";
 
 function texto(tipo) {
   const puntero = wasm.texto_puntero(tipo);
@@ -20,6 +24,76 @@ function texto(tipo) {
 
 function mostrar(elemento, visible) {
   elemento.hidden = !visible;
+}
+
+function limpiarRevelacion() {
+  tokenRevelacion += 1;
+  articuloRevelado = "";
+  elementos.revealImage.hidden = true;
+  elementos.revealImage.removeAttribute("src");
+  elementos.revealImage.alt = "";
+  elementos.revealFallback.hidden = true;
+  elementos.revealAnswer.textContent = "";
+  elementos.mysteryCard.classList.remove(
+    "revealed", "revealed-fallback", "is-crest", "reveal-unavailable",
+  );
+}
+
+function obtenerImagen(articulo) {
+  if (!cacheImagenes.has(articulo)) {
+    const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(articulo)}`;
+    cacheImagenes.set(articulo, fetch(url)
+      .then((respuesta) => {
+        if (!respuesta.ok) throw new Error(`Wikipedia HTTP ${respuesta.status}`);
+        return respuesta.json();
+      })
+      .then((resumen) => resumen.thumbnail?.source || resumen.originalimage?.source || null)
+      .catch(() => null));
+  }
+  return cacheImagenes.get(articulo);
+}
+
+async function revelarIdentidad() {
+  const articulo = texto(4);
+  const respuesta = texto(2);
+  const categoria = texto(0);
+  const token = ++tokenRevelacion;
+  articuloRevelado = articulo;
+  elementos.revealAnswer.textContent = respuesta;
+  elementos.revealFallback.hidden = false;
+  elementos.mysteryCard.classList.add("revealed-fallback");
+  const fuente = await obtenerImagen(articulo);
+
+  if (token !== tokenRevelacion || articuloRevelado !== articulo) return;
+  if (wasm.estado_ronda() !== 1 && wasm.estado_ronda() !== 2) return;
+  if (!fuente) {
+    elementos.mysteryCard.classList.add("reveal-unavailable");
+    return;
+  }
+
+  const precarga = new Image();
+  precarga.src = fuente;
+  try {
+    await precarga.decode();
+  } catch {
+    if (token === tokenRevelacion) {
+      elementos.mysteryCard.classList.add("reveal-unavailable");
+    }
+    return;
+  }
+
+  if (token !== tokenRevelacion || articuloRevelado !== articulo) return;
+  if (wasm.estado_ronda() !== 1 && wasm.estado_ronda() !== 2) return;
+  const esEscudo = categoria === "CLUB" || categoria === "SELECCION";
+  elementos.mysteryCard.classList.toggle("is-crest", esEscudo);
+  elementos.revealFallback.hidden = true;
+  elementos.mysteryCard.classList.remove("revealed-fallback", "reveal-unavailable");
+  elementos.revealImage.src = fuente;
+  elementos.revealImage.alt = `${esEscudo ? "Escudo" : "Imagen"} de ${respuesta}`;
+  elementos.revealImage.hidden = false;
+  requestAnimationFrame(() => {
+    if (token === tokenRevelacion) elementos.mysteryCard.classList.add("revealed");
+  });
 }
 
 function renderizar() {
@@ -56,10 +130,12 @@ function renderizar() {
     elementos.feedback.textContent = estado === 1
       ? `¡Correcto! Era ${texto(2)}.`
       : `Se acabaron los intentos. Era ${texto(2)}.`;
+    if (articuloRevelado !== texto(4)) revelarIdentidad();
   }
 }
 
 function iniciar() {
+  limpiarRevelacion();
   wasm.reiniciar_juego(Date.now() >>> 0);
   elementos.answer.value = "";
   elementos.feedback.textContent = "";
@@ -102,6 +178,7 @@ elementos.answerForm.addEventListener("submit", (evento) => {
   renderizar();
 });
 elementos.nextQuestion.addEventListener("click", () => {
+  limpiarRevelacion();
   wasm.siguiente_pregunta();
   elementos.answer.value = "";
   elementos.feedback.textContent = "";
@@ -111,7 +188,7 @@ elementos.nextQuestion.addEventListener("click", () => {
 });
 
 try {
-  const respuesta = await fetch("pkg/quien_soy_futbolero.wasm?v=3");
+  const respuesta = await fetch("pkg/quien_soy_futbolero.wasm?v=5");
   if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
   const resultado = await WebAssembly.instantiate(await respuesta.arrayBuffer());
   wasm = resultado.instance.exports;

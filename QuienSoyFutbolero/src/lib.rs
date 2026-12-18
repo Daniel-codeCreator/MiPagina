@@ -9,6 +9,7 @@ struct Pregunta {
     categoria: &'static str,
     respuesta: &'static str,
     insignia: &'static str,
+    articulo: &'static str,
     pistas: [&'static str; 4],
     aliases: &'static [&'static str],
 }
@@ -18,6 +19,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "JUGADOR",
         respuesta: "Lionel Messi",
         insignia: "10",
+        articulo: "Lionel_Messi",
         pistas: [
             "Debute profesionalmente en Espana y soy zurdo.",
             "Gane varias veces el Balon de Oro.",
@@ -30,6 +32,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "CLUB",
         respuesta: "Real Madrid",
         insignia: "RM",
+        articulo: "Real_Madrid_CF",
         pistas: [
             "Mi uniforme principal es blanco.",
             "Juego como local en el estadio Santiago Bernabeu.",
@@ -42,6 +45,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "SELECCION",
         respuesta: "Argentina",
         insignia: "ARG",
+        articulo: "Argentina_national_football_team",
         pistas: [
             "Mi camiseta tiene franjas verticales.",
             "Soy una seleccion de Sudamerica.",
@@ -54,6 +58,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ENTRENADOR",
         respuesta: "Pep Guardiola",
         insignia: "DT",
+        articulo: "Pep_Guardiola",
         pistas: [
             "Antes de entrenar fui mediocampista.",
             "Dirigi al Barcelona, Bayern Munich y Manchester City.",
@@ -66,6 +71,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ESTADIO",
         respuesta: "Maracana",
         insignia: "RIO",
+        articulo: "Maracan\u{00e3}_Stadium",
         pistas: [
             "Fui construido para el Mundial de 1950.",
             "Estoy ubicado en Rio de Janeiro.",
@@ -78,6 +84,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "JUGADOR",
         respuesta: "Cristiano Ronaldo",
         insignia: "CR7",
+        articulo: "Cristiano_Ronaldo",
         pistas: [
             "Debute como profesional en Portugal.",
             "Gane ligas en Inglaterra, Espana e Italia.",
@@ -90,6 +97,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "JUGADOR",
         respuesta: "Marta",
         insignia: "10",
+        articulo: "Marta_(footballer)",
         pistas: [
             "Naci en Dois Riachos y comence mi carrera profesional en Brasil.",
             "Jugue en clubes de Brasil, Suecia y Estados Unidos.",
@@ -102,6 +110,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "JUGADOR",
         respuesta: "Diego Maradona",
         insignia: "10",
+        articulo: "Diego_Maradona",
         pistas: [
             "Debute en primera division antes de cumplir 16 anos.",
             "Fui idolo en Argentinos Juniors, Boca Juniors y Napoli.",
@@ -114,6 +123,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "CLUB",
         respuesta: "FC Barcelona",
         insignia: "FCB",
+        articulo: "FC_Barcelona",
         pistas: [
             "Fui fundado en 1899 por un grupo encabezado por Joan Gamper.",
             "Mis colores tradicionales son azul y grana.",
@@ -126,6 +136,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "CLUB",
         respuesta: "Boca Juniors",
         insignia: "CABJ",
+        articulo: "Boca_Juniors",
         pistas: [
             "Fui fundado en 1905 en un barrio porteno.",
             "Mis colores se inspiraron en la bandera de un barco sueco.",
@@ -138,6 +149,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "CLUB",
         respuesta: "Manchester United",
         insignia: "MU",
+        articulo: "Manchester_United_F.C.",
         pistas: [
             "Mi nombre original fue Newton Heath.",
             "Juego como local en Old Trafford.",
@@ -150,6 +162,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "SELECCION",
         respuesta: "Brasil",
         insignia: "BRA",
+        articulo: "Brazil_national_football_team",
         pistas: [
             "Soy la unica seleccion que participo en todas las Copas del Mundo masculinas.",
             "Mi camiseta principal es amarilla con detalles verdes.",
@@ -162,6 +175,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "SELECCION",
         respuesta: "Espana",
         insignia: "ESP",
+        articulo: "Spain_national_football_team",
         pistas: [
             "Gane dos Eurocopas consecutivas a ambos lados de mi mayor titulo.",
             "Mi estilo de posesion fue conocido como tiki-taka.",
@@ -174,6 +188,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "SELECCION",
         respuesta: "Francia",
         insignia: "FRA",
+        articulo: "France_national_football_team",
         pistas: [
             "Organice y gane una Copa del Mundo a finales del siglo XX.",
             "Mi emblema deportivo es un gallo.",
@@ -186,6 +201,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ENTRENADOR",
         respuesta: "Alex Ferguson",
         insignia: "SAF",
+        articulo: "Sir_Alex_Ferguson",
         pistas: [
             "Antes de dirigir fui delantero en el futbol escoces.",
             "Con Aberdeen rompi el dominio de los dos grandes de Escocia.",
@@ -198,6 +214,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ENTRENADOR",
         respuesta: "Carlo Ancelotti",
         insignia: "CA",
+        articulo: "Carlo_Ancelotti",
         pistas: [
             "Como jugador fui mediocampista y gane dos Copas de Europa.",
             "He dirigido en las cinco grandes ligas europeas.",
@@ -210,6 +227,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ENTRENADOR",
         respuesta: "Jose Mourinho",
         insignia: "JM",
+        articulo: "Jos\u{00e9}_Mourinho",
         pistas: [
             "Trabaje como interprete antes de convertirme en entrenador principal.",
             "Gane la Liga de Campeones con clubes de Portugal e Italia.",
@@ -222,6 +240,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ESTADIO",
         respuesta: "Wembley",
         insignia: "LON",
+        articulo: "Wembley_Stadium",
         pistas: [
             "Mi version actual abrio sus puertas en 2007.",
             "Un gran arco se eleva sobre mi techo.",
@@ -234,6 +253,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ESTADIO",
         respuesta: "Camp Nou",
         insignia: "BCN",
+        articulo: "Camp_Nou",
         pistas: [
             "Fui inaugurado en 1957.",
             "Estoy ubicado en la ciudad de Barcelona.",
@@ -246,6 +266,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ESTADIO",
         respuesta: "Estadio Azteca",
         insignia: "CDMX",
+        articulo: "Estadio_Azteca",
         pistas: [
             "Fui inaugurado en 1966.",
             "Pele y Maradona levantaron la Copa del Mundo en mi cancha.",
@@ -258,6 +279,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "JUGADOR",
         respuesta: "Pele",
         insignia: "10",
+        articulo: "Pel\u{00e9}",
         pistas: [
             "Debute como profesional con apenas 15 anos.",
             "Desarrolle casi toda mi carrera de clubes en Santos.",
@@ -270,6 +292,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "JUGADOR",
         respuesta: "Johan Cruyff",
         insignia: "14",
+        articulo: "Johan_Cruyff",
         pistas: [
             "Fui una figura central del futbol total en la decada de 1970.",
             "Gane tres veces el Balon de Oro.",
@@ -282,6 +305,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "JUGADOR",
         respuesta: "Zinedine Zidane",
         insignia: "Z10",
+        articulo: "Zinedine_Zidane",
         pistas: [
             "Naci en Marsella y jugue como mediocampista ofensivo.",
             "Pase por Cannes, Bordeaux, Juventus y Real Madrid.",
@@ -294,6 +318,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "JUGADOR",
         respuesta: "Mia Hamm",
         insignia: "USA",
+        articulo: "Mia_Hamm",
         pistas: [
             "Fui delantera internacional durante 17 anos.",
             "Gane dos medallas de oro olimpicas.",
@@ -306,6 +331,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "CLUB",
         respuesta: "AC Milan",
         insignia: "ACM",
+        articulo: "AC_Milan",
         pistas: [
             "Fui fundado en 1899 por expatriados ingleses.",
             "Mis colores rojo y negro originaron el apodo Rossoneri.",
@@ -318,6 +344,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "CLUB",
         respuesta: "Bayern Munich",
         insignia: "FCB",
+        articulo: "FC_Bayern_Munich",
         pistas: [
             "Fui fundado en 1900 en una ciudad de Baviera.",
             "Juego como local en el Allianz Arena.",
@@ -330,6 +357,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "CLUB",
         respuesta: "Liverpool",
         insignia: "LFC",
+        articulo: "Liverpool_F.C.",
         pistas: [
             "Fui fundado en 1892 tras una disputa por un estadio.",
             "Mi casa es Anfield y mi color tradicional es el rojo.",
@@ -342,6 +370,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "CLUB",
         respuesta: "River Plate",
         insignia: "CARP",
+        articulo: "Club_Atl\u{00e9}tico_River_Plate",
         pistas: [
             "Fui fundado en 1901 en el barrio porteno de La Boca.",
             "Mi camiseta blanca lleva una banda diagonal roja.",
@@ -354,6 +383,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "SELECCION",
         respuesta: "Alemania",
         insignia: "GER",
+        articulo: "Germany_national_football_team",
         pistas: [
             "Dispute mi primer partido internacional en 1908.",
             "Franz Beckenbauer fue campeon mundial conmigo como jugador y entrenador.",
@@ -366,6 +396,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "SELECCION",
         respuesta: "Italia",
         insignia: "ITA",
+        articulo: "Italy_national_football_team",
         pistas: [
             "Gane dos Copas del Mundo consecutivas antes de la Segunda Guerra Mundial.",
             "Mi estilo historico suele asociarse con una defensa organizada.",
@@ -378,6 +409,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "SELECCION",
         respuesta: "Uruguay",
         insignia: "URU",
+        articulo: "Uruguay_national_football_team",
         pistas: [
             "Gane el torneo olimpico de futbol en 1924 y 1928.",
             "Organice y gane la primera Copa del Mundo en 1930.",
@@ -390,6 +422,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "SELECCION",
         respuesta: "Inglaterra",
         insignia: "ENG",
+        articulo: "England_national_football_team",
         pistas: [
             "Dispute en 1872 el primer partido internacional oficial.",
             "Mi emblema muestra tres leones.",
@@ -402,6 +435,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ENTRENADOR",
         respuesta: "Rinus Michels",
         insignia: "RM",
+        articulo: "Rinus_Michels",
         pistas: [
             "Desarrolle toda mi carrera como jugador en Ajax.",
             "Fui elegido entrenador del siglo por la FIFA en 1999.",
@@ -414,6 +448,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ENTRENADOR",
         respuesta: "Vicente del Bosque",
         insignia: "VDB",
+        articulo: "Vicente_del_Bosque",
         pistas: [
             "Como jugador fui mediocampista y represente a Espana.",
             "Gane dos Ligas de Campeones como tecnico del Real Madrid.",
@@ -426,6 +461,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ENTRENADOR",
         respuesta: "Arsene Wenger",
         insignia: "AW",
+        articulo: "Ars\u{00e8}ne_Wenger",
         pistas: [
             "Naci en Alsacia y comence a entrenar en Francia.",
             "Gane una liga japonesa con Nagoya Grampus Eight.",
@@ -438,6 +474,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ENTRENADOR",
         respuesta: "Marcelo Bielsa",
         insignia: "MB",
+        articulo: "Marcelo_Bielsa",
         pistas: [
             "Mi carrera como defensor termino a una edad temprana.",
             "Dirigi a las selecciones de Argentina y Chile.",
@@ -450,6 +487,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ESTADIO",
         respuesta: "Santiago Bernabeu",
         insignia: "MAD",
+        articulo: "Santiago_Bernab\u{00e9}u_Stadium",
         pistas: [
             "Fui inaugurado en 1947.",
             "Estoy situado en el paseo de la Castellana de Madrid.",
@@ -462,6 +500,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ESTADIO",
         respuesta: "Old Trafford",
         insignia: "MCR",
+        articulo: "Old_Trafford",
         pistas: [
             "Fui inaugurado en 1910.",
             "Sufri graves danos durante la Segunda Guerra Mundial.",
@@ -474,6 +513,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ESTADIO",
         respuesta: "La Bombonera",
         insignia: "BUE",
+        articulo: "La_Bombonera",
         pistas: [
             "Fui inaugurada en 1940.",
             "Mi nombre oficial honra a Alberto J. Armando.",
@@ -486,6 +526,7 @@ const PREGUNTAS: [Pregunta; TOTAL_PREGUNTAS] = [
         categoria: "ESTADIO",
         respuesta: "San Siro",
         insignia: "MIL",
+        articulo: "San_Siro",
         pistas: [
             "Fui inaugurado en 1926.",
             "Mi nombre oficial homenajea a Giuseppe Meazza.",
@@ -599,7 +640,7 @@ pub extern "C" fn puntos_disponibles() -> u32 {
 
 #[no_mangle]
 pub extern "C" fn intentos_restantes() -> u32 {
-    3_u32.saturating_sub(ESTADO.lock().unwrap().intentos)
+    4_u32.saturating_sub(ESTADO.lock().unwrap().intentos)
 }
 
 #[no_mangle]
@@ -641,7 +682,7 @@ pub extern "C" fn comprobar_respuesta(longitud: u32) -> u32 {
         estado.estado_ronda = 1;
     } else {
         estado.intentos += 1;
-        if estado.intentos >= 3 {
+        if estado.intentos >= 4 {
             estado.estado_ronda = 2;
         } else if estado.pista < 3 {
             estado.pista += 1;
@@ -674,6 +715,7 @@ fn texto_actual(tipo: u32, estado: &EstadoJuego) -> &'static str {
         1 => pregunta.pistas[estado.pista],
         2 => pregunta.respuesta,
         3 => pregunta.insignia,
+        4 => pregunta.articulo,
         _ => "",
     }
 }

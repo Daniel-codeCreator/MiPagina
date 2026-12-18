@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../site.css?v=5" />
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=6" />
     <link rel="stylesheet" href="../game-theme.css?v=3" />
     <script src="../portal-theme.js?v=9"></script>
     <script src="../site-loader.js?v=6" defer></script>
@@ -21,7 +21,7 @@
     <main class="identity-shell">
       <header class="identity-header">
         <p><i></i> MOTOR RUST · WEBASSEMBLY</p>
-        <h1>¿QUIÉN <span>SOY?</span></h1>
+        <h1><span class="title-main">¿QUIÉN</span><span class="title-outline">SOY?</span></h1>
         <div class="header-line"><b>FUTBOLERO</b><small>40 IDENTIDADES / 10 POR PARTIDA</small></div>
       </header>
 
@@ -35,7 +35,7 @@
         </div>
         <ol>
           <li><b>1,000</b><span>Primera pista</span></li>
-          <li><b>3</b><span>Intentos por ronda</span></li>
+          <li><b>4</b><span>Intentos por ronda</span></li>
           <li><b>40</b><span>Identidades posibles</span></li>
         </ol>
         <button id="startGame" class="primary-action" type="button">Comenzar el reto <span>→</span></button>
@@ -46,13 +46,18 @@
           <div><small>RONDA</small><strong><span id="roundNumber">1</span> / <span id="totalRounds">10</span></strong></div>
           <div><small>PUNTOS</small><strong id="score">0</strong></div>
           <div><small>EN JUEGO</small><strong><span id="availablePoints">1,000</span> PT</strong></div>
-          <div><small>INTENTOS</small><strong id="attempts">3</strong></div>
+          <div><small>INTENTOS</small><strong id="attempts">4</strong></div>
         </div>
 
         <div class="clue-stage">
-          <div class="mystery-card" aria-hidden="true">
+          <div id="mysteryCard" class="mystery-card">
             <span id="category">JUGADOR</span>
-            <div class="silhouette"><i></i><b>?</b></div>
+            <div class="silhouette" aria-hidden="true"><i></i><b>?</b></div>
+            <img id="revealImage" class="reveal-image" alt="" hidden />
+            <p id="revealFallback" class="reveal-fallback" role="status" hidden>
+              <small>IDENTIDAD REVELADA</small>
+              <b id="revealAnswer"></b>
+            </p>
             <strong id="badge">10</strong>
           </div>
           <div class="clue-copy">
@@ -82,6 +87,6 @@
         <button id="restartGame" class="primary-action" type="button">Jugar de nuevo <span>↻</span></button>
       </section>
     </main>
-    <script type="module" src="adaptador.js?v=3"></script>
+    <script type="module" src="adaptador.js?v=5"></script>
   </body>
 </html>

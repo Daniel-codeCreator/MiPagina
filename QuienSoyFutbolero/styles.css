@@ -20,9 +20,10 @@ button { cursor: pointer; }
 .identity-header { margin-bottom: 22px; }
 .identity-header > p, .section-code { color: var(--qs-gold); font-size: .68rem; font-weight: 900; letter-spacing: .14em; }
 .identity-header > p i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--qs-gold); box-shadow: 0 0 13px var(--qs-gold); }
-.identity-header h1 { margin: 8px 0 0; font: 900 clamp(4.6rem, 11vw, 8.8rem)/.72 "Barlow Condensed", sans-serif; letter-spacing: -.055em; }
-.identity-header h1 span { color: transparent; -webkit-text-stroke: 2px var(--qs-blue); }
-.header-line { display: flex; margin-top: 18px; align-items: center; gap: 14px; }
+.identity-header h1 { display: flex; margin: 8px 0 0; align-items: baseline; gap: .12em; white-space: nowrap; font: 900 clamp(4.3rem, 10.5vw, 8.4rem)/.9 "Barlow Condensed", sans-serif; letter-spacing: -.025em; }
+.identity-header h1 .title-main { color: var(--qs-text); }
+.identity-header h1 .title-outline { color: transparent; -webkit-text-stroke: 2px var(--qs-blue); }
+.header-line { display: flex; margin-top: 36px; align-items: center; gap: 14px; }
 .header-line b { color: var(--qs-gold); font: 900 1.15rem "Barlow Condensed", sans-serif; letter-spacing: .12em; }
 .header-line small { color: var(--qs-muted); font-size: .58rem; font-weight: 800; letter-spacing: .1em; }
 .loading { padding: 24px; border: 1px solid var(--qs-line); border-radius: 14px; background: var(--qs-panel); color: var(--qs-muted); }
@@ -48,12 +49,22 @@ button { cursor: pointer; }
 .mystery-card, .clue-copy { min-width: 0; border: 1px solid var(--qs-line); border-radius: 20px; background: linear-gradient(160deg, var(--qs-panel-2), #0b1322); }
 .mystery-card { position: relative; display: grid; min-height: 460px; padding: 22px; place-items: center; overflow: hidden; }
 .mystery-card::before { position: absolute; width: 360px; height: 360px; content: ""; border: 1px solid #ffffff18; border-radius: 50%; box-shadow: 0 0 0 45px #ffffff05, 0 0 0 90px #ffffff04; }
-.mystery-card > span { position: absolute; top: 20px; left: 20px; color: var(--qs-gold); font-size: .62rem; font-weight: 900; letter-spacing: .15em; }
+.mystery-card > span { position: absolute; top: 16px; left: 16px; padding: 6px 8px; color: var(--qs-gold); border-radius: 6px; background: #080d19d9; font-size: .62rem; font-weight: 900; letter-spacing: .15em; }
 .mystery-card > strong { position: absolute; right: 18px; bottom: 10px; color: #ffffff0b; font: 900 8rem "Barlow Condensed", sans-serif; }
+.mystery-card > span, .mystery-card > strong { z-index: 3; }
+.mystery-card.revealed > strong { color: #ffffffa6; text-shadow: 0 2px 14px #000c; }
 .silhouette { position: relative; width: 170px; height: 245px; filter: drop-shadow(0 18px 18px #0008); }
 .silhouette::before { position: absolute; top: 5px; left: 50%; width: 73px; height: 79px; content: ""; translate: -50%; border-radius: 48% 48% 44% 44%; background: #050811; }
 .silhouette i { position: absolute; top: 74px; left: 50%; width: 145px; height: 162px; translate: -50%; border-radius: 45px 45px 22px 22px; background: #050811; clip-path: polygon(20% 0, 80% 0, 100% 22%, 82% 35%, 77% 100%, 23% 100%, 18% 35%, 0 22%); }
 .silhouette b { position: absolute; z-index: 1; top: 105px; left: 50%; translate: -50%; color: var(--qs-blue); font: 900 5rem "Barlow Condensed", sans-serif; }
+.reveal-fallback { position: relative; z-index: 2; display: grid; max-width: 90%; margin: 0; padding: 24px; gap: 8px; place-items: center; border: 1px solid #ffffff24; border-radius: 16px; background: #080d19d9; text-align: center; box-shadow: 0 18px 48px #0007; }
+.reveal-fallback small { color: var(--qs-gold); font-size: .6rem; font-weight: 900; letter-spacing: .14em; }
+.reveal-fallback b { font: 900 clamp(2.2rem, 5vw, 4.5rem)/.9 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.mystery-card.revealed-fallback .silhouette { opacity: 0; }
+.reveal-image { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.035; transition: opacity .4s ease, scale .6s ease; }
+.mystery-card.revealed .reveal-image { opacity: 1; scale: 1; }
+.mystery-card.is-crest .reveal-image { padding: 64px 32px; object-fit: contain; background: linear-gradient(145deg, #f9fbff, #d9e2f0); }
+.mystery-card.reveal-unavailable .silhouette { opacity: .72; }
 .clue-copy { display: flex; min-height: 460px; padding: clamp(24px, 4vw, 46px); flex-direction: column; }
 .clue-copy blockquote { margin: 24px 0 34px; font: 800 clamp(1.8rem, 4vw, 3.5rem)/1.05 "Barlow Condensed", sans-serif; }
 .clue-copy form { margin-top: auto; }
@@ -73,16 +84,19 @@ button { cursor: pointer; }
 html[data-portal-theme="light"] { --qs-bg: #edf2fb; --qs-panel: #fff; --qs-panel-2: #e6edf9; --qs-line: #b7c5da; --qs-text: #111b2d; --qs-muted: #56667e; --qs-gold: #9b6500; --qs-blue: #245ccc; --qs-green: #77aa12; }
 html[data-portal-theme="light"] .start-panel, html[data-portal-theme="light"] .finish-panel { background: linear-gradient(135deg, #fff, #e9f0fb); }
 html[data-portal-theme="light"] :is(.start-panel li, .secondary-action, .clue-copy input) { background: #f7f9fd; }
+html[data-portal-theme="light"] .mystery-card.is-crest .reveal-image { background: linear-gradient(145deg, #fff, #e5ebf4); }
+html[data-portal-theme="light"] .reveal-fallback { border-color: #9bacbf; background: #f8faffeb; }
 @media (max-width: 720px) {
   .identity-shell { width: min(100% - 20px, 1080px); padding-top: 68px; }
-  .identity-header h1 { font-size: 4.7rem; }
-  .header-line { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .identity-header h1 { gap: .08em; font-size: clamp(3.25rem, 15vw, 4.2rem); line-height: .94; }
+  .header-line { margin-top: 30px; align-items: flex-start; flex-direction: column; gap: 5px; }
   .start-panel, .clue-stage { grid-template-columns: 1fr; }
   .start-panel > .primary-action { grid-column: 1; justify-self: stretch; }
   .match-bar { grid-template-columns: repeat(2, 1fr); }
   .match-bar > div:nth-child(2) { border-right: 0; }
   .match-bar > div:nth-child(-n+2) { border-bottom: 1px solid var(--qs-line); }
   .mystery-card { min-height: 280px; }
+  .mystery-card.is-crest .reveal-image { padding: 52px 24px; }
   .silhouette { scale: .75; }
   .clue-copy { min-height: 420px; }
   .clue-copy form > div { grid-template-columns: 1fr; }

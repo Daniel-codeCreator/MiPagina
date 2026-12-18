@@ -57,7 +57,7 @@ Cada carpeta contiene su propio `index.html`, estilos, datos y logica. Los juego
 
 ### ¿Quién soy? Futbolero
 
-Minijuego individual de 8 a 12 minutos que selecciona diez preguntas sin repetir de un banco de cuarenta jugadores, clubes, selecciones, entrenadores y estadios. Cada identidad ofrece cuatro pistas con valor decreciente y tres intentos; cada error revela la pista siguiente. Las preguntas, respuestas, normalización, puntuación y progreso se ejecutan en Rust compilado a WebAssembly; `adaptador.js` se limita a conectar el motor con el DOM. Más información en [`QuienSoyFutbolero/README.md`](QuienSoyFutbolero/README.md).
+Minijuego individual de 8 a 12 minutos que selecciona diez preguntas sin repetir de un banco de cuarenta jugadores, clubes, selecciones, entrenadores y estadios. Cada identidad ofrece cuatro pistas con valor decreciente y cuatro intentos; los tres primeros errores revelan la pista siguiente. Al terminar la ronda se descubre una imagen de la identidad. Las preguntas, respuestas, normalización, puntuación, artículos y progreso se resuelven en Rust compilado a WebAssembly; `adaptador.js` conecta el motor y carga las imágenes desde Wikipedia. Más información en [`QuienSoyFutbolero/README.md`](QuienSoyFutbolero/README.md).
 
 ### PenalFUT
 

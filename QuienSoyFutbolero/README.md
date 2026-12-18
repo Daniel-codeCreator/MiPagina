@@ -6,10 +6,11 @@ Minijuego con un banco de cuarenta identidades de fútbol. El motor está escrit
 
 1. Cada partida selecciona diez preguntas sin repetir y en orden aleatorio de un banco de cuarenta identidades.
 2. Hay cuatro pistas por identidad. La primera vale 1,000 puntos; las siguientes valen 750, 500 y 300.
-3. El jugador dispone de tres intentos por pregunta. Cada respuesta incorrecta que no termine la ronda revela automáticamente la pista siguiente y reduce los puntos disponibles.
+3. El jugador dispone de cuatro intentos por pregunta. Los tres primeros errores revelan, respectivamente, las pistas 2, 3 y 4 y reducen los puntos disponibles; el cuarto error termina la ronda.
 4. Las respuestas ignoran mayúsculas, espacios adicionales y tildes.
 5. Las categorías son jugador, club, selección, entrenador y estadio, con ocho identidades de cada tipo.
 6. Una partida suele durar entre 8 y 12 minutos.
+7. Al terminar cada ronda, la tarjeta intenta mostrar desde Wikipedia en inglés una imagen de la persona, el escudo o una foto del estadio. Si la imagen o la red no están disponibles, revela claramente el nombre en la propia tarjeta.
 
 ## Ejecutar en Windows con CMD
 
@@ -82,4 +83,4 @@ npm install
 npm run build
 ```
 
-El archivo `adaptador.js` solo carga WebAssembly, conecta eventos del DOM y presenta los valores que devuelve Rust. Las preguntas, pistas, intentos, normalización, puntuación y progreso se resuelven en `src/lib.rs`.
+El archivo `adaptador.js` carga WebAssembly, conecta eventos del DOM y solicita a Wikipedia en inglés la imagen del artículo que exporta Rust. Mantiene una caché de imágenes durante la sesión, descarta respuestas tardías al cambiar de ronda y muestra una revelación textual si la red falla. Las preguntas, pistas, artículos, intentos, normalización, puntuación y progreso se resuelven en `src/lib.rs`.
