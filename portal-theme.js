@@ -15,6 +15,7 @@
         "ParchisFUT",
         "Quiniela",
         "QuienSoyFutbolero",
+        "RachaGol3D",
         "TatQuiz",
     ];
     const pathParts = decodeURIComponent(window.location.pathname).split("/");

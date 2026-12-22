@@ -8,6 +8,7 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 
 | Experiencia | Descripcion |
 | --- | --- |
+| Racha de Gol 3D | Partido local para dos jugadores: cuatro aciertos crean un gol durante dos tiempos de cinco minutos. |
 | ¿Quién soy? Futbolero | Diez retos aleatorios de un banco de cuarenta identidades; motor en Rust y WebAssembly. |
 | PenalFUT | Tanda arcade contra la CPU o en línea 1v1 para lanzar, atajar y disputar muerte súbita. |
 | ParchísFUT | Parchís para una a cuatro personas, con multijugador local o rivales controlados por IA. |
@@ -40,6 +41,7 @@ MiPagina/
 |-- PenalFUT/                  Tanda de penaltis con cámara arcade
 |-- QuienSoyFutbolero/         Juego de identidades en Rust y WebAssembly
 |-- AtacaFutbolero/            Conquista de clubes para dos jugadores
+|-- RachaGol3D/                Partido de trivia local con estadio procedural 3D
 |-- ParchisFUT/                Parchís futbolero para dos a cuatro jugadores
 |-- ChampionsLeague/           Simulador de Champions y sincronizacion ESPN
 |-- Quiniela/                  Quiniela Mundial
@@ -54,6 +56,10 @@ MiPagina/
 ```
 
 Cada carpeta contiene su propio `index.html`, estilos, datos y logica. Los juegos se pueden mantener de forma independiente y comparten solamente los recursos globales del portal.
+
+### Racha de Gol 3D
+
+Partido local para dos jugadores de diez minutos, dividido en dos tiempos configurables de cinco. Cada acierto avanza una racha de cuatro tramos; un fallo produce una parada y cambia la posesión, mientras que el cuarto acierto termina en gol. Los equipos solo cambian de portería al descanso y gana quien tenga más goles al terminar, con empate permitido. La escena usa Three.js `0.170.0` desde jsDelivr y construye el estadio, futbolistas, público, balón y porterías con geometrías procedurales, sin modelos externos. La lógica pura y el banco local de cuarenta preguntas permiten probar las reglas sin depender del render. Más información en [`RachaGol3D/README.md`](RachaGol3D/README.md).
 
 ### ¿Quién soy? Futbolero
 

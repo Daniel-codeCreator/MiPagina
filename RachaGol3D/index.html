@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#06140f" />
+    <title>Racha de Gol 3D | Duelo futbolero</title>
+    <meta name="description" content="Partido local de dos tiempos para dos jugadores: encadena cuatro respuestas y marca goles en un estadio 3D." />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../site.css?v=5" />
+    <link rel="stylesheet" href="../game-theme.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=1" />
+    <script src="../portal-theme.js?v=10"></script>
+    <script src="../site-loader.js?v=6" defer></script>
+  </head>
+  <body>
+    <a class="site-home" href="../index.html">Inicio</a>
+
+    <main class="game-shell">
+      <header class="game-header">
+        <div>
+          <p class="eyebrow"><i></i> PARTIDO LOCAL · DOS TIEMPOS</p>
+          <h1>RACHA <span>DE GOL</span> <sup>3D</sup></h1>
+        </div>
+        <button id="soundToggle" class="sound-toggle" type="button" aria-label="Desactivar sonido" aria-pressed="true">SONIDO <b>ON</b></button>
+      </header>
+
+      <section id="setupScreen" class="setup-screen" aria-labelledby="setupTitle">
+        <div class="setup-copy">
+          <span class="section-code">RG / PREPARTIDO</span>
+          <h2 id="setupTitle">Forma tu dupla rival</h2>
+          <p>Cuatro aciertos seguidos construyen un ataque. Un fallo entrega el balón y cada equipo cambia de lado solamente al descanso.</p>
+          <ol>
+            <li>Responde una de cuatro opciones.</li>
+            <li>Completa los cuatro tramos del ataque.</li>
+            <li>Supera a tu rival durante dos tiempos de cinco minutos.</li>
+          </ol>
+        </div>
+        <form id="setupForm" class="player-form">
+          <label class="player-input team-blue">
+            <span>LOCAL · AZUL</span>
+            <input id="playerOne" type="text" maxlength="18" autocomplete="off" value="Jugador 1" aria-label="Nombre del jugador 1" />
+          </label>
+          <span class="versus" aria-hidden="true">VS</span>
+          <label class="player-input team-red">
+            <span>VISITANTE · CORAL</span>
+            <input id="playerTwo" type="text" maxlength="18" autocomplete="off" value="Jugador 2" aria-label="Nombre del jugador 2" />
+          </label>
+          <button class="primary-action" type="submit">Saltar al campo <span>→</span></button>
+        </form>
+      </section>
+
+      <section id="matchScreen" class="match-screen" hidden aria-label="Partido de Racha de Gol">
+        <div class="match-layout">
+          <section class="stadium-card" aria-label="Estadio 3D">
+            <canvas id="stadiumCanvas" aria-label="Escena 3D de un estadio con futbolistas, portero, balón, porterías y público" role="img"></canvas>
+            <div id="webglFallback" class="webgl-fallback" hidden>
+              <strong>Vista táctica</strong><span>El modo 3D no está disponible, pero el partido puede continuar.</span>
+              <div class="fallback-pitch"><i></i><b></b></div>
+            </div>
+            <div class="stadium-topline" aria-hidden="true"><span>JMF ARENA</span><b id="stadiumStatus">CALENTAMIENTO</b></div>
+            <div class="scoreboard" aria-label="Marcador del partido">
+              <div id="homeTeam" class="score-team home active"><small>LOCAL</small><strong id="homeName">Jugador 1</strong><span id="homeGoals">0</span></div>
+              <div class="score-center"><small>MARCADOR</small><b><span id="scoreHome">0</span><i>:</i><span id="scoreAway">0</span></b><em id="possessionLabel">POSESIÓN LOCAL</em></div>
+              <div id="awayTeam" class="score-team away"><small>VISITANTE</small><strong id="awayName">Jugador 2</strong><span id="awayGoals">0</span></div>
+            </div>
+            <div class="match-clock" role="timer" aria-label="Tiempo restante del partido">
+              <small id="periodLabel">PRIMER TIEMPO</small>
+              <strong id="periodTimer">05:00</strong>
+            </div>
+            <div id="eventBanner" class="event-banner" aria-hidden="true"></div>
+            <div id="confetti" class="confetti" aria-hidden="true"></div>
+          </section>
+
+          <aside class="play-panel">
+            <div class="attack-head">
+              <div><small>ATAQUE ACTUAL</small><strong id="attackerName">Jugador 1</strong></div>
+              <b id="streakCount">0/4</b>
+            </div>
+            <div id="attackTrack" class="attack-track" aria-label="Progreso del ataque: cero de cuatro">
+              <span data-step="1"><i>1</i><small>Salida</small></span>
+              <span data-step="2"><i>2</i><small>Medio</small></span>
+              <span data-step="3"><i>3</i><small>Área</small></span>
+              <span data-step="4"><i>4</i><small>Gol</small></span>
+            </div>
+
+            <article class="question-card" aria-labelledby="questionText">
+              <div class="question-meta"><span id="questionCategory">CATEGORÍA</span><small id="questionNumber">JUGADA 01</small></div>
+              <h2 id="questionText">Cargando el partido...</h2>
+              <div id="answers" class="answers" role="group" aria-label="Opciones de respuesta"></div>
+              <p id="explanation" class="explanation" hidden></p>
+            </article>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div id="finalOverlay" class="final-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="finalTitle">
+      <div class="final-card">
+        <span class="section-code">FINAL DEL PARTIDO</span>
+        <h2 id="finalTitle">¡Campeón!</h2>
+        <p id="finalScore">3 - 0</p>
+        <button id="rematchButton" class="primary-action" type="button">Jugar revancha <span>↻</span></button>
+        <a href="../index.html">Volver al portal</a>
+      </div>
+    </div>
+    <p id="liveFeedback" class="sr-only" aria-live="assertive"></p>
+
+    <script type="module" src="game.js?v=1"></script>
+  </body>
+</html>

@@ -16,6 +16,7 @@ type PortalTheme = "dark" | "light";
     "ParchisFUT",
     "Quiniela",
     "QuienSoyFutbolero",
+    "RachaGol3D",
     "TatQuiz",
   ] as const;
   const pathParts = decodeURIComponent(window.location.pathname).split("/");
