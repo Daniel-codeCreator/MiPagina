@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07120d" />
+    <title>CabezonesFUT | Duelo 1 contra 1</title>
+    <meta name="description" content="Fútbol de cabezones 1 contra 1: salta, cabecea y patea contra la PC o juega online." />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../site.css?v=5" />
+    <link rel="stylesheet" href="../game-theme.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=3" />
+    <script src="../portal-theme.js?v=9"></script>
+    <script src="../site-loader.js?v=6" defer></script>
+    <script src="logic/config.js?v=4"></script>
+  </head>
+  <body>
+    <a class="site-home" href="../index.html">Inicio</a>
+
+    <main class="cf-shell">
+      <header class="cf-header">
+        <div>
+          <p class="eyebrow"><i></i> CABEZA GRANDE · CUERPO PEQUEÑO · FÚTBOL TOTAL</p>
+          <h1>CABEZONES<span>FUT</span></h1>
+          <p>Salta, cabecea y patea. Marca más goles antes de que termine el partido.</p>
+        </div>
+        <div class="time-badge"><b>3:00</b><span>TIEMPO GLOBAL</span></div>
+      </header>
+
+      <section id="setupScreen" class="setup-card" aria-labelledby="setupTitle">
+        <div class="setup-copy">
+          <span class="section-code">CF / 01</span>
+          <h2 id="setupTitle">Elige el duelo</h2>
+          <p>Usa las flechas o A/D para moverte, W o ↑ para saltar y espacio para patear.</p>
+          <div class="rules-strip" aria-label="Reglas principales">
+            <span>Cabecear</span><span>Patear</span><span>Sin faltas</span>
+          </div>
+        </div>
+
+        <div class="competition-selector" role="radiogroup" aria-label="Formato de competición">
+          <button class="selected" type="button" role="radio" aria-checked="true" data-competition="amistoso">Amistoso</button>
+          <button type="button" role="radio" aria-checked="false" data-competition="eliminatoria">Eliminatoria</button>
+        </div>
+
+        <div id="modeSelector" class="mode-selector" role="radiogroup" aria-label="Modo de juego">
+          <button class="selected" type="button" role="radio" aria-checked="true" data-mode="pc">Contra PC</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="online">En línea</button>
+        </div>
+
+        <div id="pcSetup" class="pc-setup">
+          <div class="difficulty-options" role="radiogroup" aria-label="Dificultad de la PC">
+            <span>Dificultad</span>
+            <div>
+              <button type="button" role="radio" aria-checked="false" data-difficulty="facil"><small>01</small><b>Canterano</b></button>
+              <button class="selected" type="button" role="radio" aria-checked="true" data-difficulty="pro"><small>02</small><b>Profesional</b></button>
+              <button type="button" role="radio" aria-checked="false" data-difficulty="elite"><small>03</small><b>Leyenda</b></button>
+            </div>
+          </div>
+          <button id="startPc" class="primary-action" type="button">Jugar contra la PC <span>→</span></button>
+        </div>
+
+        <div id="tournamentSetup" class="tournament-setup" hidden>
+          <div class="tournament-heading">
+            <div><span class="section-code">CUARTOS DE FINAL</span><h3>Elige tu club</h3></div>
+            <p>Supera tres partidos: cuartos, semifinal y final.</p>
+          </div>
+          <div id="clubGrid" class="club-grid" role="radiogroup" aria-label="Club para la eliminatoria"></div>
+          <p id="tournamentPairing" class="tournament-pairing">Barcelona vs Bayern</p>
+          <button id="startTournament" class="primary-action" type="button">Comenzar eliminatoria <span>→</span></button>
+        </div>
+
+        <div id="onlineSetup" class="online-setup" hidden>
+          <label>Tu nombre <input id="onlineName" maxlength="18" autocomplete="nickname" placeholder="Jugador" /></label>
+          <button id="createRoom" class="primary-action" type="button">Crear sala</button>
+          <span>O</span>
+          <label>Código <input id="roomCodeInput" maxlength="6" autocomplete="off" placeholder="ABC123" /></label>
+          <button id="joinRoom" class="secondary-action" type="button">Unirse</button>
+          <p id="onlineMessage" class="online-message" aria-live="polite">Partidas privadas entre dos dispositivos.</p>
+        </div>
+
+        <div id="onlineLobby" class="online-lobby" hidden>
+          <span class="section-code">SALA PRIVADA</span>
+          <strong id="roomCode" class="room-code">------</strong>
+          <div id="onlinePlayers" class="online-players"></div>
+          <p id="lobbyStatus">Esperando rival...</p>
+          <div class="lobby-actions">
+            <button id="startOnline" class="primary-action" type="button" hidden>Iniciar partido</button>
+            <button id="leaveLobby" class="secondary-action" type="button">Salir</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="game-screen" hidden aria-label="Partido de CabezonesFUT">
+        <div class="match-board">
+          <div class="team home"><small>LOCAL</small><strong id="homeName">TÚ</strong></div>
+          <div class="score"><small id="roundLabel">AMISTOSO</small><strong><span id="homeScore">0</span><i>:</i><span id="awayScore">0</span></strong><time id="matchTime">03:00</time></div>
+          <div class="team away"><small>VISITANTE</small><strong id="awayName">PC</strong></div>
+        </div>
+
+        <div class="arena">
+          <canvas id="gameCanvas" width="960" height="540" aria-label="Cancha lateral de CabezonesFUT"></canvas>
+          <div id="goalBanner" class="goal-banner" hidden>¡GOL!</div>
+          <div id="resultOverlay" class="result-overlay" hidden>
+            <span>FINAL DEL PARTIDO</span>
+            <strong id="resultTitle">Empate</strong>
+            <p id="resultScore">0 - 0</p>
+            <button id="playAgain" class="primary-action" type="button">Jugar otra vez</button>
+          </div>
+        </div>
+
+        <div class="mobile-controls" aria-label="Controles táctiles">
+          <div><button type="button" data-control="izquierda" aria-label="Mover a la izquierda">←</button><button type="button" data-control="derecha" aria-label="Mover a la derecha">→</button></div>
+          <div><button type="button" data-control="salto">Saltar</button><button class="kick" type="button" data-control="patada">Patear</button></div>
+        </div>
+        <button id="leaveGame" class="secondary-action leave-game" type="button">Salir del partido</button>
+      </section>
+    </main>
+
+    <script type="module" src="logic/servicio-salas.js?v=3"></script>
+    <script type="module" src="logic/CabezonesFUT.js?v=12"></script>
+  </body>
+</html>

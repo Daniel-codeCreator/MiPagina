@@ -6,6 +6,7 @@ type PortalTheme = "dark" | "light";
     "AdivinaJugador",
     "AtacaFutbolero",
     "BastaFutbolero",
+    "CabezonesFUT",
     "ChampionsLeague",
     "CruciFUT",
     "Futbol11",

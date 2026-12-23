@@ -6,6 +6,7 @@ const staticEntries = [
   "AdivinaJugador",
   "AtacaFutbolero",
   "BastaFutbolero",
+  "CabezonesFUT",
   "ChampionsLeague",
   "CruciFUT",
   "Futbol11",

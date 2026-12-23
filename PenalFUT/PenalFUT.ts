@@ -107,7 +107,7 @@ interface ConfiguracionDificultad {
     pro: { anticipacion: 0.5, alcanceX: 0.4, alcanceY: 0.36 },
     elite: { anticipacion: 0.72, alcanceX: 0.47, alcanceY: 0.42 },
   };
-  const PORTERIA = { x: 76, y: 66, ancho: 568, alto: 202 };
+  const PORTERIA = { x: 126, y: 36, ancho: 468, alto: 174 };
 
   function elemento<T extends HTMLElement>(identificador: string): T {
     const encontrado = document.getElementById(identificador);
@@ -189,7 +189,7 @@ interface ConfiguracionDificultad {
   let accionSiguiente: AccionSiguiente = "shoot";
   let rondaTanda = 1;
   let posicionBalon: Punto | null = null;
-  let radioBalon = 24;
+  let radioBalon = 13;
   let posicionPortero: Punto = { x: 0, y: 0.53 };
   let estiradaPortero = 0;
   let progresoDisparo = 0;
@@ -704,7 +704,7 @@ interface ConfiguracionDificultad {
     actualizarPotencia();
     potenciaPlan.textContent = ladoActivo === "player" ? "Potencia: —" : modoJuego === "online" ? "Potencia: rival" : "Potencia: CPU";
     posicionBalon = null;
-    radioBalon = 24;
+    radioBalon = 13;
     posicionPortero = { x: 0, y: 0.53 };
     estiradaPortero = 0;
     progresoDisparo = 0;
@@ -841,7 +841,7 @@ interface ConfiguracionDificultad {
         x: origen.x + (objetivo.x - origen.x) * suavizado,
         y: origen.y + (objetivo.y - origen.y) * suavizado - Math.sin(progreso * Math.PI) * 0.22,
       };
-      radioBalon = 9 + suavizado * 13;
+      radioBalon = 6 + suavizado * 7;
       dibujarEscena();
       if (progreso < 1) requestAnimationFrame(fotograma);
       else terminar();
@@ -852,24 +852,27 @@ interface ConfiguracionDificultad {
   function animarDisparo(objetivoBalon: Punto, objetivoPortero: Punto, resultado: ResultadoDisparo, potencia: number, terminar: () => void): void {
     const inicio = performance.now();
     const duracion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 180 : 1250 - potencia * 5;
+    const momentoContacto = 0.38;
+    const yInicialBalon = (499 - PORTERIA.y) / PORTERIA.alto;
     animando = true;
     botonDisparo.disabled = true;
     estadoLienzo.textContent = "BALÓN EN JUEGO";
 
     function fotograma(ahora: number): void {
       const progreso = Math.min(1, (ahora - inicio) / duracion);
-      const suavizado = 1 - Math.pow(1 - progreso, 3);
+      const progresoVuelo = Math.max(0, (progreso - momentoContacto) / (1 - momentoContacto));
+      const suavizadoVuelo = 1 - Math.pow(1 - progresoVuelo, 3);
       posicionBalon = {
-        x: objetivoBalon.x * suavizado,
-        y: 2.14 + (objetivoBalon.y - 2.14) * suavizado - Math.sin(progreso * Math.PI) * 0.12,
+        x: objetivoBalon.x * suavizadoVuelo,
+        y: yInicialBalon + (objetivoBalon.y - yInicialBalon) * suavizadoVuelo - Math.sin(progresoVuelo * Math.PI) * 0.18,
       };
-      radioBalon = 24 - suavizado * 15;
+      radioBalon = 13 - suavizadoVuelo * 7;
       posicionPortero = {
-        x: objetivoPortero.x * suavizado,
-        y: 0.53 + (objetivoPortero.y - 0.53) * suavizado,
+        x: objetivoPortero.x * suavizadoVuelo,
+        y: 0.53 + (objetivoPortero.y - 0.53) * suavizadoVuelo,
       };
-      estiradaPortero = suavizado;
-      progresoDisparo = suavizado;
+      estiradaPortero = suavizadoVuelo;
+      progresoDisparo = progreso;
       dibujarEscena();
       if (progreso < 1) requestAnimationFrame(fotograma);
       else {
@@ -1252,19 +1255,43 @@ interface ConfiguracionDificultad {
   function dibujarPortero(contextoDibujo: CanvasRenderingContext2D, posicion: Punto): void {
     const direccion = Math.sign(posicionPortero.x);
     const alcance = direccion * estiradaPortero;
+    const escalaPortero = 0.64;
+    const centroNeutral = PORTERIA.y + PORTERIA.alto * 0.53;
+    const desplazamientoVertical = (posicion.y - centroNeutral) * 0.72;
+    const apoyoEnLinea = PORTERIA.y + PORTERIA.alto - 66 * escalaPortero;
     contextoDibujo.save();
-    contextoDibujo.translate(posicion.x, posicion.y + 8);
-    contextoDibujo.rotate(alcance * -0.34);
-
-    contextoDibujo.fillStyle = "#07100c55";
+    contextoDibujo.fillStyle = `rgba(2, 8, 5, ${0.5 - estiradaPortero * 0.18})`;
+    contextoDibujo.filter = "blur(3px)";
     contextoDibujo.beginPath();
-    contextoDibujo.ellipse(0, 67, 48, 10, 0, 0, Math.PI * 2);
+    contextoDibujo.ellipse(posicion.x, PORTERIA.y + PORTERIA.alto + 3, 28 + estiradaPortero * 18, 6, 0, 0, Math.PI * 2);
     contextoDibujo.fill();
+    contextoDibujo.filter = "none";
+    contextoDibujo.translate(posicion.x, apoyoEnLinea + desplazamientoVertical);
+    contextoDibujo.rotate(alcance * 0.92);
+    contextoDibujo.scale(escalaPortero, escalaPortero * (1 + estiradaPortero * 0.28));
 
-    const pieIzquierdo = { x: -28 - alcance * 24, y: 66 };
-    const pieDerecho = { x: 28 - alcance * 24, y: 66 };
+    if (estiradaPortero > 0.08) {
+      contextoDibujo.strokeStyle = `rgba(217, 255, 114, ${estiradaPortero * 0.42})`;
+      contextoDibujo.lineWidth = 4;
+      contextoDibujo.lineCap = "round";
+      [-24, 0, 24].forEach((x, indice) => {
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(x, 28 + indice * 8);
+        contextoDibujo.lineTo(x, 72 + indice * 10);
+        contextoDibujo.stroke();
+      });
+    }
+
+    const pieIzquierdo = {
+      x: -28 + (13) * estiradaPortero,
+      y: 66 + 12 * estiradaPortero,
+    };
+    const pieDerecho = {
+      x: 28 - (13) * estiradaPortero,
+      y: 66 + 5 * estiradaPortero,
+    };
     contextoDibujo.lineCap = "round";
-    contextoDibujo.strokeStyle = "#20396d";
+    contextoDibujo.strokeStyle = "#e76a18";
     contextoDibujo.lineWidth = 17;
     contextoDibujo.beginPath(); contextoDibujo.moveTo(-12, 25); contextoDibujo.lineTo(pieIzquierdo.x, pieIzquierdo.y - 5); contextoDibujo.stroke();
     contextoDibujo.beginPath(); contextoDibujo.moveTo(12, 25); contextoDibujo.lineTo(pieDerecho.x, pieDerecho.y - 5); contextoDibujo.stroke();
@@ -1272,36 +1299,59 @@ interface ConfiguracionDificultad {
     contextoDibujo.lineWidth = 10;
     contextoDibujo.beginPath(); contextoDibujo.moveTo(pieIzquierdo.x, pieIzquierdo.y - 11); contextoDibujo.lineTo(pieIzquierdo.x, pieIzquierdo.y); contextoDibujo.stroke();
     contextoDibujo.beginPath(); contextoDibujo.moveTo(pieDerecho.x, pieDerecho.y - 11); contextoDibujo.lineTo(pieDerecho.x, pieDerecho.y); contextoDibujo.stroke();
-    contextoDibujo.strokeStyle = "#161b22";
+    contextoDibujo.strokeStyle = "#e9422e";
     contextoDibujo.lineWidth = 7;
     contextoDibujo.beginPath(); contextoDibujo.moveTo(pieIzquierdo.x - 3, pieIzquierdo.y); contextoDibujo.lineTo(pieIzquierdo.x - 13, pieIzquierdo.y + 2); contextoDibujo.stroke();
     contextoDibujo.beginPath(); contextoDibujo.moveTo(pieDerecho.x + 3, pieDerecho.y); contextoDibujo.lineTo(pieDerecho.x + 13, pieDerecho.y + 2); contextoDibujo.stroke();
 
     const camisetaPortero = contextoDibujo.createLinearGradient(-28, -24, 30, 34);
-    camisetaPortero.addColorStop(0, ladoActivo === "rival" ? "#59e2bd" : "#ffbd32");
-    camisetaPortero.addColorStop(0.55, ladoActivo === "rival" ? "#16a989" : "#ff8a16");
-    camisetaPortero.addColorStop(1, ladoActivo === "rival" ? "#08705c" : "#dc5513");
+    camisetaPortero.addColorStop(0, "#ffd438");
+    camisetaPortero.addColorStop(0.5, "#ff9a19");
+    camisetaPortero.addColorStop(1, "#e55b16");
     poligono(contextoDibujo, [
       { x: -29, y: -24 }, { x: 29, y: -24 }, { x: 24, y: 31 },
       { x: 12, y: 38 }, { x: -12, y: 38 }, { x: -24, y: 31 },
     ], camisetaPortero);
-    contextoDibujo.fillStyle = "#fff4d8";
+    contextoDibujo.strokeStyle = "#fff7bd99";
+    contextoDibujo.lineWidth = 2;
+    contextoDibujo.beginPath(); contextoDibujo.moveTo(-22, -18); contextoDibujo.lineTo(-18, 29); contextoDibujo.stroke();
+    contextoDibujo.beginPath(); contextoDibujo.moveTo(22, -18); contextoDibujo.lineTo(18, 29); contextoDibujo.stroke();
+    contextoDibujo.fillStyle = "#b92d1d";
+    contextoDibujo.fillRect(-24, 27, 48, 10);
+    contextoDibujo.fillStyle = "#fff8dc";
     contextoDibujo.font = "900 20px Arial";
     contextoDibujo.textAlign = "center";
     contextoDibujo.fillText("1", 0, 16);
 
-    const manoIzquierda = { x: -61 + alcance * 36, y: -10 - estiradaPortero * 25 };
-    const manoDerecha = { x: 61 + alcance * 36, y: -10 + estiradaPortero * 25 };
-    contextoDibujo.strokeStyle = ladoActivo === "rival" ? "#18a989" : "#ff971a";
+    const manoIzquierda = {
+      x: -61 + 47 * estiradaPortero,
+      y: -10 - 82 * estiradaPortero,
+    };
+    const manoDerecha = {
+      x: 61 - 47 * estiradaPortero,
+      y: -10 - 73 * estiradaPortero,
+    };
+    const codoIzquierdo = {
+      x: -42 + 27 * estiradaPortero,
+      y: -5 - 48 * estiradaPortero,
+    };
+    const codoDerecho = {
+      x: 42 - 27 * estiradaPortero,
+      y: -5 - 43 * estiradaPortero,
+    };
+    contextoDibujo.strokeStyle = "#f58b18";
     contextoDibujo.lineWidth = 16;
-    contextoDibujo.beginPath(); contextoDibujo.moveTo(-21, -14); contextoDibujo.lineTo(-42, -5); contextoDibujo.lineTo(manoIzquierda.x, manoIzquierda.y); contextoDibujo.stroke();
-    contextoDibujo.beginPath(); contextoDibujo.moveTo(21, -14); contextoDibujo.lineTo(42, -5); contextoDibujo.lineTo(manoDerecha.x, manoDerecha.y); contextoDibujo.stroke();
+    contextoDibujo.beginPath(); contextoDibujo.moveTo(-21, -14); contextoDibujo.lineTo(codoIzquierdo.x, codoIzquierdo.y); contextoDibujo.lineTo(manoIzquierda.x, manoIzquierda.y); contextoDibujo.stroke();
+    contextoDibujo.beginPath(); contextoDibujo.moveTo(21, -14); contextoDibujo.lineTo(codoDerecho.x, codoDerecho.y); contextoDibujo.lineTo(manoDerecha.x, manoDerecha.y); contextoDibujo.stroke();
     [manoIzquierda, manoDerecha].forEach((mano) => {
-      contextoDibujo.fillStyle = "#dff4ff";
-      contextoDibujo.strokeStyle = "#2d5278";
+      const guante = contextoDibujo.createLinearGradient(mano.x - 10, mano.y - 8, mano.x + 10, mano.y + 8);
+      guante.addColorStop(0, "#fff36a");
+      guante.addColorStop(1, "#e94b2d");
+      contextoDibujo.fillStyle = guante;
+      contextoDibujo.strokeStyle = "#9b2b25";
       contextoDibujo.lineWidth = 3;
       contextoDibujo.beginPath();
-      contextoDibujo.ellipse(mano.x, mano.y, 12, 9, alcance * -0.25, 0, Math.PI * 2);
+      contextoDibujo.ellipse(mano.x, mano.y, 13, 9, alcance * 0.2, 0, Math.PI * 2);
       contextoDibujo.fill();
       contextoDibujo.stroke();
     });
@@ -1313,35 +1363,36 @@ interface ConfiguracionDificultad {
     piel.addColorStop(1, "#cf874e");
     contextoDibujo.fillStyle = piel;
     contextoDibujo.beginPath(); contextoDibujo.ellipse(0, -48, 18, 21, 0, 0, Math.PI * 2); contextoDibujo.fill();
-    contextoDibujo.fillStyle = "#3d2419";
-    contextoDibujo.beginPath(); contextoDibujo.arc(0, -53, 18, Math.PI, Math.PI * 2); contextoDibujo.fill();
-    contextoDibujo.fillRect(-18, -55, 36, 7);
+    contextoDibujo.fillStyle = "#6f371d";
+    contextoDibujo.beginPath(); contextoDibujo.arc(0, -54, 18, Math.PI, Math.PI * 2); contextoDibujo.fill();
+    contextoDibujo.fillRect(-18, -56, 36, 8);
     contextoDibujo.fillStyle = "#38251c";
     contextoDibujo.beginPath(); contextoDibujo.arc(-6, -47, 1.8, 0, Math.PI * 2); contextoDibujo.arc(6, -47, 1.8, 0, Math.PI * 2); contextoDibujo.fill();
     contextoDibujo.strokeStyle = "#8b4c35";
     contextoDibujo.lineWidth = 1.5;
     contextoDibujo.beginPath(); contextoDibujo.moveTo(-5, -38); contextoDibujo.quadraticCurveTo(0, -35, 5, -38); contextoDibujo.stroke();
+    contextoDibujo.fillStyle = "#ffffff55";
+    contextoDibujo.beginPath(); contextoDibujo.ellipse(-7, -55, 4, 6, -0.45, 0, Math.PI * 2); contextoDibujo.fill();
     contextoDibujo.restore();
   }
 
   function dibujarJugador(contextoDibujo: CanvasRenderingContext2D): void {
-    const carrera = Math.min(1, progresoDisparo * 2.1);
-    const x = 88 + carrera * 150;
-    const y = 548 - carrera * 17;
-    const patada = Math.sin(Math.min(1, progresoDisparo * 1.7) * Math.PI);
+    const carrera = Math.min(1, progresoDisparo / 0.38);
+    const fasePatada = Math.max(0, Math.min(1, (progresoDisparo - 0.12) / 0.52));
+    const x = 70 + carrera * 225;
+    const y = 565 - carrera * 17;
+    const patada = Math.sin(fasePatada * Math.PI);
     contextoDibujo.save();
     contextoDibujo.translate(x, y);
+    contextoDibujo.scale(0.76, 0.76);
 
-    contextoDibujo.fillStyle = "#07100c45";
+    contextoDibujo.fillStyle = "#02080570";
+    contextoDibujo.filter = "blur(3px)";
     contextoDibujo.beginPath(); contextoDibujo.ellipse(5, 67, 42, 10, 0, 0, Math.PI * 2); contextoDibujo.fill();
-
-    poligono(contextoDibujo, [
-      { x: -22, y: -4 }, { x: 22, y: -4 }, { x: 19, y: 17 },
-      { x: 5, y: 20 }, { x: 0, y: 11 }, { x: -5, y: 20 }, { x: -19, y: 17 },
-    ], "#0c1f4d");
+    contextoDibujo.filter = "none";
 
     const pieApoyo = { x: -14 - progresoDisparo * 6, y: 66 };
-    const pieGolpeo = { x: 22 + patada * 42, y: 61 - patada * 38 };
+    const pieGolpeo = { x: 22 + patada * 55, y: 61 - patada * 125 };
     contextoDibujo.strokeStyle = "#e8a866";
     contextoDibujo.lineWidth = 15;
     contextoDibujo.lineCap = "round";
@@ -1351,25 +1402,40 @@ interface ConfiguracionDificultad {
     contextoDibujo.lineWidth = 13;
     contextoDibujo.beginPath(); contextoDibujo.moveTo(pieApoyo.x, 35); contextoDibujo.lineTo(pieApoyo.x, 61); contextoDibujo.stroke();
     contextoDibujo.beginPath(); contextoDibujo.moveTo(pieGolpeo.x - 5, pieGolpeo.y - 24); contextoDibujo.lineTo(pieGolpeo.x, pieGolpeo.y - 3); contextoDibujo.stroke();
-    contextoDibujo.strokeStyle = "#d62f32";
+    contextoDibujo.strokeStyle = ladoActivo === "rival" ? "#ca2934" : "#17a59a";
     contextoDibujo.lineWidth = 8;
     contextoDibujo.beginPath(); contextoDibujo.moveTo(pieApoyo.x, 63); contextoDibujo.lineTo(pieApoyo.x - 15, 65); contextoDibujo.stroke();
     contextoDibujo.beginPath(); contextoDibujo.moveTo(pieGolpeo.x, pieGolpeo.y); contextoDibujo.lineTo(pieGolpeo.x + 15, pieGolpeo.y + 2); contextoDibujo.stroke();
 
+    poligono(contextoDibujo, [
+      { x: -23, y: -5 }, { x: 23, y: -5 }, { x: 20, y: 18 },
+      { x: 5, y: 21 }, { x: 0, y: 13 }, { x: -5, y: 21 }, { x: -20, y: 18 },
+    ], "#f4f2e7");
+    contextoDibujo.strokeStyle = "#d6d4ca";
+    contextoDibujo.lineWidth = 2;
+    contextoDibujo.beginPath(); contextoDibujo.moveTo(-21, 4); contextoDibujo.lineTo(21, 4); contextoDibujo.stroke();
+
     const camiseta = contextoDibujo.createLinearGradient(-30, -64, 28, 10);
-    camiseta.addColorStop(0, ladoActivo === "rival" ? "#ef594e" : "#254a91");
-    camiseta.addColorStop(0.5, ladoActivo === "rival" ? "#c72f38" : "#112f6b");
-    camiseta.addColorStop(1, ladoActivo === "rival" ? "#7d1425" : "#071b48");
+    camiseta.addColorStop(0, ladoActivo === "rival" ? "#c32835" : "#0a315f");
+    camiseta.addColorStop(0.52, ladoActivo === "rival" ? "#ef4c48" : "#155387");
+    camiseta.addColorStop(1, ladoActivo === "rival" ? "#7e1829" : "#061d43");
     poligono(contextoDibujo, [
       { x: -25, y: -58 }, { x: -34, y: -45 }, { x: -23, y: -35 },
       { x: -20, y: 4 }, { x: 20, y: 4 }, { x: 23, y: -35 },
       { x: 34, y: -45 }, { x: 25, y: -58 },
     ], camiseta);
-    contextoDibujo.fillStyle = "#edf3ff";
-    if (ladoActivo === "player") contextoDibujo.fillRect(-4, -57, 8, 61);
-    contextoDibujo.font = "900 20px Arial";
+    contextoDibujo.fillStyle = "#f2c72e";
+    contextoDibujo.fillRect(-5, -58, 10, 62);
+    contextoDibujo.fillStyle = "#ffd849";
+    contextoDibujo.fillRect(-25, -58, 8, 47);
+    contextoDibujo.fillRect(17, -58, 8, 47);
+    contextoDibujo.strokeStyle = "#ffffff5c";
+    contextoDibujo.lineWidth = 2;
+    contextoDibujo.beginPath(); contextoDibujo.moveTo(-18, -52); contextoDibujo.quadraticCurveTo(0, -45, 18, -52); contextoDibujo.stroke();
+    contextoDibujo.fillStyle = "#f7f8ec";
+    contextoDibujo.font = "900 19px Arial";
     contextoDibujo.textAlign = "center";
-    contextoDibujo.fillText(ladoActivo === "rival" ? "10" : "9", ladoActivo === "rival" ? 0 : 11, -25);
+    contextoDibujo.fillText(ladoActivo === "rival" ? "10" : "9", 0, -24);
 
     contextoDibujo.strokeStyle = "#e8a866";
     contextoDibujo.lineWidth = 11;
@@ -1382,9 +1448,11 @@ interface ConfiguracionDificultad {
     piel.addColorStop(1, "#d1874e");
     contextoDibujo.fillStyle = piel;
     contextoDibujo.beginPath(); contextoDibujo.ellipse(0, -86, 18, 21, 0, 0, Math.PI * 2); contextoDibujo.fill();
-    contextoDibujo.fillStyle = "#3a241b";
-    contextoDibujo.beginPath(); contextoDibujo.arc(0, -92, 18, Math.PI, Math.PI * 2); contextoDibujo.fill();
-    contextoDibujo.beginPath(); contextoDibujo.moveTo(-18, -92); contextoDibujo.lineTo(-13, -104); contextoDibujo.lineTo(1, -99); contextoDibujo.lineTo(12, -104); contextoDibujo.lineTo(18, -91); contextoDibujo.fill();
+    contextoDibujo.fillStyle = "#e6b334";
+    contextoDibujo.beginPath(); contextoDibujo.arc(0, -91, 18, Math.PI, Math.PI * 2); contextoDibujo.fill();
+    contextoDibujo.beginPath(); contextoDibujo.moveTo(-18, -92); contextoDibujo.lineTo(-13, -104); contextoDibujo.lineTo(-5, -99); contextoDibujo.lineTo(2, -106); contextoDibujo.lineTo(10, -99); contextoDibujo.lineTo(18, -93); contextoDibujo.fill();
+    contextoDibujo.fillStyle = "#ffffff50";
+    contextoDibujo.beginPath(); contextoDibujo.ellipse(-7, -92, 4, 6, -0.4, 0, Math.PI * 2); contextoDibujo.fill();
     contextoDibujo.restore();
   }
 
@@ -1437,83 +1505,242 @@ interface ConfiguracionDificultad {
     const contextoDibujo = contexto;
     const ancho = lienzo.width;
     const alto = lienzo.height;
-    const gradas = contextoDibujo.createLinearGradient(0, 0, 0, 132);
-    gradas.addColorStop(0, "#071126");
-    gradas.addColorStop(1, "#173565");
+    contextoDibujo.clearRect(0, 0, ancho, alto);
+
+    const cielo = contextoDibujo.createLinearGradient(0, 0, 0, 178);
+    cielo.addColorStop(0, "#020713");
+    cielo.addColorStop(0.55, "#071a31");
+    cielo.addColorStop(1, "#16405b");
+    contextoDibujo.fillStyle = cielo;
+    contextoDibujo.fillRect(0, 0, ancho, 180);
+    const resplandor = contextoDibujo.createRadialGradient(ancho / 2, 96, 5, ancho / 2, 96, 330);
+    resplandor.addColorStop(0, "#7fd3ff42");
+    resplandor.addColorStop(1, "#7fd3ff00");
+    contextoDibujo.fillStyle = resplandor;
+    contextoDibujo.fillRect(0, 0, ancho, 240);
+
+    contextoDibujo.fillStyle = "#02060d";
+    poligono(contextoDibujo, [
+      { x: 0, y: 0 }, { x: ancho, y: 0 }, { x: ancho, y: 22 },
+      { x: 625, y: 37 }, { x: 95, y: 37 }, { x: 0, y: 22 },
+    ], "#02060d");
+    contextoDibujo.strokeStyle = "#34445b";
+    contextoDibujo.lineWidth = 3;
+    for (let x = 42; x < ancho; x += 84) {
+      contextoDibujo.beginPath(); contextoDibujo.moveTo(x, 3); contextoDibujo.lineTo(x + 44, 36); contextoDibujo.stroke();
+    }
+
+    [62, ancho - 62].forEach((focoX) => {
+      const haciaCentro = focoX < ancho / 2 ? 1 : -1;
+      const haz = contextoDibujo.createLinearGradient(focoX, 26, focoX + haciaCentro * 180, 340);
+      haz.addColorStop(0, "#dff7ff24");
+      haz.addColorStop(1, "#dff7ff00");
+      poligono(contextoDibujo, [
+        { x: focoX - 25, y: 25 }, { x: focoX + 25, y: 25 },
+        { x: focoX + haciaCentro * 245 + 90, y: 390 }, { x: focoX + haciaCentro * 245 - 90, y: 390 },
+      ], haz);
+      contextoDibujo.save();
+      contextoDibujo.shadowColor = "#dff8ff";
+      contextoDibujo.shadowBlur = 16;
+      contextoDibujo.fillStyle = "#eaffff";
+      for (let fila = 0; fila < 2; fila += 1) {
+        for (let columna = 0; columna < 5; columna += 1) {
+          contextoDibujo.fillRect(focoX - 21 + columna * 10, 17 + fila * 9, 7, 6);
+        }
+      }
+      contextoDibujo.restore();
+    });
+
+    const gradas = contextoDibujo.createLinearGradient(0, 35, 0, 150);
+    gradas.addColorStop(0, "#10213e");
+    gradas.addColorStop(0.5, "#183d65");
+    gradas.addColorStop(1, "#071224");
     contextoDibujo.fillStyle = gradas;
-    contextoDibujo.fillRect(0, 0, ancho, 108);
-    for (let fila = 0; fila < 6; fila += 1) {
-      for (let columna = 0; columna < 46; columna += 1) {
-        const colores = ["#7fa7e9", "#eef5ff", "#4269a8", "#182b55", "#b7cbed"];
-        contextoDibujo.fillStyle = colores[(fila * 7 + columna * 3) % colores.length];
-        const espectadorX = columna * 17 - (fila % 2) * 8;
-        const espectadorY = 8 + fila * 16;
+    contextoDibujo.fillRect(0, 36, ancho, 113);
+    contextoDibujo.fillStyle = "#ffffff12";
+    for (let fila = 0; fila < 7; fila += 1) contextoDibujo.fillRect(0, 42 + fila * 15, ancho, 2);
+    const coloresPublico = ["#dcecff", "#5d8fd8", "#efc63d", "#e74949", "#78c9be", "#203e72"];
+    for (let fila = 0; fila < 7; fila += 1) {
+      for (let columna = 0; columna < 49; columna += 1) {
+        const espectadorX = columna * 15 - (fila % 2) * 7;
+        const espectadorY = 45 + fila * 15;
+        const indiceColor = (fila * 11 + columna * 7) % coloresPublico.length;
+        contextoDibujo.fillStyle = ["#c58d62", "#8f5f40", "#e0ad80"][(fila + columna) % 3];
+        contextoDibujo.beginPath(); contextoDibujo.arc(espectadorX + 4, espectadorY - 3, 2.6, 0, Math.PI * 2); contextoDibujo.fill();
+        contextoDibujo.fillStyle = coloresPublico[indiceColor];
         contextoDibujo.fillRect(espectadorX, espectadorY, 8, 7);
-        if ((columna + fila) % 4 === 0) contextoDibujo.fillRect(espectadorX + 2, espectadorY - 3, 4, 3);
+        if ((columna + fila * 3) % 17 === 0) {
+          contextoDibujo.fillStyle = indiceColor % 2 ? "#c9ff4a" : "#f4f7ff";
+          contextoDibujo.fillRect(espectadorX - 3, espectadorY - 9, 14, 3);
+        }
       }
     }
+    contextoDibujo.fillStyle = "#07101e";
+    contextoDibujo.fillRect(0, 71, ancho, 5);
+    contextoDibujo.fillRect(0, 122, ancho, 5);
+    contextoDibujo.strokeStyle = "#93acc04d";
+    contextoDibujo.lineWidth = 1;
+    for (let x = 0; x <= ancho; x += 24) {
+      contextoDibujo.beginPath(); contextoDibujo.moveTo(x, 122); contextoDibujo.lineTo(x, 146); contextoDibujo.stroke();
+    }
 
-    const barrera = contextoDibujo.createLinearGradient(0, 96, 0, 136);
-    barrera.addColorStop(0, "#e8eef3");
-    barrera.addColorStop(0.48, "#aebcc7");
-    barrera.addColorStop(0.52, "#7d8d98");
-    barrera.addColorStop(1, "#42505a");
+    const barrera = contextoDibujo.createLinearGradient(0, 129, 0, 163);
+    barrera.addColorStop(0, "#0b1f34");
+    barrera.addColorStop(1, "#020912");
     contextoDibujo.fillStyle = barrera;
-    contextoDibujo.fillRect(0, 96, ancho, 38);
-    contextoDibujo.fillStyle = "#071a35";
-    contextoDibujo.fillRect(0, 128, ancho, 7);
-
-    const campo = contextoDibujo.createLinearGradient(0, 135, 0, alto);
-    campo.addColorStop(0, "#35bd1a");
-    campo.addColorStop(1, "#168d0d");
-    contextoDibujo.fillStyle = campo;
-    contextoDibujo.fillRect(0, 135, ancho, alto - 135);
-    const anchoBaldosa = 90;
-    const altoBaldosa = 78;
-    for (let fila = 0; fila < 8; fila += 1) {
-      for (let columna = 0; columna < 8; columna += 1) {
-        contextoDibujo.fillStyle = (fila + columna) % 2 ? "#ffffff0b" : "#0019000b";
-        contextoDibujo.fillRect(columna * anchoBaldosa, 135 + fila * altoBaldosa, anchoBaldosa, altoBaldosa);
-      }
+    contextoDibujo.fillRect(0, 128, ancho, 36);
+    contextoDibujo.fillStyle = "#c9ff4a";
+    contextoDibujo.fillRect(0, 128, ancho, 3);
+    contextoDibujo.font = "900 14px Manrope, Arial";
+    contextoDibujo.textAlign = "center";
+    for (let panel = 0; panel < 6; panel += 1) {
+      contextoDibujo.fillStyle = panel % 2 ? "#eaf2ff" : "#c9ff4a";
+      contextoDibujo.fillText(panel % 2 ? "JUEGOS Y MÁS FÚTBOL" : "PENALFUT", 60 + panel * 120, 152);
+      contextoDibujo.fillStyle = "#ffffff20";
+      contextoDibujo.fillRect(panel * 120 + 119, 133, 1, 24);
     }
 
-    contextoDibujo.strokeStyle = "#f5fff1";
-    contextoDibujo.lineWidth = 5;
+    const campo = contextoDibujo.createLinearGradient(0, 154, 0, alto);
+    campo.addColorStop(0, "#167b37");
+    campo.addColorStop(0.45, "#15963b");
+    campo.addColorStop(1, "#08712d");
+    contextoDibujo.fillStyle = campo;
+    contextoDibujo.fillRect(0, 164, ancho, alto - 164);
+    for (let franja = 0; franja < 10; franja += 1) {
+      const xSuperiorA = ancho / 2 + (franja - 5) * 34;
+      const xSuperiorB = ancho / 2 + (franja - 4) * 34;
+      const xInferiorA = (franja - 1) * 90;
+      const xInferiorB = franja * 90;
+      poligono(contextoDibujo, [
+        { x: xSuperiorA, y: 164 }, { x: xSuperiorB, y: 164 },
+        { x: xInferiorB, y: alto }, { x: xInferiorA, y: alto },
+      ], franja % 2 ? "#ffffff0a" : "#002c160d");
+    }
+    for (let fila = 0; fila < 8; fila += 1) {
+      const y = 164 + fila * 76;
+      contextoDibujo.fillStyle = fila % 2 ? "#ffffff08" : "#0032150b";
+      contextoDibujo.fillRect(0, y, ancho, 76);
+    }
+    contextoDibujo.fillStyle = "#d7ffcf22";
+    for (let brizna = 0; brizna < 190; brizna += 1) {
+      const x = (brizna * 83) % ancho;
+      const y = 170 + ((brizna * 137) % (alto - 180));
+      contextoDibujo.fillRect(x, y, 1.4, 3 + (brizna % 3));
+    }
+
+    contextoDibujo.save();
+    contextoDibujo.strokeStyle = "#efffeddd";
+    contextoDibujo.shadowColor = "#dfffd477";
+    contextoDibujo.shadowBlur = 3;
+    contextoDibujo.lineWidth = 4;
     contextoDibujo.beginPath(); contextoDibujo.moveTo(0, 318); contextoDibujo.lineTo(ancho, 318); contextoDibujo.stroke();
-    contextoDibujo.strokeRect(58, 135, ancho - 116, 183);
     contextoDibujo.beginPath(); contextoDibujo.moveTo(0, 594); contextoDibujo.lineTo(ancho, 594); contextoDibujo.stroke();
     contextoDibujo.beginPath(); contextoDibujo.arc(ancho / 2, 720, 205, Math.PI * 1.12, Math.PI * 1.88); contextoDibujo.stroke();
     contextoDibujo.fillStyle = "#f5fff1";
     contextoDibujo.beginPath(); contextoDibujo.arc(ancho / 2, 499, 5, 0, Math.PI * 2); contextoDibujo.fill();
+    contextoDibujo.restore();
 
     const porteria = PORTERIA;
-    contextoDibujo.fillStyle = "#06152b45";
-    contextoDibujo.fillRect(porteria.x + 10, porteria.y + 13, porteria.ancho, porteria.alto + 8);
-    contextoDibujo.strokeStyle = "#e4eff06b";
-    contextoDibujo.lineWidth = 2;
-    for (let x = porteria.x; x <= porteria.x + porteria.ancho; x += 22) {
+    contextoDibujo.fillStyle = "#02071277";
+    contextoDibujo.filter = "blur(5px)";
+    contextoDibujo.fillRect(porteria.x - 5, porteria.y + porteria.alto + 8, porteria.ancho + 10, 16);
+    contextoDibujo.filter = "none";
+
+    const fondoRed = contextoDibujo.createLinearGradient(0, porteria.y, 0, porteria.y + porteria.alto);
+    fondoRed.addColorStop(0, "#dff3ff2e");
+    fondoRed.addColorStop(0.62, "#c8e6f51c");
+    fondoRed.addColorStop(1, "#07172638");
+    contextoDibujo.fillStyle = fondoRed;
+    contextoDibujo.fillRect(porteria.x, porteria.y, porteria.ancho, porteria.alto);
+    contextoDibujo.strokeStyle = "#f1f7f2a8";
+    contextoDibujo.lineWidth = 1.5;
+    for (let x = porteria.x; x <= porteria.x + porteria.ancho; x += 17) {
       contextoDibujo.beginPath(); contextoDibujo.moveTo(x, porteria.y); contextoDibujo.lineTo(x, porteria.y + porteria.alto); contextoDibujo.stroke();
     }
-    for (let y = porteria.y; y <= porteria.y + porteria.alto; y += 17) {
+    for (let y = porteria.y; y <= porteria.y + porteria.alto; y += 14) {
       contextoDibujo.beginPath(); contextoDibujo.moveTo(porteria.x, y); contextoDibujo.lineTo(porteria.x + porteria.ancho, y); contextoDibujo.stroke();
     }
-    contextoDibujo.fillStyle = "#eaf4ff16";
-    contextoDibujo.fillRect(porteria.x, porteria.y, porteria.ancho, porteria.alto);
-    contextoDibujo.strokeStyle = "#ffffff55";
-    contextoDibujo.lineWidth = 13;
-    contextoDibujo.beginPath(); contextoDibujo.moveTo(porteria.x + 8, porteria.y + porteria.alto + 9); contextoDibujo.lineTo(porteria.x + porteria.ancho + 8, porteria.y + porteria.alto + 9); contextoDibujo.stroke();
-    contextoDibujo.strokeStyle = "#f8fbff";
-    contextoDibujo.lineWidth = 8;
-    contextoDibujo.lineJoin = "round";
-    contextoDibujo.strokeRect(porteria.x, porteria.y, porteria.ancho, porteria.alto);
+
+    contextoDibujo.strokeStyle = "#3b4a51a6";
+    contextoDibujo.lineWidth = 12;
+    contextoDibujo.lineCap = "square";
+    contextoDibujo.beginPath();
+    contextoDibujo.moveTo(porteria.x + 5, porteria.y + 6);
+    contextoDibujo.lineTo(porteria.x + porteria.ancho + 5, porteria.y + 6);
+    contextoDibujo.moveTo(porteria.x + 5, porteria.y + 6);
+    contextoDibujo.lineTo(porteria.x + 5, porteria.y + porteria.alto + 6);
+    contextoDibujo.moveTo(porteria.x + porteria.ancho + 5, porteria.y + 6);
+    contextoDibujo.lineTo(porteria.x + porteria.ancho + 5, porteria.y + porteria.alto + 6);
+    contextoDibujo.stroke();
+    contextoDibujo.save();
+    contextoDibujo.strokeStyle = "#f7faf7";
+    contextoDibujo.shadowColor = "#d8efff";
+    contextoDibujo.shadowBlur = 5;
+    contextoDibujo.lineWidth = 9;
+    contextoDibujo.lineCap = "square";
+    contextoDibujo.beginPath();
+    contextoDibujo.moveTo(porteria.x, porteria.y + porteria.alto);
+    contextoDibujo.lineTo(porteria.x, porteria.y);
+    contextoDibujo.lineTo(porteria.x + porteria.ancho, porteria.y);
+    contextoDibujo.lineTo(porteria.x + porteria.ancho, porteria.y + porteria.alto);
+    contextoDibujo.stroke();
+    contextoDibujo.restore();
+
+    contextoDibujo.strokeStyle = "#f5fff1e6";
+    contextoDibujo.lineWidth = 5;
+    contextoDibujo.beginPath();
+    contextoDibujo.moveTo(0, porteria.y + porteria.alto + 2);
+    contextoDibujo.lineTo(ancho, porteria.y + porteria.alto + 2);
+    contextoDibujo.stroke();
 
     dibujarPortero(contextoDibujo, puntoPorteria(posicionPortero));
     dibujarJugador(contextoDibujo);
 
     const balon = posicionBalon ? puntoPorteria(posicionBalon) : { x: ancho / 2, y: 499 };
-    contextoDibujo.fillStyle = `rgba(0, 0, 0, ${0.32 * (1 - progresoDisparo)})`;
+    const intensidadImpacto = Math.max(0, 1 - Math.abs(progresoDisparo - 0.38) / 0.065);
+    if (intensidadImpacto > 0) {
+      contextoDibujo.save();
+      contextoDibujo.translate(ancho / 2, 499);
+      contextoDibujo.strokeStyle = `rgba(210, 255, 111, ${intensidadImpacto * 0.9})`;
+      contextoDibujo.lineWidth = 3;
+      contextoDibujo.shadowColor = "#d9ff72";
+      contextoDibujo.shadowBlur = 12;
+      for (let rayo = 0; rayo < 8; rayo += 1) {
+        const angulo = (rayo * Math.PI * 2) / 8;
+        contextoDibujo.beginPath();
+        contextoDibujo.moveTo(Math.cos(angulo) * 18, Math.sin(angulo) * 18);
+        contextoDibujo.lineTo(Math.cos(angulo) * (27 + intensidadImpacto * 10), Math.sin(angulo) * (27 + intensidadImpacto * 10));
+        contextoDibujo.stroke();
+      }
+      contextoDibujo.restore();
+    }
+    if (posicionBalon && progresoDisparo > 0.39) {
+      contextoDibujo.save();
+      contextoDibujo.globalCompositeOperation = "screen";
+      contextoDibujo.strokeStyle = "#d7f5ff70";
+      contextoDibujo.lineWidth = Math.max(2, radioBalon * 0.45);
+      contextoDibujo.lineCap = "round";
+      contextoDibujo.beginPath(); contextoDibujo.moveTo(ancho / 2, 499); contextoDibujo.lineTo(balon.x, balon.y); contextoDibujo.stroke();
+      for (let estela = 8; estela >= 1; estela -= 1) {
+        const retraso = estela * 0.035;
+        const x = balon.x + (ancho / 2 - balon.x) * retraso;
+        const y = balon.y + (499 - balon.y) * retraso;
+        contextoDibujo.fillStyle = `rgba(210, 244, 255, ${0.026 * (9 - estela)})`;
+        contextoDibujo.beginPath(); contextoDibujo.arc(x, y, radioBalon * (0.38 + estela * 0.055), 0, Math.PI * 2); contextoDibujo.fill();
+      }
+      contextoDibujo.restore();
+    }
+    const progresoVuelo = Math.max(0, (progresoDisparo - 0.38) / 0.62);
+    contextoDibujo.fillStyle = `rgba(0, 0, 0, ${0.32 * (1 - progresoVuelo)})`;
     contextoDibujo.beginPath(); contextoDibujo.ellipse(balon.x + 5, balon.y + radioBalon * 0.9, radioBalon * 1.25, radioBalon * 0.38, 0, 0, Math.PI * 2); contextoDibujo.fill();
     dibujarBalon(contextoDibujo, balon);
+
+    const vineta = contextoDibujo.createRadialGradient(ancho / 2, alto * 0.47, alto * 0.23, ancho / 2, alto * 0.47, alto * 0.74);
+    vineta.addColorStop(0, "#00000000");
+    vineta.addColorStop(0.72, "#0000000a");
+    vineta.addColorStop(1, "#01050d8a");
+    contextoDibujo.fillStyle = vineta;
+    contextoDibujo.fillRect(0, 0, ancho, alto);
   }
 
   document.querySelectorAll<HTMLButtonElement>("[data-difficulty]").forEach((boton) => {

@@ -8,6 +8,7 @@ Sitio publicado: [daniel-codecreator.github.io/MiPagina](https://daniel-codecrea
 
 | Experiencia | Descripcion |
 | --- | --- |
+| CabezonesFUT | Partido arcade 1 contra 1 para cabecear y patear contra la PC o un rival online. |
 | Racha de Gol 3D | Partido local para dos jugadores: cuatro aciertos crean un gol durante dos tiempos de cinco minutos. |
 | ¿Quién soy? Futbolero | Diez retos aleatorios de un banco de cuarenta identidades; motor en Rust y WebAssembly. |
 | PenalFUT | Tanda arcade contra la CPU o en línea 1v1 para lanzar, atajar y disputar muerte súbita. |
@@ -38,6 +39,7 @@ MiPagina/
 |-- game-theme.css             Ajustes de tema para los juegos
 |-- portal-theme.ts            Fuente TypeScript del selector de tema
 |-- portal-theme.js            JavaScript compilado usado por el navegador
+|-- CabezonesFUT/              Fútbol arcade 1v1 contra la PC o en línea
 |-- PenalFUT/                  Tanda de penaltis con cámara arcade
 |-- QuienSoyFutbolero/         Juego de identidades en Rust y WebAssembly
 |-- AtacaFutbolero/            Conquista de clubes para dos jugadores
@@ -70,6 +72,12 @@ Minijuego individual de 8 a 12 minutos que selecciona diez preguntas sin repetir
 Tanda completa contra la CPU o en línea 1v1. El jugador alterna entre construir sus disparos y controlar las estiradas del portero; se aplican cierre anticipado después de resultados inalcanzables y muerte súbita tras un empate en cinco rondas. La lógica fuente está escrita en TypeScript y la escena arcade se dibuja con Canvas 2D.
 
 El modo en línea reutiliza la configuración, Authentication anónima y Realtime Database de Basta Futbolero. Las salas se guardan bajo `bastaRooms/PF-{CODIGO}` para ser compatibles con las reglas desplegadas actuales; el prefijo no se muestra al usuario. Solo se sincronizan elecciones, fase y resultado determinista, no animaciones. Es un modo casual sin autoridad de servidor, Cloud Functions ni detección automática al cerrar la pestaña. Más información en [`PenalFUT/README.md`](PenalFUT/README.md).
+
+### CabezonesFUT
+
+Partido lateral 1 contra 1 con un único motor de física para ambos modos. El jugador puede moverse, saltar, cabecear y patear; gana quien marque más goles durante los tres minutos configurados por `window.CABEZONESFUT_DURACION_PARTIDO_SEGUNDOS`. Incluye amistosos y una eliminatoria contra la PC de cuartos, semifinal y final entre ocho clubes europeos.
+
+El modo contra la PC genera entradas mediante un controlador independiente. En línea reutiliza Firebase Authentication y Realtime Database con salas `bastaRooms/CF-{CODIGO}`: el anfitrión mantiene la autoridad física y el visitante envía entradas compactas. Más información en [`CabezonesFUT/README.md`](CabezonesFUT/README.md).
 
 ### Ataca Futbolero
 

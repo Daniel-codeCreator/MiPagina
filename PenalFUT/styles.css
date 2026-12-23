@@ -77,7 +77,7 @@ button { cursor: pointer; }
 .online-player small { color: var(--pfut-lime); font-size: .6rem; font-weight: 900; }
 .online-lobby .primary-action, .online-lobby .secondary-action { justify-self: start; }
 
-.shootout-board { display: grid; width: min(100%, 920px, calc(100vh - 145px)); grid-template-columns: minmax(0, 1fr) 190px minmax(0, 1fr); margin: 0 auto 12px; overflow: hidden; border: 1px solid #27443a; border-radius: 15px; background: linear-gradient(180deg, #0d241b, #081710); box-shadow: 0 12px 35px #0004; }
+.shootout-board { display: grid; width: min(100%, 920px, calc(100vh - 145px)); grid-template-columns: minmax(0, 1fr) 190px minmax(0, 1fr); margin: 0 auto 12px; overflow: hidden; border: 1px solid #48655a; border-radius: 17px; background: linear-gradient(180deg, #122d22f2, #06120df5); box-shadow: 0 14px 38px #0008, inset 0 1px 0 #ffffff12; backdrop-filter: blur(12px); }
 .team-score { display: grid; min-width: 0; padding: 13px 18px 12px; border-bottom: 4px solid transparent; transition: border-color .2s, background .2s; }
 .team-score.active { border-bottom-color: var(--pfut-lime); background: #173222; }
 .team-score > div:first-child { display: flex; align-items: baseline; gap: 9px; }
@@ -95,12 +95,15 @@ button { cursor: pointer; }
 .score-center > strong i { color: var(--pfut-muted); font-style: normal; }
 .score-center > span { color: var(--pfut-muted); font-size: .48rem; font-weight: 800; letter-spacing: .09em; }
 
-.game-grid { width: min(100%, 920px, calc(100vh - 145px)); margin: 0 auto; }
-.stadium-panel { position: relative; min-width: 0; overflow: hidden; border: 5px solid #182746; border-radius: 22px; background: #07140d; box-shadow: 0 24px 60px #0006, inset 0 0 0 2px #5472a3; }
+.game-grid { width: min(100%, 920px, calc(100vh - 145px)); margin: 0 auto; perspective: 1200px; }
+.stadium-panel { position: relative; min-width: 0; overflow: hidden; border: 5px solid #162540; border-radius: 24px; background: #07140d; box-shadow: 0 32px 80px #000a, 0 0 0 1px #7890b266, inset 0 0 0 2px #6d88b0; isolation: isolate; }
+.stadium-panel::before { position: absolute; z-index: 2; inset: 0; content: ""; border-radius: 18px; background: linear-gradient(115deg, #ffffff18, transparent 18%, transparent 78%, #8bdcff0d); box-shadow: inset 0 0 55px #01071366; pointer-events: none; }
+.stadium-panel::after { position: absolute; z-index: 2; top: 0; right: 0; left: 0; height: 3px; content: ""; background: linear-gradient(90deg, transparent, #c9ff4a, #a9e9ff, transparent); opacity: .8; pointer-events: none; }
 #penaltyCanvas { display: block; width: 100%; height: auto; aspect-ratio: 1; cursor: crosshair; touch-action: none; }
 #penaltyCanvas:focus-visible { outline: 4px solid var(--pfut-lime); outline-offset: -6px; }
-.stadium-overlay { position: absolute; top: 15px; right: 15px; left: 15px; display: flex; justify-content: space-between; color: #eafff1; font: 800 .58rem Manrope, sans-serif; letter-spacing: .12em; pointer-events: none; text-shadow: 0 2px 5px #000; }
-.stadium-overlay b { color: var(--pfut-lime); }
+.stadium-overlay { position: absolute; z-index: 3; top: 15px; right: 15px; left: 15px; display: flex; justify-content: space-between; color: #eafff1; font: 800 .58rem Manrope, sans-serif; letter-spacing: .12em; pointer-events: none; text-shadow: 0 2px 5px #000; }
+.stadium-overlay span, .stadium-overlay b { padding: 6px 9px; border: 1px solid #ffffff24; border-radius: 999px; background: #020a13a3; backdrop-filter: blur(7px); }
+.stadium-overlay b { color: var(--pfut-lime); box-shadow: inset 0 0 12px #c9ff4a0f; }
 .keeper-gloves { position: absolute; z-index: 3; top: 22%; left: 50%; display: flex; gap: 2px; align-items: center; translate: -50% -50%; filter: drop-shadow(0 5px 3px #0008); font-size: clamp(2rem, 5vw, 4rem); pointer-events: none; transition: filter .15s; }
 .keeper-gloves span:first-child { rotate: -28deg; }
 .keeper-gloves span:last-child { rotate: 28deg; scale: -1 1; }
@@ -134,7 +137,8 @@ button { cursor: pointer; }
 .steps b { display: grid; width: 22px; height: 22px; margin: 0 auto 5px; place-items: center; border: 1px solid var(--pfut-line); border-radius: 50%; }
 .steps span.active { color: var(--pfut-text); }
 .steps span.active b, .steps span.done b { color: #122007; border-color: var(--pfut-lime); background: var(--pfut-lime); }
-.decision-step { position: absolute; bottom: 142px; left: 50%; width: min(520px, 80%); padding: 8px 14px; translate: -50% 0; border: 1px solid #ffffff2e; border-radius: 10px; background: #07140ddd; text-align: center; box-shadow: 0 7px 22px #0007; }
+.decision-step { position: absolute; bottom: 142px; left: 50%; width: min(520px, 80%); padding: 9px 15px; translate: -50% 0; border: 1px solid #ffffff3b; border-radius: 12px; background: linear-gradient(135deg, #07140df2, #0b1e17e8); text-align: center; box-shadow: 0 9px 28px #0009, inset 0 1px 0 #ffffff12; backdrop-filter: blur(10px); }
+#directionStep, #heightStep, #powerStep, #defendStep { display: none !important; }
 .decision-step h2 { display: inline; margin: 0 8px 0 0; font: 900 1.15rem/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .decision-step .step-kicker { display: none; }
 .timing-help { display: inline; margin: 0; color: #d3dfd7; font-size: .67rem; line-height: 1.35; }
@@ -153,7 +157,7 @@ button { cursor: pointer; }
 #powerRange { width: 100%; margin: 22px 0 8px; accent-color: var(--pfut-lime); }
 .power-scale { display: flex; justify-content: space-between; color: var(--pfut-muted); font-size: .52rem; font-weight: 800; text-transform: uppercase; }
 .power-warning { display: inline; margin: 0; color: #d3dfd7; font-size: .65rem; line-height: 1.35; }
-.shoot-button { width: 100%; min-height: 52px; margin-top: 12px; color: #fff; border: 1px solid #ff9b74; border-radius: 10px; background: linear-gradient(135deg, #ff6338, #e73728); font-weight: 900; text-transform: uppercase; box-shadow: 0 9px 24px #ff4b2538; }
+.shoot-button { width: 100%; min-height: 52px; margin-top: 12px; color: #fff; border: 1px solid #ffb08f; border-radius: 11px; background: linear-gradient(135deg, #ff7244, #df281f); font-weight: 900; text-transform: uppercase; box-shadow: 0 9px 24px #ff4b254f, inset 0 1px 0 #ffffff45; }
 .lock-button { background: linear-gradient(135deg, #253d70, #16284e); border-color: #7395d5; box-shadow: 0 9px 24px #07132966; }
 .shoot-button span { margin-left: 10px; }
 .shoot-button:disabled { opacity: .55; cursor: wait; }
