@@ -2,6 +2,13 @@ async function iniciarAtacaFutbolero() {
 const ATACA_DATA = await cargarDatosAtaca();
 const ATACA_STORAGE_KEY = "ataca_futbolero_partida_v1";
 const PLAYER_COLORS = ["blue", "red"];
+const RESULT_RETURN_DELAY_MS = 1_800;
+const duracionConfigurada = Number(window.ATACA_FUTBOLERO_DURACION_MINUTOS);
+const DURACION_BATALLA_MINUTOS =
+  Number.isFinite(duracionConfigurada) && duracionConfigurada > 0
+    ? Math.max(1, Math.floor(duracionConfigurada))
+    : ATACA_DATA.durationMinutes;
+window.ATACA_FUTBOLERO_DURACION_MINUTOS = DURACION_BATALLA_MINUTOS;
 
 const allClubs = ATACA_DATA.countries.flatMap((country) =>
   country.clubs.map((club) => ({ ...club, countryId: country.id })),
@@ -70,6 +77,7 @@ if (!countriesById.has(state.selectedCountry)) state.selectedCountry = "espana";
 
 let currentBattle = null;
 let timerId = null;
+let resultReturnId = null;
 let mapView = "atlas";
 
 const setupScreen = document.getElementById("setupScreen");
@@ -91,6 +99,19 @@ function escapeHtml(value) {
 
 function saveState() {
   localStorage.setItem(ATACA_STORAGE_KEY, JSON.stringify(state));
+}
+
+function clearResultReturn() {
+  if (resultReturnId !== null) window.clearTimeout(resultReturnId);
+  resultReturnId = null;
+}
+
+function returnToAtlas() {
+  clearResultReturn();
+  battleModal.hidden = true;
+  battleModal.classList.remove("result-success", "result-failure", "winner-blue", "winner-red");
+  currentBattle = null;
+  setMapView("atlas");
 }
 
 function normalizeAnswer(value) {
@@ -332,13 +353,23 @@ function formatTime(milliseconds) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
+function renderConfiguredDuration() {
+  document.querySelectorAll("[data-duration-minutes]").forEach((element) => {
+    element.textContent = String(DURACION_BATALLA_MINUTOS);
+  });
+  document.querySelectorAll("[data-duration-clock]").forEach((element) => {
+    element.textContent = formatTime(DURACION_BATALLA_MINUTOS * 60_000);
+  });
+}
+
 function updateClock() {
   if (!state.running || !state.endAt) return;
   const remaining = state.endAt - Date.now();
   const clock = document.getElementById("gameClock");
   clock.textContent = formatTime(remaining);
   clock.parentElement.classList.toggle("urgent", remaining <= 60_000);
-  if (remaining <= 0) finishGame("Se agotaron los 20 minutos.");
+  if (remaining <= 0)
+    finishGame(`Se agotaron los ${DURACION_BATALLA_MINUTOS} minutos.`);
 }
 
 function startTimer() {
@@ -361,7 +392,7 @@ function startGame(playerOne, playerTwo) {
     finished: false,
     players: [playerOne, playerTwo],
     activePlayer: 0,
-    endAt: Date.now() + ATACA_DATA.durationMinutes * 60_000,
+    endAt: Date.now() + DURACION_BATALLA_MINUTOS * 60_000,
     selectedCountry: "espana",
     territories: emptyTerritories(),
     log: [],
@@ -372,6 +403,8 @@ function startGame(playerOne, playerTwo) {
 
 function openBattle(clubId) {
   if (!state.running) return;
+  clearResultReturn();
+  battleModal.classList.remove("result-success", "result-failure", "winner-blue", "winner-red");
   const club = clubsById.get(clubId);
   const territory = state.territories[clubId];
   if (
@@ -537,20 +570,46 @@ function resolveBattle() {
 
   document.getElementById("answerPhase").hidden = true;
   const answer = currentBattle.question.answer;
-  document.getElementById("battleResult").innerHTML = `<div class="result-verdict"><h3>${escapeHtml(verdict.title)}</h3><p>${escapeHtml(verdict.message)} Respuesta de referencia: <b>${escapeHtml(answer)}</b>.</p></div><div class="answer-review ${currentBattle.order.length === 1 ? "single" : ""}">${currentBattle.order
+  const winnerColor = result.winner === null ? null : PLAYER_COLORS[result.winner];
+  battleModal.classList.remove("result-success", "result-failure", "winner-blue", "winner-red");
+  if (winnerColor) {
+    battleModal.classList.add("result-success", `winner-${winnerColor}`);
+  } else {
+    battleModal.classList.add("result-failure");
+  }
+
+  const resultAction = winnerColor
+    ? `<button id="closeBattleResult" type="button">Ver mapa general</button>`
+    : `<p class="returning-to-atlas" role="status">Sin conquista. Regresando al mapa general…</p>`;
+  const celebration = winnerColor
+    ? `<div class="conquest-effect" role="status"><span>✓</span><div><b>¡ACIERTO!</b><small>${escapeHtml(state.players[result.winner])} controla el territorio</small></div></div>`
+    : "";
+  document.getElementById("battleResult").innerHTML = `${celebration}<div class="result-verdict"><h3>${escapeHtml(verdict.title)}</h3><p>${escapeHtml(verdict.message)} Respuesta de referencia: <b>${escapeHtml(answer)}</b>.</p></div><div class="answer-review ${currentBattle.order.length === 1 ? "single" : ""}">${currentBattle.order
     .map(
       (player) =>
         `<div><span>${escapeHtml(state.players[player])} · ${escapeHtml(answerStatus(player, result))}</span><b>${escapeHtml(currentBattle.answers[player])}</b></div>`,
     )
-    .join("")}</div><button id="closeBattleResult" type="button">Volver al mapa</button>`;
+    .join("")}</div>${resultAction}`;
   document.getElementById("battleResult").hidden = false;
 
   const allClosed = Object.values(state.territories).every(
     (item) => item.battles >= ATACA_DATA.maxBattlesPerClub,
   );
   if (allClosed) {
-    document.getElementById("closeBattleResult").textContent = "Ver resultado final";
-    document.getElementById("closeBattleResult").dataset.finish = "true";
+    document.querySelector(".returning-to-atlas")?.remove();
+    let closeButton = document.getElementById("closeBattleResult");
+    if (!closeButton) {
+      document.getElementById("battleResult").insertAdjacentHTML(
+        "beforeend",
+        '<button id="closeBattleResult" type="button">Ver resultado final</button>',
+      );
+      closeButton = document.getElementById("closeBattleResult");
+    }
+    closeButton.textContent = "Ver resultado final";
+    closeButton.dataset.finish = "true";
+  } else if (!winnerColor) {
+    clearResultReturn();
+    resultReturnId = window.setTimeout(returnToAtlas, RESULT_RETURN_DELAY_MS);
   }
 }
 
@@ -560,6 +619,7 @@ function finishGame(reason) {
   state.finished = true;
   saveState();
   window.clearInterval(timerId);
+  clearResultReturn();
   battleModal.hidden = true;
   currentBattle = null;
   renderGame();
@@ -582,6 +642,7 @@ function finishGame(reason) {
 
 function resetGame() {
   window.clearInterval(timerId);
+  clearResultReturn();
   localStorage.removeItem(ATACA_STORAGE_KEY);
   state = {
     running: false,
@@ -669,9 +730,8 @@ document.getElementById("answerForm").addEventListener("submit", (event) => {
 document.getElementById("battleResult").addEventListener("click", (event) => {
   if (event.target.id !== "closeBattleResult") return;
   const finish = event.target.dataset.finish === "true";
-  battleModal.hidden = true;
-  currentBattle = null;
   if (finish) finishGame("Todos los territorios alcanzaron su límite de ataques.");
+  else returnToAtlas();
 });
 
 document.getElementById("resetGame").addEventListener("click", () => {
@@ -680,9 +740,12 @@ document.getElementById("resetGame").addEventListener("click", () => {
 
 document.getElementById("playAgain").addEventListener("click", resetGame);
 
+renderConfiguredDuration();
+
 if (state.running || state.finished) {
   showGame();
-  if (state.running && state.endAt <= Date.now()) finishGame("Se agotaron los 20 minutos.");
+  if (state.running && state.endAt <= Date.now())
+    finishGame(`Se agotaron los ${DURACION_BATALLA_MINUTOS} minutos.`);
   if (state.finished) finishGame("La campaña guardada ya terminó.");
 }
 }

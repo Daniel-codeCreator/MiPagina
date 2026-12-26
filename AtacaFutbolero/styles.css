@@ -712,17 +712,17 @@ button {
 }
 
 .atlas-espana { left: 21%; top: 61%; width: 132px; height: 144px; }
-.atlas-inglaterra { left: 35%; top: 10%; width: 86px; height: 144px; }
+.atlas-inglaterra { left: 35%; top: 10%; width: 104px; height: 144px; }
 .atlas-francia { left: 37%; top: 35%; width: 115px; height: 144px; }
 .atlas-alemania { left: 60%; top: 27%; width: 101px; height: 144px; }
 .atlas-italia { left: 64%; top: 51%; width: 99px; height: 161px; }
-.atlas-guatemala { right: 8%; bottom: 3%; width: 74px; height: 86px; }
+.atlas-guatemala { left: 47%; bottom: 10%; width: 78px; height: 92px; }
 
 .country-node {
   position: absolute;
   z-index: 5;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  width: 190px;
+  width: 202px;
   min-height: 76px;
   padding: 11px 12px;
   border: 1px solid #527895;
@@ -741,7 +741,7 @@ button {
 }
 
 .country-node .flag {
-  width: 42px;
+  width: 48px;
   height: 29px;
   border: 1px solid #ffffff88;
   border-radius: 2px;
@@ -1182,6 +1182,31 @@ button {
   backdrop-filter: blur(10px);
 }
 
+.battle-modal {
+  transition: background 0.3s ease;
+}
+
+.battle-modal.result-success {
+  --result-color: #328df0;
+  --result-color-soft: #328df04d;
+  background: radial-gradient(circle at 50% 48%, var(--result-color-soft), #030b18e8 58%);
+}
+
+.battle-modal.result-success.winner-red {
+  --result-color: #ef4761;
+  --result-color-soft: #ef47614d;
+}
+
+.battle-modal.result-success .battle-card {
+  border-color: var(--result-color);
+  box-shadow: 0 0 0 2px var(--result-color-soft), 0 35px 100px #000b;
+  animation: conquest-card 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.battle-modal.result-failure .battle-card {
+  animation: failed-battle 0.35s ease-in-out;
+}
+
 .battle-card,
 .final-card {
   width: min(620px, 100%);
@@ -1308,6 +1333,51 @@ button {
   margin-top: 26px;
 }
 
+.conquest-effect {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  color: #f5f9ff;
+  border: 1px solid var(--result-color);
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--result-color-soft), #112946);
+  box-shadow: 0 0 28px var(--result-color-soft);
+  animation: conquest-banner 0.75s cubic-bezier(0.17, 0.84, 0.35, 1.25);
+}
+
+.conquest-effect > span {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: #07162d;
+  border-radius: 50%;
+  background: var(--result-color);
+  box-shadow: 0 0 18px var(--result-color);
+  font-size: 1.3rem;
+  font-weight: 950;
+}
+
+.conquest-effect b,
+.conquest-effect small {
+  display: block;
+}
+
+.conquest-effect b {
+  color: var(--result-color);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+}
+
+.conquest-effect small {
+  margin-top: 2px;
+  color: #d5e3ef;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
 .result-verdict {
   padding: 17px;
   border-left: 4px solid var(--gold);
@@ -1367,6 +1437,37 @@ button {
   border-radius: 8px;
   background: var(--cyan);
   font-weight: 900;
+}
+
+.battle-modal.result-success .battle-result > button {
+  color: #f5f9ff;
+  background: var(--result-color);
+}
+
+.returning-to-atlas {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+@keyframes conquest-card {
+  0% { transform: scale(0.94); opacity: 0.35; }
+  55% { transform: scale(1.025); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes conquest-banner {
+  0% { opacity: 0; transform: translateY(-18px) scale(0.93); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes failed-battle {
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-4px); }
 }
 
 .final-card {

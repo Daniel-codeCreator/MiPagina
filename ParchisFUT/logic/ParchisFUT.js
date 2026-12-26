@@ -1,5 +1,6 @@
 import { crearControladorIA } from "./controlador-ia.mjs?v=1";
 import { crearControladorJugador } from "./controlador-jugador.mjs?v=1";
+import { crearSonidos } from "./sonidos.js?v=1";
 
 async function iniciarParchisFUT() {
   const response = await fetch("data/questions.json?v=3");
@@ -28,6 +29,8 @@ async function iniciarParchisFUT() {
   const gameScreen = document.getElementById("gameScreen");
   const questionModal = document.getElementById("questionModal");
   const winnerModal = document.getElementById("winnerModal");
+  const soundToggle = document.getElementById("soundToggle");
+  const sonidos = crearSonidos();
 
   let playerCount = 2;
   let gameMode = "local";
@@ -43,6 +46,12 @@ async function iniciarParchisFUT() {
   let moveToken = 0;
   let controladorIA;
   let controladorJugador;
+
+  function renderSoundToggle() {
+    const activo = sonidos.estaActivo();
+    soundToggle.textContent = activo ? "Sonido: activado" : "Sonido: silenciado";
+    soundToggle.setAttribute("aria-pressed", String(activo));
+  }
 
   function renderDice(value) {
     const dice = document.getElementById("dice");
@@ -440,6 +449,7 @@ async function iniciarParchisFUT() {
   }
 
   function startGame() {
+    sonidos.desbloquear();
     controladorIA.cancelar();
     moveToken += 1;
     movingPiece = false;
@@ -561,6 +571,7 @@ async function iniciarParchisFUT() {
     const turn = game.turn;
     const player = game.players[game.turn];
     game.roll = Math.floor(Math.random() * 6) + 1;
+    sonidos.dado();
     // Si ninguna ficha puede usar la tirada, no tiene sentido preguntar
     const canUse = player.pieces.some((_, index) => canMovePiece(player, index, game.roll));
     game.phase = canUse ? "answer" : "blocked";
@@ -651,6 +662,7 @@ async function iniciarParchisFUT() {
       if (!isCurrent()) return false;
       const position = piecePositionAtProgress(player, pieceIndex, step);
       element.setAttribute("transform", `translate(${position.x} ${position.y})`);
+      sonidos.ficha({ saleDeCasa: previous === -1 && step === 0 });
       await new Promise((resolve) => window.setTimeout(resolve, 145));
       if (!isCurrent()) return false;
     }
@@ -844,8 +856,13 @@ async function iniciarParchisFUT() {
     if (confirm("¿Reiniciar ParchísFUT y borrar el progreso actual?")) resetGame();
   });
   document.getElementById("playAgain").addEventListener("click", resetGame);
+  soundToggle.addEventListener("click", () => {
+    sonidos.cambiarActivo();
+    renderSoundToggle();
+  });
 
   renderPlayerSetup();
+  renderSoundToggle();
   if (game) showGame();
 }
 

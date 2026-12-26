@@ -468,6 +468,16 @@ button {
   border: 1px solid #577342;
 }
 
+.sound-toggle {
+  color: var(--pf-cyan);
+  border: 1px solid #3c7680;
+}
+
+.sound-toggle[aria-pressed="false"] {
+  color: var(--pf-muted);
+  border-color: var(--pf-line);
+}
+
 #resetGame {
   color: #ff8998;
   border: 1px solid #84404c;
